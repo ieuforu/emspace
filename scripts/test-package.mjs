@@ -209,7 +209,14 @@ async function verify(browser, dir, ssr, dev = false) {
 }
 
 try {
-  pnpm(join(root, 'packages/ui'), 'pack', '--silent', '--out', archive)
+  if (process.argv.includes('--packed')) {
+    const { name, version } = JSON.parse(
+      await readFile(join(root, 'packages/ui/package.json'), 'utf8'),
+    )
+    await cp(join(root, 'dist', name + '-' + version + '.tgz'), archive)
+  } else {
+    pnpm(join(root, 'packages/ui'), 'pack', '--silent', '--out', archive)
+  }
   const browser = await chromium.launch()
   try {
     const client = await install('vite-solid')

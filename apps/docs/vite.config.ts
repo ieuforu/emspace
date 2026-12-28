@@ -33,6 +33,7 @@ export default defineConfig({
   },
   build: {
     target: 'esnext',
+    license: { fileName: 'third-party-licenses.md' },
     assetsInlineLimit: 0,
   },
 })

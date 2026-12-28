@@ -108,6 +108,12 @@ body {
 .ds-links a[aria-current] {
   font-weight: 580;
 }
+@media (width > 860px) {
+  .ds-links a[data-parent] {
+    font-weight: 580;
+    color: var(--ds-ink);
+  }
+}
 .ds-nav-actions,
 .ds-inline {
   display: flex;

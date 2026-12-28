@@ -1,5 +1,7 @@
 # Emspace
 
+A design system for Solid 2. Import `emspace/styles.css` once, then use the same components in the browser and on the server. [English quick start](https://github.com/ieuforu/emspace/blob/main/README.en.md) · [MIT](https://github.com/ieuforu/emspace/blob/main/LICENSE)
+
 Emspace 为 Solid 2 提供组件、设计变量与交互函数。发布包包含客户端和服务端 ESM、TypeScript 声明，以及预先提取的 CSS。
 
 ## 安装本地包

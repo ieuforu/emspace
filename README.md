@@ -4,15 +4,19 @@
 
 [![Emspace · 分寸，基于 Solid 2 的设计系统](docs/brand/social.png)](docs/brand/README.md)
 
+[English quick start](README.en.md) · [参与贡献](CONTRIBUTING.md) · [版本说明](CHANGELOG.md) · [MIT](LICENSE)
+
 [品牌素材与使用说明](docs/brand/README.md) · [页面截图](#实际页面截图)
 
 ## 本地运行
 
 仓库使用 pnpm workspace。文档站在 [apps/docs](apps/docs)，组件、主题和类型在 [packages/ui](packages/ui)。两个独立的[接入示例](examples)放在工作区外，只通过安装包使用组件。
 
-在仓库根目录运行以下命令。开发环境使用 Node.js 26 和 pnpm 12.31.0。
+开发环境使用 Node.js 26 和 pnpm 12.31.0。已有本地副本时，直接从仓库根目录执行最后两行。
 
 ```sh
+git clone https://github.com/ieuforu/emspace.git
+cd emspace
 pnpm install --frozen-lockfile
 pnpm dev
 ```
@@ -94,6 +98,8 @@ export function Library() {
 - [tokens.ts](packages/ui/src/tokens.ts) 记录供文档和导出使用的数值。[tokens.stylex.ts](packages/ui/src/tokens.stylex.ts) 引用可继承的 CSS 变量。组件组合 [base.ts](packages/ui/src/base.ts) 中的排版、控件、焦点及表面样式。
 - [apps/docs/src/catalog](apps/docs/src/catalog) 放组件示例与属性说明。[apps/docs/src/recipes](apps/docs/src/recipes) 放产品场景。文档站导航和定制工具放在 [apps/docs/src/studio](apps/docs/src/studio)。
 - 浏览器按站点保存主题 `solid-ui:studio:1` 和项目 `solid-ui.projects.v1`。沿用原项目键。同一台机器的 localhost 和 127.0.0.1 使用不同的存储空间。笔记与购物袋只存在当前示例页，音频在设备上读取，图表使用样例数据，没有真实结算或后台服务。
+
+[发布准备](docs/release.md) 介绍如何生成和验证安装包、静态站与校验文件。
 
 ## 验证
 

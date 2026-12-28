@@ -42,12 +42,10 @@ function Header() {
     document.addEventListener('keydown', key)
     return () => document.removeEventListener('keydown', key)
   })
+  // Static hosts can redirect /ui to /ui/ before serving its index.html.
+  const pathname = () => location.pathname.replace(/\/$/, '') || '/'
   function current(value: string) {
-    return (
-      location.pathname === value ||
-      (value === paths.examples() && location.pathname === paths.projects()) ||
-      (value === paths.ui() && location.pathname === paths.playground())
-    )
+    return pathname() === value || (value === paths.ui() && pathname() === paths.playground())
   }
   return (
     <header class="ds-top" data-ui-page-edge="">
@@ -66,6 +64,11 @@ function Header() {
             {(link) => (
               <a
                 href={link.value}
+                data-parent={
+                  link.value === paths.examples() && pathname() === paths.projects()
+                    ? ''
+                    : undefined
+                }
                 aria-current={current(link.value) ? 'page' : undefined}
                 onClick={() => setMobile(false)}
               >
@@ -82,14 +85,12 @@ function Header() {
             class="ds-search"
             type="button"
             aria-label="Search library"
-            aria-keyshortcuts={
-              location.pathname === paths.projects() ? undefined : 'Meta+K Control+K'
-            }
+            aria-keyshortcuts={pathname() === paths.projects() ? undefined : 'Meta+K Control+K'}
             onClick={find}
           >
             <Icon name="search" size={17} />
             <span>Search</span>
-            {location.pathname === paths.projects() ? null : <kbd>⌘ K</kbd>}
+            {pathname() === paths.projects() ? null : <kbd>⌘ K</kbd>}
           </button>
           <button
             type="button"
