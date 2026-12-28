@@ -23,6 +23,7 @@ export default defineConfig({
     fileRoutes({ types: true }),
   ],
   optimizeDeps: {
+    include: ['fflate'],
     entries: ['src/App.tsx', 'src/routes/*.tsx'],
     // Keep one shared core for UI SDK's Solid bindings in development.
     exclude: ['@ui-sdk/core'],

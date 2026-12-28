@@ -159,3 +159,16 @@
     font-size: clamp(1.5rem, 18cqi, 2.5rem);
   }
 }
+.offprint-margin {
+  max-height: 8rem;
+  overflow: auto;
+  border-inline-start: 2px solid var(--red);
+  padding-inline-start: 0.875rem;
+  margin-top: 1.25rem;
+  font:
+    italic 1rem/1.5 Georgia,
+    serif;
+  color: var(--red);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

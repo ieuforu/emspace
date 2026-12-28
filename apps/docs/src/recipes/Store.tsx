@@ -46,10 +46,24 @@ export function Store() {
   const [selection, setSelection] = createSignal(0)
   const [basket, setBasket] = createSignal([0, 0, 0])
   const [open, setOpen] = createSignal(false)
+  const [removed, setRemoved] = createSignal<number>()
+  let undo!: HTMLButtonElement
+  let bag!: HTMLDivElement
   const total = () => basket().reduce((a, b) => a + b, 0)
   const item = () => flavors[selection()]
   function adjust(index: number, change: number) {
+    const deleting = change < 0 && basket()[index] === 1
+    setRemoved(deleting ? index : undefined)
     setBasket((prev) => prev.map((n, i) => (i === index ? Math.max(0, n + change) : n)))
+    if (deleting) queueMicrotask(() => undo?.focus())
+  }
+  function restore() {
+    const index = removed()
+    if (index === undefined) return
+    adjust(index, 1)
+    queueMicrotask(() =>
+      bag.querySelector<HTMLButtonElement>('[data-flavor="' + index + '"]')?.focus(),
+    )
   }
   return (
     <section
@@ -128,7 +142,7 @@ export function Store() {
         </div>
       </div>
       <Drawer title={'Your bag (' + total() + ')'} open={open()} onClose={() => setOpen(false)}>
-        <div class="sprig-bag">
+        <div class="sprig-bag" ref={bag}>
           <For each={flavors}>
             {(flavor, i) => (
               <Show when={basket()[i()] > 0}>
@@ -142,6 +156,7 @@ export function Store() {
                       <Button
                         size="sm"
                         tone="secondary"
+                        data-flavor={i()}
                         aria-label={'Remove one ' + label(flavor)}
                         onClick={() => adjust(i(), -1)}
                       >
@@ -169,6 +184,14 @@ export function Store() {
           ) : (
             <p role="status">Your bag is empty.</p>
           )}
+          <Show when={removed() !== undefined}>
+            <div class="sprig-undo">
+              <span role="status">{label(flavors[removed()!])} removed</span>
+              <Button tone="secondary" size="sm" ref={undo} onClick={restore}>
+                Undo
+              </Button>
+            </div>
+          </Show>
           <Button onClick={() => setOpen(false)}>Continue shopping</Button>
         </div>
       </Drawer>

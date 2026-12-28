@@ -45,6 +45,8 @@ export function AudioDeck(props: { active: boolean }) {
   let picker!: HTMLInputElement
   let url = ''
   let fileForPreview: File | undefined
+  const [dropError, setDropError] = createSignal(false)
+  const [dragging, setDragging] = createSignal(false)
   const [name, setName] = createSignal('')
   const [duration, setDuration] = createSignal(0)
   const [position, setPosition] = createSignal(0)
@@ -68,6 +70,7 @@ export function AudioDeck(props: { active: boolean }) {
   )
 
   function open(file: File) {
+    setDropError(false)
     release()
     setError('')
     setPlaying(false)
@@ -117,7 +120,38 @@ export function AudioDeck(props: { active: boolean }) {
   }
 
   return (
-    <section class="audio-scene" aria-label="Reel player" {...themes.audio}>
+    <section
+      class="audio-scene"
+      aria-label="Reel player"
+      {...themes.audio}
+      data-dragging={dragging() ? 'true' : undefined}
+      onDragOver={(event) => {
+        if (!event.dataTransfer?.types.includes('Files')) return
+        event.preventDefault()
+        setDragging(true)
+      }}
+      onDragLeave={(event) => {
+        if (!(
+          event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)
+        ))
+          setDragging(false)
+      }}
+      onDrop={(event) => {
+        event.preventDefault()
+        setDragging(false)
+        const file = event.dataTransfer?.files[0]
+        if (!file) return
+        if (
+          file.type &&
+          !file.type.startsWith('audio/') &&
+          !/\.(mp3|wav|flac|ogg|aac|m4a|opus)$/i.test(file.name)
+        ) {
+          setDropError(true)
+          return
+        }
+        open(file)
+      }}
+    >
       <div class="deck" data-playing={playing() ? 'true' : 'false'}>
         <div class="deck-head">
           <h2>
@@ -235,7 +269,13 @@ export function AudioDeck(props: { active: boolean }) {
           </Button>
         </div>
       </div>
-      <p>Playback stays on this device.</p>
+      <p role="status">
+        {dragging()
+          ? 'Drop to open'
+          : dropError()
+            ? 'Choose an audio file.'
+            : 'Open or drop an audio file. Playback stays on this device.'}
+      </p>
     </section>
   )
 }

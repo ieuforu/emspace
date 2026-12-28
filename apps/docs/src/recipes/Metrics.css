@@ -75,9 +75,35 @@
 .metrics-plot {
   padding: 1rem var(--inset) 1.25rem;
 }
-.metrics-details span:last-child {
+.metrics-details {
+  flex-wrap: wrap;
+}
+.metrics-details label,
+.metrics-values,
+.metrics-values span {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.metrics-details label {
+  cursor: pointer;
+  min-height: 2rem;
+}
+.metrics-values {
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
   font-family: var(--ui-font-mono);
+}
+.metrics-values span::before {
+  content: '';
+  width: 1rem;
+  border-top: 2px dashed currentColor;
+}
+.metrics-values span:first-child {
   color: var(--ui-text);
+}
+.metrics-values span:first-child::before {
+  border-top: 2px solid var(--ui-accent);
 }
 .metrics-area {
   margin-block: 1.1rem 0.6rem;

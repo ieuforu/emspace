@@ -4,7 +4,7 @@ export default function PatternsPage() {
   return (
     <Page
       title="Patterns"
-      description="Find a note, format a passage and save your changes. All edits stay in this preview."
+      description="Create a note, filter by topic and preview your edits. Changes stay in this preview."
     >
       <Patterns />
     </Page>

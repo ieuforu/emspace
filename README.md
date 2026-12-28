@@ -19,16 +19,16 @@ pnpm dev
 
 打开 [首页](http://127.0.0.1:3000/)。点击、左右拖动或按方向键可以转动首页的蓝色立体图形。按 ⌘K 或 Ctrl+K 搜索页面和组件。在项目工作台，这个快捷键优先搜索项目。
 
-| 入口                                                    | 可以动手试的内容                                                                       |
-| ------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| [Components](http://127.0.0.1:3000/ui?component=Button) | 改属性、操作示例、复制随设置更新的 JSX，查阅关键参数和键盘行为。地址保留当前组件。     |
-| [Tokens](http://127.0.0.1:3000/tokens)                  | 并排查看明暗配色，复制 CSS、JS 引用或实际颜色值，调整圆角，导出主题 JSON。             |
-| [Typography](http://127.0.0.1:3000/typography)          | 分别试排中文、英文和混排正文，查看实际列宽、复制 JSX，比较等宽与比例数字。             |
-| [Motion](http://127.0.0.1:3000/motion)                  | 操作按钮、复选框和开关，对比 7 个时长、3 条缓动曲线和 3 组弹簧，支持慢放和中途反向。   |
-| [Patterns](http://127.0.0.1:3000/patterns)              | 搜索和编辑笔记、按主题筛选、运行命令、查看源码。另有邮箱校验、通知设置和删除恢复。     |
-| [Playground](http://127.0.0.1:3000/playground)          | 在 5 组控件之间切换，保留当前页的输入。                                                |
-| [Examples](http://127.0.0.1:3000/examples)              | 杂志、本地音频、数据分析、商品与购物袋。用 Compare themes 查看五种产品主题并复制配置。 |
-| [Projects](http://127.0.0.1:3000/projects)              | 筛选、排序、新建、编辑和删除项目。刷新后保留本地数据。                                 |
+| 入口                                                    | 可以动手试的内容                                                                     |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| [Components](http://127.0.0.1:3000/ui?component=Button) | 改属性、操作示例、复制随设置更新的 JSX，查阅关键参数和键盘行为。地址保留当前组件。   |
+| [Tokens](http://127.0.0.1:3000/tokens)                  | 并排查看明暗配色，复制 CSS、JS 引用或实际颜色值，调整圆角，导出主题 JSON。           |
+| [Typography](http://127.0.0.1:3000/typography)          | 分别试排中文、英文和混排正文，查看实际列宽、复制 JSX，比较等宽与比例数字。           |
+| [Motion](http://127.0.0.1:3000/motion)                  | 操作按钮、复选框和开关，对比 7 个时长、3 条缓动曲线和 3 组弹簧，支持慢放和中途反向。 |
+| [Patterns](http://127.0.0.1:3000/patterns)              | 创建和编辑笔记、按主题筛选、运行命令、下载源码。另有邮箱校验、通知设置和删除恢复。   |
+| [Playground](http://127.0.0.1:3000/playground)          | 在 5 组控件之间切换，保留当前页的输入。                                              |
+| [Examples](http://127.0.0.1:3000/examples)              | 比较五种产品主题，查看组件用法，复制或下载四个独立示例。                             |
+| [Projects](http://127.0.0.1:3000/projects)              | 筛选、排序、新建、编辑和删除项目。刷新后保留本地数据。                               |
 
 可以直接试用 [日期选择](http://127.0.0.1:3000/ui?component=DatePicker)、[多级菜单](http://127.0.0.1:3000/ui?component=Menu)、[右键菜单](http://127.0.0.1:3000/ui?component=ContextMenu)、[搜索多选](http://127.0.0.1:3000/ui?component=MultiSelect)、[自适应分栏](http://127.0.0.1:3000/ui?component=Resizable) 和 [标签页](http://127.0.0.1:3000/ui?component=Tabs)。把日期的 Period 切到 Q1 2024，打开日历后按 PageDown，可以检查从 1 月 31 日到闰日的焦点移动。在 Tabs 打开 Disable shared，按左右方向键可跳过禁用项。
 
@@ -43,7 +43,18 @@ pnpm dev
 - **密集操作**。在 Alignment 中对比同一对输入框和按钮，检查文字、图标与点击区域。把中心线关掉再看一遍。用 Motion 的慢放检查连续点击和中途反向。
 - **产品风格**。在 Examples 的 Compare themes 输入一段文字，对照五种样式。按钮只复制 [当前产品用到的主题属性](apps/docs/src/recipes/themes.ts)，局部颜色、插画和版式留在产品层。
 
-[Studio notes](apps/docs/src/patterns/NoteWorkspace.tsx) 演示 [搜索与筛选](apps/docs/src/patterns/QueryTools.tsx)、命令面板和 [编辑工具栏](apps/docs/src/patterns/NoteEditor.tsx) 如何共享同一份状态。笔记区内用 ⌘/ 或 Ctrl+/ 打开命令。在编辑框内搭配 B、I、E、S 可加粗、设为斜体、插入行内代码或保存。切换笔记保留各自草稿，重新载入页面会重置。View note source 可以逐个复制三个文件。这个示例的自定义布局使用 StyleX，需要在宿主项目中配置编译器。
+[Studio notes](apps/docs/src/patterns/NoteWorkspace.tsx) 演示 [搜索与筛选](apps/docs/src/patterns/QueryTools.tsx)、命令面板和 [编辑工具栏](apps/docs/src/patterns/NoteEditor.tsx) 如何共享同一份状态。笔记区内用 ⌘/ 或 Ctrl+/ 打开命令。在编辑框内搭配 B、I、E、S 可加粗、设为斜体、插入行内代码或保存。切换笔记保留各自草稿，重新载入页面会重置。展开 View note source 可以逐个复制文件，或用 Download ZIP 下载全部三个文件。这个示例的自定义布局使用 StyleX，需要在宿主项目中配置编译器。
+
+## 复用产品示例
+
+在 Examples 中切换标签页，地址栏会保留当前示例。用 ⌘K 或 Ctrl+K 搜索产品名也可以直达。
+
+- [Journal](http://127.0.0.1:3000/examples?example=journal) 给每一页单独写批注，翻页后再回来查看。
+- [Audio](http://127.0.0.1:3000/examples?example=audio) 拖入本地音频，查看波形、定位和循环播放。音频只在本机读取。
+- [Metrics](http://127.0.0.1:3000/examples?example=metrics) 切换指标和周期，在折线图上用方向键逐日对照上一周期。
+- [Store](http://127.0.0.1:3000/examples?example=store) 选择口味、调整购物袋数量，用 Undo 恢复刚移除的商品。
+
+点击 **View source** 可以查看使用的组件、复制单个文件或下载 ZIP。按下文安装 Emspace 后，把一个示例解压到 Solid 2 + Vite 项目的独立目录，渲染其中 `Example.tsx` 的默认导出。四个示例使用普通 CSS，无需在宿主配置 StyleX。下载包只含源码与资源，笔记、购物袋和本地音频均不会写入。
 
 ## 在项目中使用
 
@@ -95,7 +106,7 @@ pnpm test:browser
 pnpm test:package
 ```
 
-`pnpm test:package` 打出真实安装包，在仓库外的临时目录分别安装到 [Vite 客户端项目](examples/vite-solid) 和 [SSR 项目](examples/solid-start)，检查类型、开发与生产构建、样式、交互以及服务端渲染后的客户端接管。还会从文档站读取全部组件的默认代码示例，用安装包内的声明逐一检查类型。
+`pnpm test:package` 打出真实安装包，在仓库外的临时目录分别安装到 [Vite 客户端项目](examples/vite-solid) 和 [SSR 项目](examples/solid-start)，检查类型、开发与生产构建、样式、交互以及服务端渲染后的客户端接管。还会从文档站读取全部组件的默认代码示例，用安装包内的声明逐一检查类型。测试还会校验笔记源码包，并下载、解压和运行四个产品示例。
 
 `pnpm test:browser` 会构建静态站点并在本地临时端口运行，覆盖中英文试排、200% 根字号下的窄屏布局、数字排序、动画反向和轨道边界、笔记编辑、主题对比、直达子页面时的样式、目录导航、主题保存和导出、剪贴板不可用时的手动复制、键盘、减弱动效、窄屏和项目增删改查。36 个组件的默认示例、主要页面和关键浮层都会执行 axe 检查。WebKit 还会模拟触屏点按和页面可见性切换，验证多选、菜单及通知计时。自动化结果无法覆盖实际读屏体验。
 
@@ -109,4 +120,4 @@ pnpm test:package
 
 [中文阅读](docs/previews/reading.png) · [中英混排](docs/previews/mixed.png) · [手机英文深色](docs/previews/reading-mobile.png) · [笔记组合](docs/previews/patterns.png) · [主题对比](docs/previews/themes.png)
 
-[阅读](docs/previews/journal.png) · [音频](docs/previews/audio.png) · [数据](docs/previews/metrics.png) · [商店](docs/previews/store.png)
+[阅读](docs/previews/journal.png) · [音频](docs/previews/audio.png) · [数据](docs/previews/metrics.png) · [商店](docs/previews/store.png) · [示例源码](docs/previews/source.png) · [手机数据对照](docs/previews/metrics-mobile.png)

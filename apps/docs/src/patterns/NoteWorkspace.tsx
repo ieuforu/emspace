@@ -1,7 +1,18 @@
 import 'emspace/styles.css'
 import * as stylex from '@stylexjs/stylex'
 import { createMemo, createSignal, createStore, For, Show } from 'solid-js'
-import { Button, Card, Command, Icon, nextListIndex, Text } from 'emspace'
+import {
+  Button,
+  Card,
+  Command,
+  Dialog,
+  Field,
+  Icon,
+  Input,
+  Select,
+  nextListIndex,
+  Text,
+} from 'emspace'
 import { NoteEditor } from './NoteEditor'
 import { FilterMenu, QueryInput } from './QueryTools'
 
@@ -55,7 +66,21 @@ const styles = stylex.create({
     gridRow: '2',
     '@container (min-width: 45rem)': { gridColumn: '2', gridRow: '1' },
   },
-  trigger: { gridColumn: '-2 / -1', gridRow: '1', justifySelf: 'end', paddingInline: '0.5rem' },
+  actions: {
+    gridColumn: '-2 / -1',
+    gridRow: '1',
+    justifySelf: 'end',
+    display: 'flex',
+    alignItems: 'center',
+    gap: '0.375rem',
+    flexWrap: 'wrap',
+    '@container (max-width: 16rem)': { gridColumn: '1/-1', gridRow: '3', justifySelf: 'start' },
+  },
+  trigger: { paddingInline: '0.5rem' },
+  form: { display: 'grid', gap: '1rem', gridTemplateColumns: 'minmax(0,1fr)' },
+  end: { display: 'flex', justifyContent: 'end', gap: '0.5rem', flexWrap: 'wrap' },
+  newLabel: { display: { default: 'none', '@container (min-width: 26rem)': 'inline' } },
+
   commandLabel: { display: { default: 'inline', '@container (max-width: 20rem)': 'none' } },
   keys: {
     display: 'none',
@@ -72,6 +97,8 @@ const styles = stylex.create({
   results: {
     display: 'grid',
     alignContent: 'start',
+    maxHeight: '24rem',
+    overflowY: 'auto',
     padding: 'min(0.75rem, 4cqi)',
     gap: '0.25rem',
     gridTemplateColumns: 'repeat(2, minmax(0,1fr))',
@@ -117,7 +144,7 @@ const styles = stylex.create({
   },
 })
 
-const notes = [
+const initial = [
   {
     id: 'rhythm',
     title: 'Reading rhythm',
@@ -144,16 +171,51 @@ const notes = [
   },
 ]
 const all = 'All topics'
-const topics = [all, ...new Set(notes.map((note) => note.topic))]
+const topics = [all, ...new Set(initial.map((note) => note.topic))]
 
 export function NoteWorkspace() {
+  const [notes, setNotes] = createSignal(initial)
+  const [adding, setAdding] = createSignal(false)
+  const [title, setTitle] = createSignal('')
+  const [category, setCategory] = createSignal(topics[1])
+  const duplicate = () =>
+    notes().some((n) => n.title.toLowerCase() === title().trim().toLowerCase())
+  function startNote() {
+    setTitle('')
+    setCategory(topic() === all ? topics[1] : topic())
+    setAdding(true)
+  }
+  function addNote(event: SubmitEvent) {
+    event.preventDefault()
+    if (!title().trim() || duplicate()) return
+    const id = 'note-' + notes().length
+    const entry = { id, title: title().trim(), topic: category(), text: '' }
+    update((draft) => {
+      draft[id] = { body: '', saved: '', submitted: false }
+    })
+    setNotes((previous) => [entry, ...previous])
+    clear()
+    setSelected(id)
+    setAdding(false)
+    // Let the modal finish returning focus before moving into the new editor.
+    const form = event.currentTarget as HTMLFormElement
+    form.closest('dialog')?.addEventListener(
+      'close',
+      () => {
+        frame.querySelector('textarea')?.focus()
+      },
+      { once: true },
+    )
+  }
+
+  let frame!: HTMLDivElement
   const [query, setQuery] = createSignal('')
   const [topic, setTopic] = createSignal(all)
-  const [selected, setSelected] = createSignal(notes[0].id)
+  const [selected, setSelected] = createSignal(initial[0].id)
   const [commands, setCommands] = createSignal(false)
   const [drafts, update] = createStore(
     Object.fromEntries(
-      notes.map((note) => [note.id, { body: note.text, saved: note.text, submitted: false }]),
+      initial.map((note) => [note.id, { body: note.text, saved: note.text, submitted: false }]),
     ),
   )
   const dirty = (id: string) => drafts[id].body !== drafts[id].saved
@@ -162,7 +224,7 @@ export function NoteWorkspace() {
   // Search stable fields so editing cannot remove the note from its own results.
   const results = createMemo(() => {
     const term = query().trim().toLowerCase()
-    return notes.filter(
+    return notes().filter(
       (note) =>
         (topic() === all || note.topic === topic()) &&
         (note.title + ' ' + note.topic).toLowerCase().includes(term),
@@ -186,18 +248,20 @@ export function NoteWorkspace() {
     })
   }
   const options = createMemo(() => [
-    ...notes.map((note) => ({ value: note.id, label: note.title, hint: note.topic })),
+    ...notes().map((note) => ({ value: note.id, label: note.title, hint: note.topic })),
     ...(query() || topic() !== all ? [{ value: 'clear', label: 'Clear filters' }] : []),
     ...(current() && dirty(current().id) ? [{ value: 'save', label: 'Save note' }] : []),
   ])
   return (
     <Card
+      ref={frame}
       tone="raised"
       role="region"
       aria-label="Studio notes"
       xstyle={styles.frame}
       onKeyDown={(event) => {
-        if (event.isComposing || event.defaultPrevented || event.altKey || commands()) return
+        if (event.isComposing || event.defaultPrevented || event.altKey || commands() || adding())
+          return
         if ((event.ctrlKey || event.metaKey) && event.key === '/') {
           event.preventDefault()
           setCommands(true)
@@ -221,19 +285,63 @@ export function NoteWorkspace() {
           />
           <FilterMenu label="Filter notes" options={topics} value={topic()} onChange={setTopic} />
         </div>
-        <Button
-          tone="ghost"
-          aria-label="Note commands"
-          aria-haspopup="dialog"
-          aria-keyshortcuts="Control+/ Meta+/"
-          xstyle={styles.trigger}
-          onClick={() => setCommands(true)}
-        >
-          <Icon name="terminal" size={17} />
-          <span {...stylex.attrs(styles.commandLabel)}>Commands</span>
-          <kbd {...stylex.attrs(styles.code, styles.keys)}>⌘ /</kbd>
-        </Button>
+        <div {...stylex.attrs(styles.actions)}>
+          <Button
+            tone="ghost"
+            aria-label="Note commands"
+            aria-haspopup="dialog"
+            aria-keyshortcuts="Control+/ Meta+/"
+            xstyle={styles.trigger}
+            onClick={() => setCommands(true)}
+          >
+            <Icon name="terminal" size={17} />
+            <span {...stylex.attrs(styles.commandLabel)}>Commands</span>
+            <kbd {...stylex.attrs(styles.code, styles.keys)}>⌘ /</kbd>
+          </Button>
+          <Button aria-label="New note" onClick={startNote} xstyle={styles.trigger}>
+            <Icon name="plus" size={16} />
+            <span {...stylex.attrs(styles.newLabel)}>New note</span>
+          </Button>
+        </div>
       </div>
+      <Dialog open={adding()} title="New note" onClose={() => setAdding(false)}>
+        <form {...stylex.attrs(styles.form)} onSubmit={addNote}>
+          <Field
+            label="Note title"
+            required
+            error={duplicate() ? 'Choose a different title.' : undefined}
+          >
+            {(attrs) => (
+              <Input
+                {...attrs}
+                autofocus
+                maxlength={80}
+                value={title()}
+                onInput={(e) => setTitle(e.currentTarget.value)}
+              />
+            )}
+          </Field>
+          <Field label="Topic">
+            {(attrs) => (
+              <Select
+                {...attrs}
+                value={category()}
+                onChange={(e) => setCategory(e.currentTarget.value)}
+              >
+                <For each={topics.slice(1)}>{(topic) => <option>{topic}</option>}</For>
+              </Select>
+            )}
+          </Field>
+          <div {...stylex.attrs(styles.end)}>
+            <Button tone="secondary" onClick={() => setAdding(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" disabled={!title().trim() || duplicate()}>
+              Create note
+            </Button>
+          </div>
+        </form>
+      </Dialog>
       <Show
         when={current()}
         fallback={

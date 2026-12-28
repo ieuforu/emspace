@@ -1,0 +1,11 @@
+.recipes {
+  container: recipes / inline-size;
+  font-family: var(--ui-font);
+  color: var(--ui-text);
+}
+.recipes :where(*, *::before, *::after) {
+  box-sizing: border-box;
+}
+.recipes :where(h2, h3, p) {
+  margin: 0;
+}

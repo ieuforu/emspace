@@ -307,3 +307,13 @@
     grid-column: 1 / -1;
   }
 }
+.audio-scene[data-dragging] {
+  outline: 2px dashed var(--ui-accent);
+  outline-offset: -10px;
+}
+.audio-scene p {
+  text-align: center;
+  line-height: 1.5;
+  text-wrap: balance;
+  padding-inline: 1rem;
+}

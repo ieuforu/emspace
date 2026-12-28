@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { cp, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -32,6 +32,75 @@ async function install(name) {
   return dir
 }
 
+// Download through the same UI a reader uses and run all four exports in the
+// isolated Vite consumer. A successful ZIP alone says nothing about its imports.
+async function checkExampleDownloads(page, rootUrl, dir) {
+  const { unzipSync } = createRequire(join(root, 'apps/docs/package.json'))('fflate')
+  const products = ['Journal', 'Audio', 'Metrics', 'Store']
+  const button = (name) => page.getByRole('button', { name, exact: true })
+  await page.goto(rootUrl + 'patterns')
+  await page.getByText('View note source', { exact: true }).click()
+  const [notesDownload] = await Promise.all([
+    page.waitForEvent('download'),
+    button('Download ZIP').click(),
+  ])
+  const notes = unzipSync(await readFile(await notesDownload.path()))
+  const names = ['NoteWorkspace.tsx', 'NoteEditor.tsx', 'QueryTools.tsx']
+  assert.deepEqual(Object.keys(notes).sort(), names.sort())
+  for (const name of names) {
+    const original = await readFile(join(root, 'apps/docs/src/patterns', name))
+    assert.ok(original.equals(notes[name]), name)
+  }
+  console.log('Studio notes source archive passed')
+  for (const product of products) {
+    const id = product.toLowerCase()
+    await page.goto(rootUrl + 'examples?example=' + id)
+    await page.getByRole('tab', { name: product, selected: true }).waitFor()
+    await button('View source').click()
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      button('Download ZIP').click(),
+    ])
+    assert.equal(download.suggestedFilename(), 'emspace-' + id + '.zip')
+    const files = unzipSync(await readFile(await download.path()))
+    const folder = join(dir, 'src', id)
+    await mkdir(folder)
+    for (const [name, bytes] of Object.entries(files)) {
+      assert.match(name, /^[a-zA-Z]+\.(tsx?|css|svg)$/)
+      assert.ok(bytes.length > 0, name)
+      await writeFile(join(folder, name), bytes)
+    }
+  }
+  await writeFile(
+    join(dir, 'src/main.tsx'),
+    [
+      "import {render} from '@solidjs/web'",
+      ...products.map((name) => 'import ' + name + " from './" + name.toLowerCase() + "/Example'"),
+      "render(() => <><Journal/><Audio/><Metrics/><Store/></>, document.getElementById('app')!)",
+    ].join('\n'),
+  )
+  pnpm(dir, 'run', 'typecheck')
+  pnpm(dir, 'run', 'build')
+  const server = await preview({ root: dir, preview: { host: '127.0.0.1', port: 0 } })
+  try {
+    await page.goto(server.resolvedUrls.local[0])
+    await button('Next page').click()
+    await button('First page').waitFor()
+    assert.ok(await page.locator('.offprint img').evaluate((el) => el.naturalWidth > 0))
+    await button('Loop').click()
+    assert.equal(await button('Loop').getAttribute('aria-pressed'), 'true')
+    await page.getByRole('combobox', { name: 'Reporting period' }).selectOption('7')
+    await page.getByRole('slider', { name: 'Daily sessions' }).waitFor()
+    assert.equal(await page.locator('.metrics input[type=range]').getAttribute('max'), '6')
+    await button('Peach & Ginger').click()
+    await page.getByRole('button', { name: /^Add to bag/ }).click()
+    await page.getByRole('dialog', { name: 'Your bag (1)' }).waitFor()
+    console.log('4 downloaded product examples passed')
+  } finally {
+    await server.close()
+  }
+}
+
 // Check the code users actually copy against the tarball's declarations.
 // Keep these files outside the entry graph for the Button-only bundle check.
 async function checkSnippets(browser, dir) {
@@ -57,6 +126,7 @@ async function checkSnippets(browser, dir) {
     }
     pnpm(dir, 'run', 'typecheck')
     console.log(names.length, 'catalog snippets passed')
+    await checkExampleDownloads(page, server.resolvedUrls.local[0], dir)
   } finally {
     await page.close()
     await server.close()

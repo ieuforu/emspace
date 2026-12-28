@@ -346,3 +346,21 @@
     white-space: nowrap;
   }
 }
+.sprig-undo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.625rem 0.875rem;
+  background: var(--ui-surface);
+  border-radius: var(--ui-radius);
+  font-size: 0.875rem;
+}
+.sprig-line {
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.sprig-quantity {
+  flex-wrap: wrap;
+}

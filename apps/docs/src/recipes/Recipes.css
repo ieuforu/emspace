@@ -1,14 +1,5 @@
-.recipes {
-  container: recipes / inline-size;
-}
 .recipes [role='tabpanel'] {
   margin-top: 1.25rem;
-}
-.recipes :where(*, *::before, *::after) {
-  box-sizing: border-box;
-}
-.recipes :where(h2, h3, p) {
-  margin: 0;
 }
 @container recipes (max-width: 26rem) {
   .recipes [role='tablist'] {
@@ -90,5 +81,67 @@
   .recipes [role='tablist'] {
     display: grid;
     grid-template-columns: 1fr 1fr;
+  }
+}
+.recipe-instructions {
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  margin: 0;
+  color: var(--ui-muted);
+  overflow-wrap: anywhere;
+}
+.recipe-links {
+  display: flex;
+  gap: 0.5rem 0.875rem;
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: 0.8125rem;
+  margin-top: 1rem;
+  color: var(--ui-muted);
+}
+.recipe-links a {
+  font-weight: 550;
+  text-decoration: underline;
+  text-decoration-color: var(--ui-line);
+  text-underline-offset: 0.25em;
+}
+.example-actions .ds-anchor {
+  margin-left: 0.3rem;
+}
+@media (max-width: 48rem) {
+  .ds-doc .example-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem 0.5rem;
+  }
+  .example-bar .ds-heading,
+  .ds-inline.example-actions {
+    display: contents;
+  }
+  .example-bar h1 {
+    grid-area: 1 / 1;
+  }
+  .example-bar .ds-anchor {
+    grid-area: 1 / 2;
+    justify-self: end;
+    min-height: 40px;
+  }
+  .example-bar .ds-heading p {
+    grid-column: 1 / -1;
+    margin: 0 0 0.25rem;
+  }
+  .example-actions .ds-button {
+    padding-inline: 0.5rem;
+    min-height: 40px;
+  }
+  .example-actions .ds-button:first-child {
+    justify-self: start;
+  }
+}
+@media (max-width: 23rem) {
+  .example-actions .ds-button {
+    font-size: 12px;
+    padding-inline: 0.4rem;
   }
 }

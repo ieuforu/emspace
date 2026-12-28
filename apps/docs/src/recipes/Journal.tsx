@@ -13,7 +13,8 @@ export function Journal() {
   const [page, setPage] = createSignal(0)
   const [large, setLarge] = createSignal(false)
   const [open, setOpen] = createSignal(false)
-  const [note, setNote] = createSignal('')
+  const [notes, setNotes] = createSignal(pages.map(() => ''))
+  const note = () => notes()[page()]
   const [draft, setDraft] = createSignal('')
 
   return (
@@ -67,6 +68,11 @@ export function Journal() {
             <em>in the water</em>
           </h2>
           <p aria-live="polite">{pages[page()]}</p>
+          {note() && (
+            <aside class="offprint-margin" aria-label="Page note">
+              {note()}
+            </aside>
+          )}
           <div class="offprint-foot">
             <span>0{page() + 1} &nbsp;/&nbsp; 02</span>
             <Button tone="ghost" onClick={() => setPage((v) => 1 - v)}>
@@ -77,18 +83,24 @@ export function Journal() {
           </div>
         </div>
       </div>
-      <Dialog open={open()} onClose={() => setOpen(false)} title="Reading note">
+      <Dialog
+        open={open()}
+        onClose={() => setOpen(false)}
+        title={'Reading note · Page ' + (page() + 1)}
+      >
         <form
           class="offprint-note"
           onSubmit={(e) => {
             e.preventDefault()
-            setNote(draft().trim())
+            setNotes((list) =>
+              list.map((value, index) => (index === page() ? draft().trim() : value)),
+            )
             setOpen(false)
           }}
         >
           <Field
             label="A mountain in the water"
-            description="This note stays here until you reload or leave the examples."
+            description="Each page has its own note until you leave or reload."
           >
             {(attrs) => (
               <Textarea

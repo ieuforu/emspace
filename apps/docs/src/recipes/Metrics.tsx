@@ -1,5 +1,5 @@
 import { createMemo, createSignal, For } from 'solid-js'
-import { Button, Select, Slider, Table, type TableColumn } from 'emspace'
+import { Button, Select, Slider, Switch, Table, type TableColumn } from 'emspace'
 import { themes } from './themes'
 import './Metrics.css'
 
@@ -39,18 +39,20 @@ const series = Array.from({ length: 60 }, (_, day) =>
   }),
 )
 
-const date = (day: number) => 'Sep ' + day
+const date = (day: number) => (day > 0 ? 'Sep ' + day : 'Aug ' + (31 + day))
 const delta = (current: number, previous: number) => {
   const diff = ((current - previous) * 100) / previous
   return (diff > 0 ? '+' : '') + diff.toFixed(1) + '%'
 }
 
 export function Metrics() {
+  const [compare, setCompare] = createSignal(true)
   const [period, setPeriod] = createSignal(30)
   const [measure, setMeasure] = createSignal<Metric>('sessions')
   const [offset, setOffset] = createSignal(0)
   const recent = createMemo(() => series.slice(-period()))
-  const previous = createMemo(() => sum(series.slice(-period() * 2, -period()).flat()))
+  const prior = createMemo(() => series.slice(-period() * 2, -period()))
+  const previous = createMemo(() => sum(prior().flat()))
   const totals = createMemo(() => sum(recent().flat()))
   const channels = createMemo(() =>
     sources.map((source, i) => ({
@@ -59,22 +61,20 @@ export function Metrics() {
     })),
   )
   const values = createMemo(() => recent().map((row) => sum(row)[measure()]))
-  const max = createMemo(() => Math.max(...values()) * 1.1)
-  const points = createMemo(() =>
-    values().map((v, i) => ({
-      x: (i / (period() - 1)) * 100,
-      y: (1 - v / max()) * 100,
-    })),
-  )
-  const path = createMemo(
-    () =>
-      'M' +
-      points()
-        .map((p) => p.x + ' ' + p.y)
-        .join('L'),
-  )
+  const baseline = createMemo(() => prior().map((row) => sum(row)[measure()]))
+  const max = createMemo(() => Math.max(...values(), ...(compare() ? baseline() : [])) * 1.1)
+  const point = (value: number, i: number) => ({
+    x: (i / (period() - 1)) * 100,
+    y: (1 - value / max()) * 100,
+  })
+  const points = createMemo(() => values().map(point))
+  const line = (data: { x: number; y: number }[]) =>
+    'M' + data.map((p) => p.x + ' ' + p.y).join('L')
+  const path = createMemo(() => line(points()))
+  const reference = createMemo(() => line(baseline().map(point)))
   const index = () => period() - 1 - offset()
   const current = () => date(30 - offset()) + ' · ' + format(values()[index()])
+  const comparison = () => date(30 - offset() - period()) + ' · ' + format(baseline()[index()])
   const columns: TableColumn<Channel>[] = [
     {
       label: 'Source',
@@ -121,20 +121,42 @@ export function Metrics() {
             >
               <span>{item.label}</span>
               <strong>{format(totals()[item.key])}</strong>
-              <span data-gain={totals()[item.key] >= previous()[item.key] ? 'true' : 'false'}>
-                {delta(totals()[item.key], previous()[item.key])}
-              </span>
+              {compare() && (
+                <span data-gain={totals()[item.key] >= previous()[item.key] ? 'true' : 'false'}>
+                  {delta(totals()[item.key], previous()[item.key])}
+                </span>
+              )}
             </Button>
           )}
         </For>
       </div>
       <div class="metrics-plot">
         <div class="metrics-details">
-          <span>vs. previous {period()} days</span>
-          <span>{current()}</span>
+          <label>
+            <Switch
+              aria-label="Compare previous period"
+              checked={compare()}
+              onChange={(e) => setCompare(e.currentTarget.checked)}
+            />
+            Previous {period()} days
+          </label>
+          <div class="metrics-values">
+            <span>{current()}</span>
+            {compare() && <span>{comparison()}</span>}
+          </div>
         </div>
         <div class="metrics-area">
           <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
+            {compare() && (
+              <path
+                d={reference()}
+                fill="none"
+                stroke="var(--ui-muted)"
+                stroke-width="1.5"
+                stroke-dasharray="4 4"
+                vector-effect="non-scaling-stroke"
+              />
+            )}
             <path d={path() + 'L100 100H0Z'} fill="currentColor" opacity=".1" />
             <path
               d={path()}
@@ -153,7 +175,7 @@ export function Metrics() {
             max={period() - 1}
             value={index()}
             step={1}
-            aria-valuetext={current()}
+            aria-valuetext={compare() ? current() + ' versus ' + comparison() : current()}
             aria-label={'Daily ' + measure()}
             onPointerMove={(e) => {
               if (e.pointerType !== 'mouse') return

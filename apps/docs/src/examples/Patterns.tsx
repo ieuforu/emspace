@@ -1,10 +1,10 @@
 import * as stylex from '@stylexjs/stylex'
-import { createSignal, For, Show } from 'solid-js'
+import { createSignal, Show } from 'solid-js'
 import { NoteWorkspace } from '../patterns/NoteWorkspace'
 import workspace from '../patterns/NoteWorkspace.tsx?raw'
 import editor from '../patterns/NoteEditor.tsx?raw'
 import queries from '../patterns/QueryTools.tsx?raw'
-import { createClipboard } from '../studio/theme'
+import { SourceFiles } from '../studio/SourceFiles'
 import {
   Alert,
   Button,
@@ -19,7 +19,7 @@ import {
   Textarea,
 } from 'emspace'
 import { choice, control, typography } from '#ui/base'
-import { color, radius, space } from '#ui/tokens.stylex'
+import { color, space } from '#ui/tokens.stylex'
 
 const styles = stylex.create({
   grid: {
@@ -55,17 +55,6 @@ const styles = stylex.create({
   destructive: { color: color.danger },
   source: { marginTop: space.sm },
   summary: { color: color.muted, paddingBlock: space.sm, cursor: 'pointer', width: 'fit-content' },
-  filename: { width: 'auto', maxWidth: '100%' },
-  code: {
-    overflow: 'auto',
-    maxHeight: 'min(24rem, 55dvh)',
-    whiteSpace: 'break-spaces',
-    overflowWrap: 'anywhere',
-    borderRadius: radius.sm,
-    backgroundColor: color.surface,
-    padding: space.lg,
-    marginBlock: space.sm,
-  },
 })
 function SignIn() {
   const [error, setError] = createSignal('')
@@ -234,8 +223,6 @@ const files = [
 
 function NoteSource() {
   const [open, setOpen] = createSignal(false)
-  const [selected, setSelected] = createSignal(0)
-  const { Feedback, copy } = createClipboard()
   return (
     <details
       {...stylex.attrs(styles.source)}
@@ -246,31 +233,10 @@ function NoteSource() {
       </summary>
       <Show when={open()}>
         <p {...stylex.attrs(typography.secondary)}>
-          Copy all three files into the same folder. This example uses StyleX for its layout and
-          requires the StyleX compiler.
+          Keep the three files together in a Solid 2 project with Emspace installed. This example
+          uses StyleX for its layout and requires the StyleX compiler.
         </p>
-        <div {...stylex.attrs(styles.row)}>
-          <Select
-            aria-label="Source file"
-            xstyle={styles.filename}
-            value={String(selected())}
-            onChange={(event) => setSelected(event.currentTarget.selectedIndex)}
-          >
-            <For each={files}>{(file, index) => <option value={index()}>{file.name}</option>}</For>
-          </Select>
-          <Button tone="secondary" onClick={() => copy(files[selected()].source)}>
-            <Icon name="copy" size={16} />
-            Copy code
-          </Button>
-        </div>
-        <pre
-          aria-label="Note source"
-          tabindex={0}
-          {...stylex.attrs(typography.code, control.focus, styles.code)}
-        >
-          <code>{files[selected()].source}</code>
-        </pre>
-        <Feedback />
+        <SourceFiles name="notes" label="Note source" files={files} />
       </Show>
     </details>
   )

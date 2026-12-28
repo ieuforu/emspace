@@ -15,6 +15,7 @@
     "@solidjs/web": "^2.0.0",
     "@stylexjs/stylex": "0.19.2",
     "emspace": "workspace:*",
+    "fflate": "^0.8.4",
     "solid-js": "^2.0.0"
   },
   "devDependencies": {
