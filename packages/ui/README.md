@@ -18,11 +18,15 @@ pnpm add ./emspace-0.1.0-alpha.1.tgz
 
 ```tsx
 import 'emspace/styles.css'
-import { Button, Text } from 'emspace'
+import { Button, cssTokens, Text } from 'emspace'
 
 export function ReadingView() {
   return (
-    <article data-font="serif" data-scheme="light" style={{ background: 'var(--ui-bg)' }}>
+    <article
+      data-font="serif"
+      data-scheme="light"
+      style={{ background: cssTokens.color.page, padding: cssTokens.space.lg }}
+    >
       <h1>
         <Text variant="title">City notebooks · 城市手记</Text>
       </h1>
@@ -42,6 +46,8 @@ export function ReadingView() {
 | `data-material` | subtle  | flat、tactile、translucent |
 | `data-radius`   | default | sharp、round               |
 | `data-font`     | sans    | serif、mono                |
+
+`cssTokens` 提供 `color`、`space`、`radius`、`shadow` 和 `motion` 五组 CSS 表达式。例如 `cssTokens.color.accent` 返回 `var(--ui-accent)`，颜色随元素所在区域的主题变化。
 
 ## 可选样式与交互依赖
 

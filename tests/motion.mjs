@@ -6,6 +6,16 @@ export async function checkMotion(page) {
   const play = page.getByRole('button', { name: 'Run motion' })
   const slow = page.getByRole('switch', { name: 'Slow motion' })
   const tracks = page.locator('.mt-track')
+  const samples = page.getByRole('group', { name: 'Component feedback' })
+  const star = samples.getByRole('button', { name: 'Star' })
+  const check = samples.getByRole('checkbox')
+  const sync = samples.getByRole('switch')
+  const durations = () =>
+    sync.evaluate((el) =>
+      getComputedStyle(el, '::before')
+        .transitionDuration.split(',')
+        .map((v) => parseFloat(v) * (v.endsWith('ms') ? 1 : 1000)),
+    )
   const checkBounds = async () => {
     const geometry = await tracks.evaluateAll((rails) => ({
       overflow: document.body.scrollWidth - document.body.clientWidth,
@@ -20,7 +30,11 @@ export async function checkMotion(page) {
   await page.setViewportSize({ width: 390, height: 844 })
   assert.equal(await tracks.count(), 13)
   await slow.click()
+  assert.deepEqual(await durations(), [1000, 600])
   await play.click()
+  assert.equal(await star.getAttribute('aria-pressed'), 'true')
+  assert.ok(await check.isChecked())
+  assert.ok(await sync.isChecked())
   await page.waitForFunction(() => {
     const spring = document.querySelector('[data-spring] i')
     const progress = Number(getComputedStyle(spring).getPropertyValue('--mt-progress'))
@@ -61,6 +75,12 @@ export async function checkMotion(page) {
         Number(getComputedStyle(dot).getPropertyValue('--mt-progress')) === 0,
     ),
   )
+  assert.ok((await durations()).every((ms) => ms === 0))
+  assert.equal(await sync.isChecked(), false)
+  await sync.press('Space')
+  assert.ok(await sync.isChecked())
+  assert.equal(await check.isChecked(), false)
+  await sync.press('Space')
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await slow.click()
   await page.setViewportSize(viewport)

@@ -144,11 +144,12 @@ export const displays = {
     'A vertical rule stretches to the height of its flex row. Set decorative if the surrounding markup already communicates the grouping.',
   ),
   Table: demo(
-    { empty: false },
+    { figures: ['tabular', 'proportional'], empty: false },
     (p) => (
       <div class="cat-wide">
         <Table<FileRow>
           rows={p().empty ? [] : files}
+          figures={p().figures}
           label="Downloads"
           empty="No files yet."
           columns={[
@@ -171,6 +172,7 @@ export const displays = {
       example(
         `<Table
   label="Downloads"
+  figures="${p.figures}"
   rows={files}
   empty="No files yet."
   columns={[
@@ -190,7 +192,7 @@ export const displays = {
 ${files.map((row) => `  { name: "${row.name}", size: ${row.size} },`).join('\n')}
 ]`,
       ),
-    'Define each column with a unique label and a cell renderer. Provide compare to enable sorting. Compare the raw values, then format them in cell. Set numeric on quantity columns for end alignment and tabular figures.',
+    'Define each column with a unique label and a cell renderer. Provide compare to enable sorting. Compare the raw values, then format them in cell. Set numeric on quantity columns for end alignment. Use tabular figures to keep digits aligned across rows.',
     'Focus a sortable heading and press Enter or Space. Repeat to reverse the order.',
   ),
   Text: demo(

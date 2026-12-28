@@ -1,4 +1,4 @@
-import { createSignal, For } from 'solid-js'
+import { createEffect, createSignal, For } from 'solid-js'
 import { paths } from '../router'
 import { createClipboard, useStudio } from '../studio/theme'
 import {
@@ -14,6 +14,7 @@ import {
   radiusScale,
   densityScale,
   colorRoles,
+  cssTokens,
   motionScale,
   type TypeRole,
 } from 'emspace'
@@ -22,14 +23,41 @@ import './foundations.css'
 const roles = Object.keys(typeScale).reverse() as TypeRole[]
 const pairs = Object.entries(colorRoles)
 const example = '山海之间  Aa 123'
-const formats = ['StyleX', 'CSS variable', 'CSS value']
+const formats = ['CSS variable', 'Light value', 'Dark value', 'JS reference']
+const radii = Object.entries(cssTokens.radius)
+const spacing = Object.entries(cssTokens.space).filter(([, value]) => value.endsWith('rem'))
+const schemes = ['light', 'dark'] as const
+
+// Read actual painted values. Custom properties can still contain light-dark()
+// and var() expressions even after getComputedStyle resolves their dependencies.
+function readPalette(palette: HTMLElement, scheme: (typeof schemes)[number]) {
+  const swatches = palette.querySelectorAll('[data-scheme="' + scheme + '"]')
+  return Object.fromEntries(
+    pairs.map(([name], i) => [name, getComputedStyle(swatches[i]).backgroundColor]),
+  )
+}
+
+function readSurfaces(root: HTMLElement, scheme: (typeof schemes)[number]) {
+  const probe = document.createElement('div')
+  probe.hidden = true
+  probe.dataset.scheme = scheme
+  const { panel, stroke, scrim } = cssTokens.color
+  Object.assign(probe.style, { backgroundColor: panel, borderColor: stroke, color: scrim })
+  root.append(probe)
+  try {
+    const style = getComputedStyle(probe)
+    return { panel: style.backgroundColor, stroke: style.borderTopColor, scrim: style.color }
+  } finally {
+    probe.remove()
+  }
+}
 
 function Comparison() {
   const [subscribed, setSubscribed] = createSignal(true)
   const [saved, setSaved] = createSignal(true)
   return (
     <section aria-label="Compare color schemes" class="fd-compare">
-      <For each={['light', 'dark']}>
+      <For each={schemes}>
         {(scheme) => (
           <div class="fd-swatch" data-scheme={scheme}>
             <div class="fd-brow">
@@ -88,17 +116,63 @@ export function Foundations() {
   }
   const [size, setSize] = createSignal(20)
   let palette!: HTMLDivElement
+  const [paletteValues, setPaletteValues] = createSignal<Record<string, string>>({})
+  createEffect(
+    () => [format(), theme().accent] as const,
+    ([mode]) => {
+      if (mode === 'Light value' || mode === 'Dark value')
+        setPaletteValues(readPalette(palette, mode === 'Light value' ? 'light' : 'dark'))
+    },
+  )
+  let radiusGrid!: HTMLDivElement
+  const [radiusValues, setRadiusValues] = createSignal<Record<string, string>>({})
+  function readRadius() {
+    return Object.fromEntries(
+      radii.map(([role], index) => [
+        role,
+        getComputedStyle(radiusGrid.children[index].firstElementChild!).borderTopLeftRadius,
+      ]),
+    )
+  }
+  createEffect(
+    () => theme().radius,
+    () => {
+      const measure = () => setRadiusValues(readRadius())
+      measure()
+      const observer = new ResizeObserver(measure)
+      observer.observe(radiusGrid)
+      return () => observer.disconnect()
+    },
+  )
   function exportTokens() {
-    const colors = Object.fromEntries(
-      pairs.map(([name], i) => [
-        name,
-        getComputedStyle(palette.children[i].firstElementChild!).backgroundColor,
+    const light = readPalette(palette, 'light')
+    const dark = readPalette(palette, 'dark')
+    const style = getComputedStyle(palette)
+    const durationMs = Object.fromEntries(
+      Object.keys(motionScale).map((name) => {
+        const css = style.getPropertyValue('--ui-' + name).trim()
+        return [name, parseFloat(css) * (css.endsWith('ms') ? 1 : 1000)]
+      }),
+    )
+    const rootSize = parseFloat(getComputedStyle(document.documentElement).fontSize)
+    const densityPx = Object.fromEntries(
+      Object.entries(densityScale[theme().density]).map(([key, size]) => [
+        key,
+        (size * rootSize) / 16,
       ]),
     )
     const data = JSON.stringify(
       {
         theme: theme(),
-        colors,
+        colors: theme().scheme === 'light' ? light : dark,
+        palettes: { light, dark },
+        surfaces: { light: readSurfaces(palette, 'light'), dark: readSurfaces(palette, 'dark') },
+        resolved: {
+          radius: readRadius(),
+          durationMs,
+          densityPx,
+        },
+        cssTokens,
         colorRoles,
         typeScale,
         readingScale,
@@ -112,7 +186,7 @@ export function Foundations() {
     )
     const link = document.createElement('a')
     link.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }))
-    link.download = 'solid-' + theme().scheme + '-' + theme().accent + '.json'
+    link.download = 'emspace-' + theme().scheme + '-' + theme().accent + '.json'
     link.click()
     setTimeout(() => URL.revokeObjectURL(link.href), 1000)
   }
@@ -121,7 +195,16 @@ export function Foundations() {
       <Comparison />
       <section>
         <div class="fd-heading">
-          <h2>Color</h2>
+          <div class="fd-line">
+            <h2>Color</h2>
+            <span class="fd-pair-key">
+              {format() === 'Light value'
+                ? 'Light'
+                : format() === 'Dark value'
+                  ? 'Dark'
+                  : 'Light / Dark'}
+            </span>
+          </div>
           <div class="fd-tools">
             <label>
               Copy as{' '}
@@ -134,28 +217,37 @@ export function Foundations() {
             </button>
           </div>
         </div>
-        <div class="fd-palette" ref={palette}>
+        <div class="fd-palette" ref={palette} data-format={format()}>
           <For each={pairs}>
-            {([name, variable]) => (
-              <button
-                type="button"
-                class="fd-chip"
-                aria-label={'Copy color.' + name}
-                onClick={(e) =>
-                  copy(
-                    format() === 'StyleX'
-                      ? 'color.' + name
-                      : format() === 'CSS variable'
-                        ? 'var(' + variable + ')'
-                        : getComputedStyle(e.currentTarget.firstElementChild!).backgroundColor,
-                  )
-                }
-              >
-                <span style={{ 'background-color': 'var(' + variable + ')' }} />
-                <strong>{name}</strong>
-                <code>{variable}</code>
-              </button>
-            )}
+            {([name, variable]) => {
+              const css = 'var(' + variable + ')'
+              function value() {
+                if (format() === 'JS reference') return 'cssTokens.color.' + name
+                if (format() === 'CSS variable') return css
+                return paletteValues()[name]
+              }
+              return (
+                <button
+                  type="button"
+                  class="fd-chip"
+                  aria-label={'Copy color.' + name}
+                  onClick={() => copy(value())}
+                >
+                  <span class="fd-pair" aria-hidden="true">
+                    <For each={schemes}>
+                      {(scheme) => (
+                        <span data-scheme={scheme} style={{ 'background-color': css }} />
+                      )}
+                    </For>
+                  </span>
+                  <strong>
+                    {name}
+                    <Icon name="copy" size={14} />
+                  </strong>
+                  <code>{value()}</code>
+                </button>
+              )
+            }}
           </For>
         </div>
       </section>
@@ -210,7 +302,7 @@ export function Foundations() {
                   </code>
                 </div>
                 <div class="fd-line fd-demo-row">
-                  <Text size="sm">Draft</Text>
+                  <span>Draft</span>
                   <Button
                     aria-pressed={theme().density === name ? 'true' : 'false'}
                     tone={theme().density === name ? 'primary' : 'secondary'}
@@ -227,15 +319,20 @@ export function Foundations() {
       <section>
         <div class="fd-heading">
           <h2>Spacing</h2>
-          <span>CSS pixels at a 16 px root</span>
+          <span>Pixels at a 16px root · Select to copy rem</span>
         </div>
         <div class="fd-space">
-          <For each={spaceScale}>
-            {(px) => (
-              <div>
-                <span style={{ height: px + 'px' }} />
-                <code>{px}</code>
-              </div>
+          <For each={spacing}>
+            {([name, value]) => (
+              <button
+                type="button"
+                aria-label={'Copy spacing ' + name + ' · ' + value}
+                title={name + ' · ' + value}
+                onClick={() => copy(value)}
+              >
+                <span style={{ height: value }} />
+                <code>{parseFloat(value) * 16}</code>
+              </button>
             )}
           </For>
         </div>
@@ -243,14 +340,39 @@ export function Foundations() {
       <section>
         <div class="fd-heading">
           <h2>Radius</h2>
+          <div class="fd-tools">
+            <label>
+              Preset
+              <select
+                aria-label="Radius preset"
+                value={theme().radius}
+                onChange={(e) => {
+                  const radius = e.currentTarget.value
+                  if (radius === 'sharp' || radius === 'round' || radius === 'default')
+                    update({ radius })
+                }}
+              >
+                <option value="sharp">Sharp</option>
+                <option value="default">Default</option>
+                <option value="round">Round</option>
+              </select>
+            </label>
+          </div>
         </div>
-        <div class="fd-radius">
-          <For each={radiusScale}>
-            {(px) => (
-              <div>
-                <span style={{ 'border-radius': px + 'px' }} />
-                <code>{px === 999 ? 'Full' : px + ' px'}</code>
-              </div>
+        <div class="fd-radius" ref={radiusGrid}>
+          <For each={radii}>
+            {([role, value]) => (
+              <button
+                type="button"
+                aria-label={'Copy radius.' + role}
+                title={value}
+                onClick={() => copy(value)}
+              >
+                <span style={{ 'border-radius': value }} />
+                <code>
+                  {role} · {radiusValues()[role]}
+                </code>
+              </button>
             )}
           </For>
         </div>

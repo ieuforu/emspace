@@ -1,4 +1,4 @@
-import { createMemo, createSignal, For } from 'solid-js'
+import { createMemo, createSignal, For, onSettled } from 'solid-js'
 import { createClipboard } from '../studio/theme'
 import {
   Button,
@@ -18,21 +18,32 @@ import './typography.css'
 
 const stories = {
   'zh-CN': {
+    lang: 'zh-CN',
     title: '沿海慢车',
     intro:
       '早上 6:18，海边的小站还没开灯。站长把一块写着「往东港」的木牌挂上车门，转身去给窗台上的薄荷浇水。',
     heading: '靠海的那一侧',
     body: '车票上只印了一个座位号，12A。过了第三个隧道，海突然出现在左手边。对面的老人把报纸对折，往里挪了挪，让我坐到窗边。',
-    end: '这段路只有 38 公里。慢车要走一个半小时，刚好够看完一场涨潮。',
+    end: '这段路只有 38 公里。慢车要走一个半小时，刚好够看完一场涨潮。',
+    ...readingScale.cjk,
+  },
+  mixed: {
+    lang: 'zh-CN',
+    title: '去东港的 Local 03',
+    intro: '站牌上，「东港」下面印着 Donggang。慢车 06:18 发车，全程 38 km。',
+    heading: '12A，靠海的座位',
+    body: '检票员用铅笔在票背画了一条线，从 North Pier 到东港。过了第 3 个隧道，左边就是海。他在隧道口点了一个小圆点，写下「Look left」。',
+    end: '07:48 到站。我把这张票夹进了随身的 Field Notes 里。',
     ...readingScale.cjk,
   },
   en: {
+    lang: 'en',
     title: 'The coastal local',
     intro:
       'At 6:18 the platform was still dark. The stationmaster hung a wooden sign on the carriage door, then turned back to water the mint on the sill.',
     heading: 'On the side facing the sea',
     body: 'My ticket said 12A. Just past the third tunnel, the sea came into view on the left. The man across the aisle folded his paper in half and moved over so I could sit by the window.',
-    end: 'The line runs for just 38 kilometres. The local takes an hour and a half, long enough to watch the tide come in.',
+    end: 'The line runs for just 38 kilometres. The local takes an hour and a half, long enough to watch the tide come in.',
     ...readingScale.latin,
   },
 }
@@ -65,32 +76,36 @@ function Reading() {
   const { copy, Feedback } = createClipboard()
   const [language, setLanguage] = createSignal<Language>('zh-CN')
   const story = () => stories[language()]
-  const [drafts, setDrafts] = createSignal({ 'zh-CN': stories['zh-CN'].body, en: stories.en.body })
-  const [width, setWidth] = createSignal<number>()
-  const [leading, setLeading] = createSignal<number>()
+  // Keep the copy and settings for each specimen together when comparing languages.
+  const [drafts, setDrafts] = createSignal(stories)
+  const draft = () => drafts()[language()]
   const [plain, setPlain] = createSignal(false)
-  const measure = () => (width() ?? story().width) + story().unit
-  const lineHeight = () => leading() ?? story().leading
-  function changeText(value: string) {
-    setDrafts((prev) => ({ ...prev, [language()]: value }))
+  const measure = () => draft().width + story().unit
+  const [pixels, setPixels] = createSignal(0)
+  let column!: HTMLElement
+  onSettled(() => {
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry.contentRect.width) setPixels(Math.round(entry.contentRect.width))
+    })
+    observer.observe(column)
+    return () => observer.disconnect()
+  })
+  function edit(changes: Partial<{ body: string; width: number; leading: number }>) {
+    const key = language()
+    setDrafts((prev) => ({ ...prev, [key]: { ...prev[key], ...changes } }))
   }
-  function resetSpacing() {
-    setWidth(undefined)
-    setLeading(undefined)
-  }
+  const paragraphs = createMemo(() => draft().body.split(/\n+/))
   function copyLayout() {
-    const paragraphs = [
-      story().title,
-      story().intro,
-      story().heading,
-      drafts()[language()],
-      story().end,
+    const content = [
+      ['h2', story().title],
+      ['p', story().intro],
+      ['h3', story().heading],
+      ...paragraphs().map((text) => ['p', text]),
+      ['p', story().end],
     ]
-    const tags = ['h2', 'p', 'h3', 'p', 'p']
-    const content = paragraphs
-      .map((text, i) => `  <${tags[i]}>{${JSON.stringify(text)}}</${tags[i]}>`)
+      .map(([tag, text]) => `  <${tag}>{${JSON.stringify(text)}}</${tag}>`)
       .join('\n')
-    void copy(`<article data-ui-prose lang="${language()}" style={{ "--ui-measure": "${measure()}", "--ui-leading": "${lineHeight()}" }}>
+    void copy(`<article data-ui-prose lang="${story().lang}" style={{ "--ui-measure": "${measure()}", "--ui-leading": "${draft().leading}" }}>
 ${content}
 </article>`)
   }
@@ -99,11 +114,12 @@ ${content}
       <div class="ty-sheet">
         <article
           class="ty-column"
-          lang={language()}
+          ref={column}
+          lang={story().lang}
           data-ui-prose
           style={{
-            '--ui-measure': width() ? measure() : undefined,
-            '--ui-leading': leading()?.toString(),
+            '--ui-measure': measure(),
+            '--ui-leading': draft().leading.toString(),
           }}
         >
           {plain() ? null : <Coast />}
@@ -111,7 +127,9 @@ ${content}
           <h2>{story().title}</h2>
           <p>{story().intro}</p>
           <h3>{story().heading}</h3>
-          <p>{drafts()[language()]}</p>
+          <For each={paragraphs()} keyed={false}>
+            {(text) => <p>{text()}</p>}
+          </For>
           <p>{story().end}</p>
         </article>
       </div>
@@ -121,38 +139,42 @@ ${content}
           <Select
             value={language()}
             onChange={(e) => {
-              setLanguage(e.currentTarget.value === 'en' ? 'en' : 'zh-CN')
-              resetSpacing()
+              const value = e.currentTarget.value
+              setLanguage(value === 'en' || value === 'mixed' ? value : 'zh-CN')
             }}
           >
             <option value="zh-CN">中文 · Chinese</option>
             <option value="en">English</option>
+            <option value="mixed">中文 + English</option>
           </Select>
         </label>
         <label>
           <span>
-            Max line length <output>{measure()}</output>
+            Max line length <span class="ty-value">{measure()}</span>
           </span>
           <Slider
             aria-label="Max line length"
             min={language() === 'en' ? 32 : 16}
             max={language() === 'en' ? 72 : 44}
-            value={width() ?? story().width}
-            aria-valuetext={measure()}
-            onInput={(e) => setWidth(e.currentTarget.valueAsNumber)}
+            value={draft().width}
+            aria-valuetext={measure() + ', column width ' + pixels() + ' pixels'}
+            onInput={(e) => edit({ width: e.currentTarget.valueAsNumber })}
           />
+          <span class="ty-measure" aria-hidden="true">
+            <span>{pixels()} px</span>
+          </span>
         </label>
         <label>
           <span>
-            Line height <output>{lineHeight().toFixed(2)}</output>
+            Line height <span class="ty-value">{draft().leading.toFixed(2)}</span>
           </span>
           <Slider
             aria-label="Line height"
             min={1.35}
             max={2.1}
             step={0.05}
-            value={lineHeight()}
-            onInput={(e) => setLeading(e.currentTarget.valueAsNumber)}
+            value={draft().leading}
+            onInput={(e) => edit({ leading: e.currentTarget.valueAsNumber })}
           />
         </label>
         <label class="ty-check">
@@ -161,11 +183,11 @@ ${content}
         <details>
           <summary>Edit paragraph</summary>
           <Textarea
-            lang={language()}
+            lang={story().lang}
             rows={5}
             aria-label="Sample paragraph"
-            value={drafts()[language()]}
-            onInput={(e) => changeText(e.currentTarget.value)}
+            value={draft().body}
+            onInput={(e) => edit({ body: e.currentTarget.value })}
           />
         </details>
         <div class="ty-actions">
@@ -175,9 +197,8 @@ ${content}
           <Button
             tone="ghost"
             onClick={() => {
-              resetSpacing()
+              edit(story())
               setPlain(false)
-              changeText(story().body)
             }}
           >
             Reset
@@ -208,6 +229,7 @@ function Numbers() {
       }),
   )
   const [density, setDensity] = createSignal('')
+  const [tabular, setTabular] = createSignal(true)
   return (
     <div class="ty-layout">
       <div class="ty-sheet" data-density={density() || undefined}>
@@ -215,12 +237,13 @@ function Numbers() {
           <Text tone="muted" variant="body-sm">
             Travel expenses · CNY
           </Text>
-          <Text variant="display-sm" numeric="tabular">
+          <Text variant="display-sm" numeric={tabular() ? 'tabular' : 'proportional'}>
             {currency().format(total / 100)}
           </Text>
         </div>
         <Table
           rows={fares}
+          figures={tabular() ? 'tabular' : 'proportional'}
           label="Travel expenses"
           columns={[
             { label: 'Item', cell: (row) => row.item },
@@ -257,9 +280,13 @@ function Numbers() {
             <option value="comfortable">Comfortable</option>
           </Select>
         </label>
+        <label class="ty-check">
+          Tabular figures{' '}
+          <Switch checked={tabular()} onChange={(e) => setTabular(e.currentTarget.checked)} />
+        </label>
         <p>
-          Compare times and amounts down each column. Tabular figures give each digit the same width
-          in supported fonts. Sort by amount to check refunds and zero values.
+          Compare the digits in 06:18 and 09:42. Tabular figures give each digit the same width in
+          fonts that support them.
         </p>
       </div>
     </div>
@@ -298,7 +325,9 @@ function Alignment() {
                     weight={weight()}
                     filled={saved()}
                   />
-                  {saved() ? 'Saved' : 'Save'}
+                  <span class="ty-save">
+                    <span>{saved() ? 'Saved' : 'Save'}</span>
+                  </span>
                 </Button>
               </div>
             </div>

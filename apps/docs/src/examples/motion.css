@@ -11,7 +11,7 @@
   z-index: 1;
   padding: 14px 0;
   background: var(--ds-paper);
-  margin-bottom: 10px;
+  margin-bottom: 6px;
 }
 .mt-rate {
   gap: 9px;
@@ -32,9 +32,84 @@
   display: none;
 }
 .mt-grid {
+  /* Resolve the original theme durations before overriding them in the samples. */
+  --mt-press: calc(var(--ui-press) * var(--mt-speed));
+  --mt-feedback: calc(var(--ui-feedback) * var(--mt-speed));
+  --mt-move: calc(var(--ui-move) * var(--mt-speed));
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
+}
+.mt-samples {
+  --ui-press: var(--mt-press);
+  --ui-feedback: var(--mt-feedback);
+  --ui-move: var(--mt-move);
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding: 14px;
+  background: var(--ui-surface);
+  border-radius: var(--ui-radius-lg);
+  font-size: 0.875rem;
+}
+.mt-samples > div,
+.mt-samples label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+.mt-samples label {
+  min-height: 44px;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.mt-samples small {
+  font-variant-numeric: tabular-nums;
+}
+.mt-samples small span {
+  white-space: nowrap;
+}
+.mt-samples small span::before {
+  content: '· ';
+}
+@media (max-width: 470px) {
+  .mt-samples small span {
+    display: block;
+  }
+  .mt-samples small span::before {
+    content: none;
+  }
+}
+@media (max-width: 860px) {
+  .mt-samples > div {
+    flex-direction: column;
+    gap: 6px;
+    justify-content: space-between;
+  }
+  .mt-samples label {
+    min-height: var(--ui-control-height);
+  }
+}
+@media (max-width: 470px) {
+  .mt-samples {
+    gap: 4px;
+    padding-inline: 4px;
+  }
+  .mt-samples > div {
+    text-align: center;
+  }
+  .mt-samples label {
+    min-height: 44px;
+    gap: 5px;
+  }
+  .mt-samples button {
+    min-height: 44px;
+    padding-inline: 8px;
+  }
 }
 .mt-grid section {
   border: 1px solid var(--ds-line);
@@ -205,5 +280,20 @@
   .mt-rate {
     gap: 6px;
     font-size: 0.8125rem;
+  }
+}
+
+@media (max-width: 22rem) {
+  .mt-samples {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 8px 14px;
+  }
+  .mt-samples > div {
+    flex-direction: row;
+    text-align: end;
+    flex-wrap: wrap;
+  }
+  .mt-samples label {
+    padding-inline-start: 8px;
   }
 }

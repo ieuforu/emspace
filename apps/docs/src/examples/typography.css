@@ -52,16 +52,35 @@
   gap: 0.375rem;
   min-width: 0;
 }
-.ty-tools label span:first-child,
+.ty-tools label > span:first-child,
 .ty-tools .ty-check {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 0.5rem;
 }
-.ty-tools output {
+.ty-value,
+.ty-measure {
   color: var(--ui-muted);
   font-variant-numeric: tabular-nums;
+}
+.ty-measure {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+.ty-measure::before,
+.ty-measure::after {
+  content: '';
+  flex: 1;
+  height: 0.5rem;
+  border-inline-start: 1px solid var(--ui-edge);
+  background: linear-gradient(var(--ui-line), var(--ui-line)) center / 100% 1px no-repeat;
+}
+.ty-measure::after {
+  transform: scaleX(-1);
 }
 .ty-tools p {
   margin: 0;
@@ -88,6 +107,17 @@
   gap: 0.375rem;
   margin-bottom: 2rem;
   overflow-wrap: anywhere;
+}
+.ty-save {
+  display: inline-grid;
+}
+.ty-save > span,
+.ty-save::after {
+  grid-area: 1 / 1;
+}
+.ty-save::after {
+  content: 'Saved';
+  visibility: hidden;
 }
 .ty-rows {
   display: grid;
@@ -124,7 +154,11 @@
 }
 @container type-lab (max-width: 26rem) {
   .ty-folio {
+    gap: 0.5rem;
     margin-block: 0 1.5rem;
+  }
+  .ty-folio svg {
+    width: min(38%, 8rem);
   }
   .ty-sheet:has(table) {
     padding-inline: 0;

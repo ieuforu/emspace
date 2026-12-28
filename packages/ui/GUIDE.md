@@ -47,6 +47,20 @@ export function ReadingView() {
 
 ## 设计变量
 
+应用可直接使用组件库的 CSS 表达式。先在入口引入一次 `emspace/styles.css`，再从 `emspace` 导入 `cssTokens`。
+
+```tsx
+import { cssTokens } from 'emspace'
+
+const panelStyle = {
+  background: cssTokens.color.panel,
+  padding: cssTokens.space.lg,
+  'border-radius': cssTokens.radius.md,
+}
+```
+
+Tokens 页面可复制 CSS 变量、JS 引用或指定明暗模式下的颜色值。导出的 JSON 中，`cssTokens` 保留可直接用于样式的表达式，`palettes` 和 `surfaces` 记录两套实际配色。`resolved` 记录当前圆角、按根字号换算的密度尺寸（`densityPx`）和考虑系统减弱动效设置的时长（`durationMs`）。
+
 - [tokens.ts](src/tokens.ts) 导出 `typeScale`、`readingScale`、`spaceScale`、`radiusScale`、`densityScale`、`motionScale` 和 `colorRoles`，适合展示和导出。尺寸按 16px 根字号换算，字距使用 em，时间使用 ms。组件使用 rem 和相对行高，浏览器调整根字号时可以随之放大。
 - [theme.css](src/theme.css) 提供可继承的主题变量。画布 `--ui-bg`、弱底 `--ui-surface` 和实色层 `--ui-raised` 独立配色。`--ui-panel` 和 `--ui-blur` 用于需要响应材质的表面。主操作使用 `--ui-accent` 和 `--ui-on-accent`。信息、成功、警告和错误使用独立的 OKLCH 配色。要导出解析后的颜色，可读取色块的 `getComputedStyle(el).backgroundColor`。
 - [tokens.stylex.ts](src/tokens.stylex.ts) 向 StyleX 提供上述变量的引用，以及间距、圆角、层级和缓动常量。[base.ts](src/base.ts) 将它们组合成 `typography`、`field`、`control`、`choice`、`popover` 和 `feedback`。紧密嵌套的等距边缘按外圆角等于内圆角加内缩量处理。例如菜单使用 `radius.md` 包裹 `radius.sm` 的条目，间隔 `space.xs`。
@@ -199,7 +213,7 @@ export function Profile() {
 - `Alert` 有 info、success、warning 和 danger 四种颜色。默认是静态说明，动态通知可用 `role="status"`，紧急错误可用 `role="alert"`。
 - 在页面组件内调用 `const toaster = createToaster()`，保持 `<Toast toaster={toaster} />` 挂载。调用 `toaster.show('Saved')` 显示最新一条消息，默认 4 秒后消失，悬停或聚焦时暂停计时，两者都结束后从剩余时长继续。第二个参数传 0 可保留至手动关闭。
 - `Slider` 使用原生 range，读 `event.currentTarget.valueAsNumber`。`Progress` 要求 `label` 和数值 `value`，默认范围 0 到 100。
-- `Table` 使用原生表格，传 `label`、`rows` 和 `columns`。列用唯一的 `label`、`cell(row)` 和可选的 `compare(a,b)` 定义，排序不会改动上游数组。金额或数量列可设 `numeric: true`，列标题和数值会按末端对齐，排序箭头留在标题前方。比较原始值，再在 `cell` 中做格式化。可用 `empty` 替换空状态。
+- `Table` 使用原生表格，传 `label`、`rows` 和 `columns`。列用唯一的 `label`、`cell(row)` 和可选的 `compare(a,b)` 定义，排序不会改动上游数组。金额或数量列可设 `numeric: true`，列标题和数值会按末端对齐，排序箭头留在标题前方。表格默认使用 `figures="tabular"`，传 `figures="proportional"` 可将数值列切换为比例数字。比较原始值，再在 `cell` 中做格式化。可用 `empty` 替换空状态。
 
 ## 选择和浮层
 

@@ -156,6 +156,7 @@ export const properties = {
     label,
     ['rows', 'readonly T[]', 'Required'],
     ['columns', 'readonly TableColumn<T>[]', 'Required'],
+    ['figures', "'tabular' | 'proportional'", "'tabular'"],
     ['empty', 'JSX.Element', "'No results'"],
   ],
   Text: [

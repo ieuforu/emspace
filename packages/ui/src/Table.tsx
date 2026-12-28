@@ -44,6 +44,7 @@ const styles = stylex.create({
     fontVariantNumeric: 'lining-nums tabular-nums',
     letterSpacing: 'normal',
   },
+  proportional: { fontVariantNumeric: 'lining-nums proportional-nums' },
   sort: {
     display: 'inline-flex',
     alignItems: 'center',
@@ -94,6 +95,8 @@ export type TableProps<T> = {
   label: string
   rows: readonly T[]
   columns: readonly TableColumn<T>[]
+  /** Numeric columns use tabular lining figures unless explicitly changed. */
+  figures?: 'tabular' | 'proportional'
   empty?: JSX.Element
   xstyle?: stylex.StyleXStyles
 }
@@ -125,7 +128,12 @@ export function Table<T>(props: TableProps<T>) {
                   <th
                     scope="col"
                     aria-sort={direction()}
-                    {...stylex.attrs(styles.th, col.numeric && styles.numeric, col.xstyle)}
+                    {...stylex.attrs(
+                      styles.th,
+                      col.numeric && styles.numeric,
+                      col.numeric && props.figures === 'proportional' && styles.proportional,
+                      col.xstyle,
+                    )}
                   >
                     {col.compare ? (
                       <button
@@ -190,7 +198,14 @@ export function Table<T>(props: TableProps<T>) {
               <tr {...stylex.attrs(styles.row)}>
                 <For each={props.columns}>
                   {(col) => (
-                    <td {...stylex.attrs(styles.cell, col.numeric && styles.numeric, col.xstyle)}>
+                    <td
+                      {...stylex.attrs(
+                        styles.cell,
+                        col.numeric && styles.numeric,
+                        col.numeric && props.figures === 'proportional' && styles.proportional,
+                        col.xstyle,
+                      )}
+                    >
                       {col.cell(row)}
                     </td>
                   )}

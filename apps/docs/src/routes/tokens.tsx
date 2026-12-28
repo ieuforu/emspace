@@ -4,7 +4,7 @@ export default function TokensPage() {
   return (
     <Page
       title="Tokens"
-      description="Change one theme and compare both color schemes. Select a swatch to copy its StyleX reference."
+      description="Compare light and dark themes. Copy individual values or export both palettes together."
     >
       <Foundations />
     </Page>

@@ -264,26 +264,14 @@ body {
   width: 17px;
   height: 17px;
   display: block;
-  background: var(--pigment);
+  background: var(--ui-accent);
   border-radius: 50%;
   box-shadow: inset 0 0 0 1px #0001;
 }
 .ds-color[aria-pressed='true'] span {
   box-shadow:
     0 0 0 2px var(--ds-paper),
-    0 0 0 3.2px var(--pigment);
-}
-.ds-color[data-pigment='ink'] {
-  --pigment: var(--ds-ink);
-}
-.ds-color[data-pigment='blue'] {
-  --pigment: #2959ef;
-}
-.ds-color[data-pigment='jade'] {
-  --pigment: #118568;
-}
-.ds-color[data-pigment='ember'] {
-  --pigment: #e76532;
+    0 0 0 3.2px var(--ui-accent);
 }
 .ds-inspector {
   flex: 1 0 100%;

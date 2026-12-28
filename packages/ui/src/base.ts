@@ -357,7 +357,12 @@ export const choice = stylex.create({
         transitionDuration: motion.feedback,
         transitionTimingFunction: motion.ease,
       },
-      ':checked::before': { opacity: 1, transform: 'scale(1)' },
+      ':checked::before': {
+        opacity: 1,
+        transform: 'scale(1)',
+        transitionTimingFunction: `${motion.spring}, ${motion.ease}`,
+        transitionDuration: `${motion.move}, ${motion.feedback}`,
+      },
     },
   },
   checkbox: {

@@ -108,21 +108,47 @@
   cursor: pointer;
   color: inherit;
 }
-.fd-chip span {
+.fd-pair {
+  display: flex;
   height: 76px;
   border-radius: 10px;
-  box-shadow: inset 0 0 0 1px var(--ui-stroke);
+  overflow: hidden;
   margin-bottom: 5px;
+  outline: 1px solid var(--ui-stroke);
+  outline-offset: -1px;
+}
+.fd-pair span {
+  flex: 1;
+  transition: flex-grow var(--ui-move) ease-out;
+}
+.fd-palette[data-format='Light value'] [data-scheme='dark'],
+.fd-palette[data-format='Dark value'] [data-scheme='light'] {
+  flex-grow: 0;
 }
 .fd-chip strong {
   font-weight: 560;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.fd-chip svg {
+  color: var(--ds-muted);
+  opacity: 0;
+  transition: opacity var(--ui-feedback);
+}
+.fd-chip:is(:hover, :focus-visible) svg {
+  opacity: 1;
+}
+.fd-chip {
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
 }
 .fd code {
   font: 12px/1.5 var(--ds-mono);
   color: var(--ds-muted);
   overflow-wrap: anywhere;
 }
-.fd-chip:hover span {
+.fd-chip:hover .fd-pair {
   outline: 2px solid var(--ui-accent);
   outline-offset: 2px;
 }
@@ -160,7 +186,8 @@
   margin-top: 20px;
   min-height: var(--ui-row-height);
   background: var(--ui-panel);
-  padding-inline: 12px;
+  padding-inline: var(--ui-control-padding);
+  font: 450 var(--ui-control-size)/1.4 var(--ui-font);
   border-radius: var(--ui-radius);
 }
 .fd-space,
@@ -171,26 +198,44 @@
   gap: 12px;
   grid-template-columns: repeat(15, minmax(0, 1fr));
 }
-.fd-space div,
-.fd-radius div {
-  align-self: end;
+.fd-space button,
+.fd-radius button {
   display: grid;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  border-radius: 8px;
+  padding: 8px 0;
   gap: 12px;
+  cursor: pointer;
   justify-items: center;
+  transition: background-color var(--ui-feedback);
+}
+.fd-space button {
+  align-content: end;
+}
+.fd-space button:hover,
+.fd-radius button:hover {
+  background: var(--ds-soft);
+}
+.fd-space button:focus-visible,
+.fd-radius button:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 2px;
 }
 .fd-space span {
   background: var(--ui-accent);
   border-radius: 2px;
-  width: min(100%, 32px);
+  width: min(85%, 32px);
 }
 .fd-radius {
-  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 .fd-radius span {
   background: var(--ui-tint);
-  border: 1px solid var(--ui-line);
+  border: 1px solid var(--ui-stroke);
   aspect-ratio: 1;
-  width: min(100%, 86px);
+  width: min(90%, 86px);
 }
 .fd-depth {
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -263,11 +308,11 @@
   .fd-palette {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .fd-chip span {
+  .fd-pair {
     height: 60px;
   }
   .fd-radius {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .fd-space {
     grid-template-columns: repeat(8, minmax(0, 1fr));

@@ -1,6 +1,6 @@
 import { render } from '@solidjs/web'
 import { createSignal } from 'solid-js'
-import { Button } from 'emspace'
+import { Button, cssTokens } from 'emspace'
 import 'emspace/styles.css'
 
 function App() {
@@ -13,7 +13,7 @@ function App() {
         display: 'grid',
         'place-items': 'center',
         'min-height': '100dvh',
-        background: 'var(--ui-bg)',
+        background: cssTokens.color.page,
       }}
     >
       <Button onClick={() => setDark((value) => !value)}>

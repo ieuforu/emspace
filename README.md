@@ -19,16 +19,16 @@ pnpm dev
 
 打开 [首页](http://127.0.0.1:3000/)。点击、左右拖动或按方向键可以转动首页的蓝色立体图形。按 ⌘K 或 Ctrl+K 搜索页面和组件。在项目工作台，这个快捷键优先搜索项目。
 
-| 入口                                                    | 可以动手试的内容                                                                                     |
-| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| [Components](http://127.0.0.1:3000/ui?component=Button) | 改属性、操作示例、复制随设置更新的 JSX，查阅关键参数和键盘行为。地址保留当前组件。                   |
-| [Tokens](http://127.0.0.1:3000/tokens)                  | 对照同一控件的明暗状态，输入中英文试排 12 档字号，复制颜色和图标，导出当前主题及数值表的 JSON 快照。 |
-| [Typography](http://127.0.0.1:3000/typography)          | 试排中英文段落、复制 JSX，切换金额格式、行密度和图标字重，检查视觉中心。                             |
-| [Motion](http://127.0.0.1:3000/motion)                  | 对比 7 个时长、3 条缓动曲线和 3 组弹簧，支持慢放、中途反向和系统减少动态效果设置。                   |
-| [Patterns](http://127.0.0.1:3000/patterns)              | 搜索和编辑笔记、按主题筛选、运行命令、查看源码。另有邮箱校验、通知设置和删除恢复。                   |
-| [Playground](http://127.0.0.1:3000/playground)          | 在 5 组控件之间切换，保留当前页的输入。                                                              |
-| [Examples](http://127.0.0.1:3000/examples)              | 杂志、本地音频、数据分析、商品与购物袋。用 Compare themes 查看五种产品主题并复制配置。               |
-| [Projects](http://127.0.0.1:3000/projects)              | 筛选、排序、新建、编辑和删除项目。刷新后保留本地数据。                                               |
+| 入口                                                    | 可以动手试的内容                                                                       |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| [Components](http://127.0.0.1:3000/ui?component=Button) | 改属性、操作示例、复制随设置更新的 JSX，查阅关键参数和键盘行为。地址保留当前组件。     |
+| [Tokens](http://127.0.0.1:3000/tokens)                  | 并排查看明暗配色，复制 CSS、JS 引用或实际颜色值，调整圆角，导出主题 JSON。             |
+| [Typography](http://127.0.0.1:3000/typography)          | 分别试排中文、英文和混排正文，查看实际列宽、复制 JSX，比较等宽与比例数字。             |
+| [Motion](http://127.0.0.1:3000/motion)                  | 操作按钮、复选框和开关，对比 7 个时长、3 条缓动曲线和 3 组弹簧，支持慢放和中途反向。   |
+| [Patterns](http://127.0.0.1:3000/patterns)              | 搜索和编辑笔记、按主题筛选、运行命令、查看源码。另有邮箱校验、通知设置和删除恢复。     |
+| [Playground](http://127.0.0.1:3000/playground)          | 在 5 组控件之间切换，保留当前页的输入。                                                |
+| [Examples](http://127.0.0.1:3000/examples)              | 杂志、本地音频、数据分析、商品与购物袋。用 Compare themes 查看五种产品主题并复制配置。 |
+| [Projects](http://127.0.0.1:3000/projects)              | 筛选、排序、新建、编辑和删除项目。刷新后保留本地数据。                                 |
 
 可以直接试用 [日期选择](http://127.0.0.1:3000/ui?component=DatePicker)、[多级菜单](http://127.0.0.1:3000/ui?component=Menu)、[右键菜单](http://127.0.0.1:3000/ui?component=ContextMenu)、[搜索多选](http://127.0.0.1:3000/ui?component=MultiSelect) 和 [可拖动分栏](http://127.0.0.1:3000/ui?component=Resizable)。把日期的 Period 切到 Q1 2024，打开日历后按 PageDown，可以检查从 1 月 31 日到闰日的焦点移动。
 
@@ -105,8 +105,8 @@ pnpm test:package
 
 [桌面浅色](docs/previews/overview.png) · [桌面深色](docs/previews/overview-dark.png) · [手机浅色](docs/previews/mobile.png) · [手机深色](docs/previews/mobile-dark.png)
 
-[组件](docs/previews/component.png) · [明暗对照](docs/previews/tokens.png) · [字号表](docs/previews/typography.png)
+[组件](docs/previews/component.png) · [明暗对照](docs/previews/tokens.png) · [字号表](docs/previews/typography.png) · [桌面动效](docs/previews/motion.png) · [手机动效](docs/previews/motion-mobile.png)
 
-[中文阅读](docs/previews/reading.png) · [手机英文深色](docs/previews/reading-mobile.png) · [笔记组合](docs/previews/patterns.png) · [主题对比](docs/previews/themes.png)
+[中文阅读](docs/previews/reading.png) · [中英混排](docs/previews/mixed.png) · [手机英文深色](docs/previews/reading-mobile.png) · [笔记组合](docs/previews/patterns.png) · [主题对比](docs/previews/themes.png)
 
 [阅读](docs/previews/journal.png) · [音频](docs/previews/audio.png) · [数据](docs/previews/metrics.png) · [商店](docs/previews/store.png)

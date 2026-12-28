@@ -286,6 +286,13 @@ async function verify(browser) {
   await toggle.click()
   assert.equal(await role('switch', 'dark weekly summary').isChecked(), false)
   await button('Save dark preview').click()
+  const corners = role('combobox', 'Radius preset')
+  await corners.selectOption('sharp')
+  await page.getByText('sm · 2px', { exact: true }).waitFor()
+  await corners.selectOption('round')
+  await page.getByText('sm · 20px', { exact: true }).waitFor()
+  await button('Use jade').click()
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   const [download] = await Promise.all([
     page.waitForEvent('download'),
     button('Export tokens').click(),
@@ -297,6 +304,27 @@ async function verify(browser) {
   assert.equal(tokens.readingScale.latin.leading, 1.6)
   assert.equal(tokens.motionScale.move, 200)
   assert.equal(Object.keys(tokens.colors).length, 20)
+  assert.equal(download.suggestedFilename(), 'emspace-light-jade.json')
+  assert.deepEqual(tokens.colors, tokens.palettes.light)
+  assert.notEqual(tokens.colors.accent, tokens.palettes.dark.accent)
+  assert.notEqual(tokens.surfaces.light.panel, tokens.surfaces.dark.panel)
+  assert.notEqual(tokens.surfaces.light.scrim, tokens.surfaces.dark.scrim)
+  assert.equal(tokens.cssTokens.color.accent, 'var(--ui-accent)')
+  assert.equal(tokens.cssTokens.space.md, '0.75rem')
+  assert.equal(tokens.resolved.radius.sm, '20px')
+  assert.equal(tokens.resolved.radius.md, '24px')
+  assert.deepEqual(tokens.resolved.densityPx, tokens.densityScale.default)
+  assert.equal(tokens.resolved.durationMs.move, 0)
+  const pigment = () =>
+    button('Use jade')
+      .locator('span')
+      .evaluate((el) => getComputedStyle(el).backgroundColor)
+  assert.equal(await pigment(), tokens.colors.accent)
+  await button('Dark mode').click()
+  assert.equal(await pigment(), tokens.palettes.dark.accent)
+  await button('Light mode').click()
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await corners.selectOption('default')
   await page.getByLabel('Type specimen').fill('设计 Type')
   const focus = await page.getByLabel('Type specimen').evaluate((el) => {
     const style = getComputedStyle(el)
@@ -329,7 +357,27 @@ async function verify(browser) {
   await closed()
   await button('Customize').click()
   await button('Copy color.accent').click()
-  assert.equal(await page.evaluate(() => window.copied), 'color.accent')
+  assert.equal(await page.evaluate(() => window.copied), 'var(--ui-accent)')
+  for (const [format, expected] of [
+    ['CSS variable', 'var(--ui-accent)'],
+    ['JS reference', 'cssTokens.color.accent'],
+    ['Light value', tokens.palettes.light.accent],
+    ['Dark value', tokens.palettes.dark.accent],
+  ]) {
+    await role('combobox', 'Copy as').selectOption(format)
+    assert.equal(await button('Copy color.accent').locator('code').textContent(), expected)
+    await button('Copy color.accent').click()
+    assert.equal(await page.evaluate(() => window.copied), expected)
+  }
+  await button('Copy radius.sm').click()
+  assert.equal(await page.evaluate(() => window.copied), 'var(--ui-radius)')
+  await button('Copy spacing md · 0.75rem').click()
+  assert.equal(await page.evaluate(() => window.copied), '0.75rem')
+  await button('Use ink').click()
+  assert.notEqual(
+    await button('Copy color.accent').locator('code').textContent(),
+    tokens.palettes.dark.accent,
+  )
   await role('combobox', 'Icon size').selectOption('24')
   await button('Copy search icon').click()
   assert.equal(await page.evaluate(() => window.copied), '<Icon name="search" size={24} />')
@@ -365,8 +413,22 @@ async function verify(browser) {
   await role('heading', 'The coastal local').waitFor()
   assert.ok(Math.abs((await leading()) - 25.6) < 0.1)
   assert.equal(await length.inputValue(), '62')
+  await language.selectOption('mixed')
+  await role('heading', '去东港的 Local 03').waitFor()
+  assert.equal(await story.getAttribute('lang'), 'zh-CN')
+  await sample.fill('中文 12A\nLook left')
+  await story.getByText('Look left', { exact: true }).waitFor()
+  assert.equal(await story.locator('p').count(), 4)
+  await page.waitForFunction(
+    () =>
+      document.querySelector('.ty-measure').textContent.trim() ===
+      Math.round(document.querySelector('article[data-ui-prose]').getBoundingClientRect().width) +
+        ' px',
+  )
   await language.selectOption('zh-CN')
   assert.equal(await sample.inputValue(), draft)
+  assert.equal(await length.inputValue(), '16')
+  assert.ok((await leading()) > 33)
   await page.setViewportSize({ width: 320, height: 720 })
   await fitsPage()
   await fitsLargeType()
@@ -384,6 +446,14 @@ async function verify(browser) {
       .last()
       .evaluate((el) => getComputedStyle(el).fontVariantNumeric),
     /tabular-nums/,
+  )
+  await role('switch', 'Tabular figures').click()
+  assert.match(
+    await firstRow
+      .locator('td')
+      .last()
+      .evaluate((el) => getComputedStyle(el).fontVariantNumeric),
+    /proportional-nums/,
   )
   await role('combobox', 'Number format').selectOption('de-DE')
   assert.match(await firstRow.textContent(), /11,50/)
@@ -408,8 +478,11 @@ async function verify(browser) {
   const medium = await stroke()
   await role('combobox', 'Icon weight').selectOption('bold')
   assert.ok((await stroke()) > medium)
+  const fieldWidth = async () => (await role('textbox', 'compact title').boundingBox()).width
+  const beforeSave = await fieldWidth()
   await button('Save').first().click()
   assert.equal(await button('Saved').count(), 3)
+  assert.equal(await fieldWidth(), beforeSave)
   await fitsPage()
   await audit()
   await page.setViewportSize({ width: 1200, height: 820 })
@@ -419,7 +492,7 @@ async function verify(browser) {
   await role('link', 'Tokens').click()
   await button('Copy color.line').click()
   const manual = page.getByLabel('Text to copy')
-  assert.equal(await manual.inputValue(), 'color.line')
+  assert.equal(await manual.inputValue(), 'var(--ui-line)')
   await press('Escape')
   await closed()
   await page.evaluate(() => Reflect.deleteProperty(navigator, 'clipboard'))

@@ -1,5 +1,5 @@
 import { createEffect, createSignal, For } from 'solid-js'
-import { Button, Icon, Switch, createSpring, motionScale } from 'emspace'
+import { Button, Checkbox, Icon, Switch, createSpring, motionScale } from 'emspace'
 import { springStep } from '#ui/spring'
 import { motion } from '#ui/tokens.stylex'
 import * as stylex from '@stylexjs/stylex'
@@ -60,20 +60,29 @@ function springTrack(damping: number, target: () => boolean, slow: () => boolean
 export function Motion() {
   const [end, setEnd] = createSignal(false)
   const [slow, setSlow] = createSignal(false)
+  const [starred, setStarred] = createSignal(false)
+  const [checked, setChecked] = createSignal(false)
+  const [enabled, setEnabled] = createSignal(false)
+  function run() {
+    const next = !end()
+    setEnd(next)
+    setStarred(next)
+    setChecked(next)
+    setEnabled(next)
+  }
   let grid!: HTMLDivElement
   // CSS duration changes affect the next transition. Retime any in flight too.
   createEffect(slow, (enabled, previous) => {
     if (previous === undefined) return
-    for (const dot of grid.querySelectorAll('.mt-track i')) {
-      for (const animation of dot.getAnimations()) {
-        animation.updatePlaybackRate(animation.playbackRate * (enabled ? 0.2 : 5))
-      }
+    // Include transitions on native controls and their pseudo-elements.
+    for (const animation of grid.getAnimations({ subtree: true })) {
+      animation.updatePlaybackRate(animation.playbackRate * (enabled ? 0.2 : 5))
     }
   })
   return (
     <div class="mt" style={{ '--mt-speed': slow() ? '5' : '1' }}>
       <div class="mt-tools">
-        <Button onClick={() => setEnd((value) => !value)}>
+        <Button onClick={run}>
           <Icon name="play" size={16} />
           Run motion
         </Button>
@@ -89,6 +98,38 @@ export function Motion() {
           grid = node
         }}
       >
+        <div role="group" aria-label="Component feedback" class="mt-samples">
+          <div>
+            <Button
+              tone="secondary"
+              aria-pressed={starred() ? 'true' : 'false'}
+              onClick={() => setStarred((v) => !v)}
+            >
+              <Icon name="star" size={16} filled={starred()} /> Star
+            </Button>
+            <small>
+              Press <span>{motionScale.press} ms</span>
+            </small>
+          </div>
+          <div>
+            <label>
+              <Checkbox checked={checked()} onChange={(e) => setChecked(e.currentTarget.checked)} />
+              Select
+            </label>
+            <small>
+              Feedback <span>{motionScale.feedback} ms</span>
+            </small>
+          </div>
+          <div>
+            <label>
+              <Switch checked={enabled()} onChange={(e) => setEnabled(e.currentTarget.checked)} />
+              Sync
+            </label>
+            <small>
+              Move <span>{motionScale.move} ms</span>
+            </small>
+          </div>
+        </div>
         <section class="mt-length">
           <h2>
             Duration<small>Ease out</small>

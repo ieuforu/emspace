@@ -33,11 +33,20 @@ const styles = stylex.create({
       },
       boxShadow: shadow.thumb,
       transitionProperty: 'transform, background-color',
-      transitionTimingFunction: motion.spring,
-      transitionDuration: motion.move,
+      transform: 'translateX(var(--switch-position, 0px)) scaleX(var(--switch-stretch, 1))',
+      transitionTimingFunction: `${motion.spring}, ${motion.ease}`,
+      transitionDuration: `${motion.move}, ${motion.feedback}`,
+    },
+    // Stretch into the inset while held, keeping the track and hit area fixed.
+    ':enabled:active::before': {
+      '@media (prefers-reduced-motion: no-preference)': {
+        '--switch-stretch': '1.1',
+        transitionTimingFunction: motion.ease,
+        transitionDuration: motion.press,
+      },
     },
     ':checked::before': {
-      transform: 'translateX(var(--switch-shift))',
+      '--switch-position': 'var(--switch-shift)',
       backgroundColor: {
         default: color.onAccent,
         '@media (forced-colors: active)': 'HighlightText',

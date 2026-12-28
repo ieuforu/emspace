@@ -107,7 +107,7 @@ export function Swatches() {
           <button
             type="button"
             class="ds-color"
-            data-pigment={value}
+            data-accent={value}
             aria-label={'Use ' + value}
             aria-pressed={theme().accent === value ? 'true' : 'false'}
             title={value}

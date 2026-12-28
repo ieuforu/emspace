@@ -4,6 +4,9 @@ import CommandContent from './CommandContent'
 
 import { expect, test, vi } from 'vitest'
 import {
+  colorRoles,
+  cssTokens,
+  spaceScale,
   createSelection,
   createSpring,
   nextListIndex,
@@ -11,6 +14,14 @@ import {
   typeScale,
   type TypeRole,
 } from './index'
+
+test('CSS tokens agree with the public color roles and spacing scale', () => {
+  for (const [role, variable] of Object.entries(colorRoles)) {
+    expect(cssTokens.color[role as keyof typeof colorRoles]).toBe('var(' + variable + ')')
+  }
+  const gaps = Object.values(cssTokens.space).filter((value) => value.endsWith('rem'))
+  expect(gaps.map((value) => parseFloat(value) * 16)).toEqual(spaceScale)
+})
 
 test('List navigation handles empty lists, disabled items, boundaries and RTL', () => {
   expect(nextListIndex('ArrowDown', -1, 0)).toBeUndefined()
