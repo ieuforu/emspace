@@ -50,9 +50,21 @@ function Header() {
   return (
     <header class="ds-top" data-ui-page-edge="">
       <div class="ds-frame ds-nav">
-        <a href={paths()} class="ds-brand" onClick={() => setMobile(false)}>
-          <img class="ds-mark" src="/brand/emspace.svg" alt="" width="24" height="24" />
-          <img class="ds-wordmark" src="/brand/wordmark.svg" alt="Emspace" width="94" height="20" />
+        <a href={import.meta.env.BASE_URL} class="ds-brand" onClick={() => setMobile(false)}>
+          <img
+            class="ds-mark"
+            src={import.meta.env.BASE_URL + 'brand/emspace.svg'}
+            alt=""
+            width="24"
+            height="24"
+          />
+          <img
+            class="ds-wordmark"
+            src={import.meta.env.BASE_URL + 'brand/wordmark.svg'}
+            alt="Emspace"
+            width="94"
+            height="20"
+          />
         </a>
         <nav
           aria-label="Main"
@@ -79,6 +91,18 @@ function Header() {
           <a class="ds-mobile-link" href={paths.projects()} onClick={() => setMobile(false)}>
             Projects
           </a>
+          <div class="ds-resources">
+            <a href="https://github.com/ieuforu/emspace" target="_blank" rel="noopener noreferrer">
+              GitHub <span aria-hidden="true">↗</span>
+            </a>
+            <a
+              href="https://www.npmjs.com/package/emspace"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              npm <span aria-hidden="true">↗</span>
+            </a>
+          </div>
         </nav>
         <div class="ds-nav-actions">
           <button

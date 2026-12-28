@@ -215,7 +215,7 @@ function FormExample() {
   return (
     <Card tone="raised">
       <div aria-hidden="true" {...stylex.attrs(styles.graphic, feedback.paint)}>
-        <img src="/brand/emspace.svg" alt="" width="80" height="80" />
+        <img src={import.meta.env.BASE_URL + 'brand/emspace.svg'} alt="" width="80" height="80" />
       </div>
       <form
         {...stylex.attrs(styles.form)}

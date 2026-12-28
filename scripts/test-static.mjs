@@ -9,6 +9,7 @@ const root = resolve(import.meta.dirname, '..')
 const { unzipSync } = createRequire(join(root, 'apps/docs/package.json'))('fflate')
 const { name, version } = JSON.parse(await readFile(join(root, 'packages/ui/package.json'), 'utf8'))
 const files = unzipSync(await readFile(join(root, 'dist', name + '-' + version + '-site.zip')))
+const prefix = (process.env.SITE_BASE || '/').replace(/\/$/, '')
 const mime = {
   '.js': 'text/javascript',
   '.css': 'text/css',
@@ -19,7 +20,11 @@ const mime = {
 // Serve only files present in the ZIP. Directory redirects must preserve queries.
 const server = createServer((req, res) => {
   const { pathname, search } = new URL(req.url, 'http://localhost')
-  const path = pathname.slice(1)
+  if (!pathname.startsWith(prefix + '/')) {
+    res.writeHead(404).end()
+    return
+  }
+  const path = pathname.slice(prefix.length + 1)
   if (files[path + '/index.html']) {
     res.writeHead(301, { location: pathname + '/' + search }).end()
     return
@@ -34,7 +39,7 @@ const server = createServer((req, res) => {
 const browser = await chromium.launch()
 try {
   await new Promise((resolve, reject) => server.on('error', reject).listen(0, '127.0.0.1', resolve))
-  const base = 'http://127.0.0.1:' + server.address().port
+  const base = 'http://127.0.0.1:' + server.address().port + prefix
   const page = await browser.newPage()
   page.setDefaultTimeout(6000)
   const errors = []
@@ -59,7 +64,16 @@ try {
     assert.equal(response.status(), 200, path)
     await page.locator('main h1').first().waitFor({ state: 'attached' })
     assert.doesNotMatch(await page.title(), /Page not found/, path)
-    if (path !== '/') {
+    if (path === '/') {
+      assert.equal(
+        await page.locator('meta[property="og:image"]').getAttribute('content'),
+        (process.env.SITE_ORIGIN || '').replace(/\/$/, '') + prefix + '/brand/social.png',
+      )
+      assert.equal(await page.locator('.ds-brand').getAttribute('href'), prefix + '/')
+      await page.getByRole('link', { name: 'Explore components' }).click()
+      await page.getByRole('heading', { name: 'Button', exact: true }).first().waitFor()
+      assert.ok(new URL(page.url()).pathname.startsWith(prefix + '/ui'))
+    } else {
       assert.equal(await page.locator('#site-nav [aria-current=page]').count(), 1, path)
     }
     if (path === '/projects') {

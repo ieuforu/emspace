@@ -15,7 +15,11 @@ export default function Document(props: ParentProps) {
         <meta property="og:title" content="Emspace · A design system for Solid 2" />
         <meta property="og:description" content={description} />
         <meta name="twitter:card" content="summary_large_image" />
-        <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg" />
+        <link
+          rel="icon"
+          type="image/svg+xml"
+          href={import.meta.env.BASE_URL + 'brand/favicon.svg'}
+        />
         <title>Emspace</title>
         <HydrationScript />
         {/* Solid generates the HTML shell, so Vite has no index.html to inject into. */}

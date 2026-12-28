@@ -15,9 +15,19 @@ shasum -a 256 -c SHA256SUMS
 
 ## 静态托管
 
-站点按域名根路径构建，资源地址以 `/assets/` 和 `/brand/` 开头。将 ZIP 解压到空目录即可用普通静态服务器预览。服务器应支持目录的 `index.html`，并在目录跳转时保留查询参数。自定义错误页使用 `404.html`，保留 HTTP 404 状态。子路径托管需要先调整构建和路由。
+[文档站](https://ieuforu.github.io/emspace/) 由 [Pages 工作流](../.github/workflows/pages.yml) 自动部署。每次向原仓库的 `main` 推送都会触发构建，也可以在 Actions 手动运行。工作流读取 GitHub Pages 的域名与子路径，测试通过后只上传静态站文件。此流程不会发布 npm 包。
 
-确定域名后，用 `SITE_ORIGIN=https://example.org pnpm release:check` 生成绝对分享图地址。将示例域名替换为实际 HTTPS 来源。未指定时使用站内路径。上线后应重新检查分享预览、`/ui?component=DatePicker`、`/examples?example=metrics` 和下载文件。
+在本地复现 Pages 构建和路由检查时，运行以下命令。
+
+```sh
+(
+  export SITE_BASE=/emspace/ SITE_ORIGIN=https://ieuforu.github.io
+  pnpm build:site
+  node scripts/test-static.mjs
+)
+```
+
+`SITE_BASE` 默认为 `/`，使用子路径时保留首尾斜线。`SITE_ORIGIN` 只接受不含路径的 HTTPS 来源，用于生成绝对分享图地址。静态服务器应支持目录的 `index.html`，跳转时保留查询参数，并用 `404.html` 作为自定义错误页，保留 HTTP 404 状态。上线后检查分享预览、[日期选择器](https://ieuforu.github.io/emspace/ui/?component=DatePicker)、[数据示例](https://ieuforu.github.io/emspace/examples/?example=metrics) 和 ZIP 下载。
 
 ## 发布前检查
 

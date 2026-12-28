@@ -115,7 +115,7 @@ export default function Home() {
           <h1>
             <img
               class="ds-wordmark"
-              src="/brand/wordmark.svg"
+              src={import.meta.env.BASE_URL + 'brand/wordmark.svg'}
               alt="Emspace"
               width="464"
               height="99"

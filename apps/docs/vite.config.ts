@@ -5,6 +5,7 @@ import stylex from '@stylexjs/unplugin'
 import { alias, stylexAliases } from './ui-alias.ts'
 
 export default defineConfig({
+  base: process.env.SITE_BASE || '/',
   resolve: { alias },
   plugins: [
     // Extract styles before Solid compiles JSX.
