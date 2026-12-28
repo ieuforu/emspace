@@ -1,15 +1,22 @@
 # Emspace
 
-A design system for Solid 2. Import `emspace/styles.css` once, then use the same components in the browser and on the server. [English quick start](https://github.com/ieuforu/emspace/blob/main/README.en.md) · [MIT](https://github.com/ieuforu/emspace/blob/main/LICENSE)
+A design system for Solid 2. Import `emspace/styles.css` once, then use the same components in the browser and on the server. The alpha API may change.
 
-Emspace 为 Solid 2 提供组件、设计变量与交互函数。发布包包含客户端和服务端 ESM、TypeScript 声明，以及预先提取的 CSS。
+Emspace 为 Solid 2 提供 36 个组件、设计变量与交互函数。发布包包含客户端和服务端 ESM、TypeScript 声明与预编译 CSS。预览版的 API 仍可能调整。
 
-## 安装本地包
-
-在仓库根目录执行 `pnpm install` 和 `pnpm pack:ui`。把生成的 `dist/emspace-0.1.0-alpha.1.tgz` 复制到另一个 Solid 2 项目的根目录，在该项目中执行以下命令。
+## 安装 · Install
 
 ```sh
-pnpm add ./emspace-0.1.0-alpha.1.tgz
+npm install emspace@alpha
+```
+
+```tsx
+import 'emspace/styles.css'
+import { Button } from 'emspace'
+
+export function PrintButton() {
+  return <Button onClick={() => window.print()}>Print</Button>
+}
 ```
 
 宿主提供 `solid-js` 和 `@solidjs/web`（均为 `^2.0.0`）。在 Vite 应用中照常使用 `@solidjs/vite-plugin`，TypeScript 设置 `jsx: "preserve"`、`jsxImportSource: "@solidjs/web"`、`moduleResolution: "bundler"`。使用预构建组件无需配置 StyleX 插件或单独安装 UI SDK。
