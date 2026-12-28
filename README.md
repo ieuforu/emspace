@@ -1,6 +1,10 @@
-# Solid UI
+# Emspace · 分寸
 
 基于 Solid 2、StyleX 和原生 HTML 的设计系统，使用 UI SDK 处理部分复杂交互。36 个组件共享键盘、焦点、状态与主题规则。每个产品可以分别选择字体、色彩、密度、圆角和材质。
+
+[![Emspace · 分寸，基于 Solid 2 的设计系统](docs/brand/social.png)](docs/brand/README.md)
+
+[品牌素材与使用说明](docs/brand/README.md) · [页面截图](#实际页面截图)
 
 ## 本地运行
 
@@ -79,7 +83,9 @@ pnpm test:browser
 
 ## 实际页面截图
 
-[首页](docs/previews/overview.png) · [手机](docs/previews/mobile.png) · [组件](docs/previews/component.png) · [明暗对照](docs/previews/tokens.png) · [字号表](docs/previews/typography.png)
+[桌面浅色](docs/previews/overview.png) · [桌面深色](docs/previews/overview-dark.png) · [手机浅色](docs/previews/mobile.png) · [手机深色](docs/previews/mobile-dark.png)
+
+[组件](docs/previews/component.png) · [明暗对照](docs/previews/tokens.png) · [字号表](docs/previews/typography.png)
 
 [中文阅读](docs/previews/reading.png) · [手机英文深色](docs/previews/reading-mobile.png) · [笔记组合](docs/previews/patterns.png) · [主题对比](docs/previews/themes.png)
 

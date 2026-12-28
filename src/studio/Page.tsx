@@ -6,7 +6,7 @@ type PageProps = ParentProps<{ title: string; description: string; category?: st
 export function Page(props: PageProps) {
   return (
     <main class="ds-doc ds-frame">
-      <Title>{props.title + ' · Solid UI'}</Title>
+      <Title>{props.title + ' · Emspace'}</Title>
       <div class="ds-bar">
         <div class="ds-heading">
           {props.category ? <div class="ds-kicker">{props.category}</div> : null}

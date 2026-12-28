@@ -213,7 +213,7 @@ export default function Projects() {
   ]
   return (
     <main ref={workspace} class="projects-workspace" {...themes.projects}>
-      <Title>Projects · Solid UI</Title>
+      <Title>Projects · Emspace</Title>
       <div class="projects-row projects-header">
         <h1>Projects</h1>
         <Button

@@ -84,6 +84,12 @@ export async function checkSdk(page, name, audit, visiblePanel) {
     assert.deepEqual(await values(), ['design', 'product'])
     await box.fill('wri')
     await role('option', 'Writing').waitFor()
+    // The SDK mounts the options one frame before the fade-in starts.
+    // Wait for the open panel to be opaque before measuring text contrast.
+    await page.waitForFunction(() => {
+      const panel = document.querySelector('[data-slot="combobox-content"][data-open]')
+      return panel && getComputedStyle(panel).opacity === '1'
+    })
     await audit()
     await key('Enter')
     assert.deepEqual(await values(), ['design', 'product', 'writing'])

@@ -18,7 +18,7 @@ async function launch(engine) {
   if (engine !== firefox || process.platform !== 'darwin') {
     return engine.launch({ timeout: 30000 })
   }
-  const home = await mkdtemp(join(tmpdir(), 'solid-ui-firefox-'))
+  const home = await mkdtemp(join(tmpdir(), 'emspace-firefox-'))
   const cleanup = () => rm(home, { recursive: true, force: true })
   try {
     await mkdir(join(home, 'Library/Application Support/Firefox/Profiles'), { recursive: true })
@@ -157,13 +157,20 @@ async function verify(browser) {
   assert.equal(await pressScale(following), 1)
   await page.mouse.up()
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await page.goto(root)
-  await role('heading', 'Solid UI').waitFor()
+  await role('link', 'Emspace').click()
+  await role('heading', 'Emspace').waitFor()
+  assert.equal(await page.title(), 'Emspace · Design system for Solid 2')
+  await page
+    .locator('.ds-brand img, h1 img')
+    .evaluateAll((images) => Promise.all(images.map((image) => image.decode())))
+  const favicon = await page.locator('link[rel=icon]').getAttribute('href')
+  assert.equal(favicon, '/brand/favicon.svg')
+  assert.equal((await page.request.get(new URL(favicon, root).href)).status(), 200)
   await audit()
   await button('Dark mode').click()
   await audit()
   await button('Light mode').click()
-  for (const width of [320, 576, 768, 1024, 1280]) {
+  for (const width of [320, 390, 576, 768, 861, 1024, 1280]) {
     await page.setViewportSize({ width, height: 820 })
     await fitsPage()
   }
@@ -484,7 +491,7 @@ async function verify(browser) {
   )
   await page.setViewportSize({ width: 1200, height: 820 })
   await tab('Basics').waitFor()
-  await page.locator('main img[src="/solid.svg"]').evaluate((img) => img.decode())
+  await page.locator('main img[src="/brand/emspace.svg"]').evaluate((img) => img.decode())
   for (const name of ['Basics', 'Forms', 'Feedback', 'Data', 'Interactions']) {
     await tab(name).click()
     await audit()

@@ -7,8 +7,12 @@ export default function Document(props: ParentProps) {
       <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <link rel="icon" href="/solid.svg" />
-        <title>Solid UI</title>
+        <meta
+          name="description"
+          content="Emspace is a design system for Solid 2. Explore accessible components, adjust typography and color, and try live examples."
+        />
+        <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg" />
+        <title>Emspace</title>
         <HydrationScript />
         {/* Solid generates the HTML shell, so Vite has no index.html to inject into. */}
         {import.meta.env.DEV && (

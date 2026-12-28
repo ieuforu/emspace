@@ -1,4 +1,4 @@
-# Solid UI
+# Emspace
 
 运行 `pnpm dev` 后，在 [组件目录](http://localhost:3000/ui) 试用 36 个组件。在 [设计变量](http://localhost:3000/tokens) 试排中英文、比较明暗配色、复制颜色值或导出当前主题。在 [排版](http://localhost:3000/typography) 对照中英文正文、数字列和控件中心线。也可以打开 [动效](http://localhost:3000/motion)、[组合示例](http://localhost:3000/patterns) 和 [项目管理](http://localhost:3000/projects) 检查真实内容、交互和窄屏排版。
 

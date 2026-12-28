@@ -60,15 +60,23 @@ body {
 }
 .ds-brand {
   display: inline-flex;
-  gap: 7px;
   align-items: center;
-  white-space: nowrap;
-  font-size: 21px;
-  letter-spacing: -0.031em;
-  font-weight: 650;
+  gap: 8px;
+  min-height: 44px;
+  flex: none;
 }
-.ds-brand svg {
-  margin-left: -2px;
+.ds-wordmark {
+  display: block;
+  height: auto;
+}
+.ds-brand .ds-wordmark {
+  margin-top: 3px;
+}
+.ds-site[data-scheme='dark'] .ds-wordmark {
+  filter: brightness(0) invert(0.965);
+}
+.ds-site[data-scheme='dark'] .ds-mark {
+  filter: brightness(1.65) contrast(0.78);
 }
 .ds-links {
   display: flex;
@@ -492,11 +500,14 @@ body {
     font-size: 15px;
   }
   .ds-brand {
-    font-size: 19px;
-    gap: 5px;
+    gap: 7px;
   }
-  .ds-brand svg {
-    width: 30px;
+  .ds-mark {
+    width: 21px;
+    height: 21px;
+  }
+  .ds-brand .ds-wordmark {
+    width: 85px;
   }
   .ds-controls > .ds-inline {
     width: 100%;

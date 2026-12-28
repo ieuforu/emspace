@@ -115,13 +115,21 @@ function Gallery() {
 export default function Home() {
   return (
     <main class="ds-frame">
-      <Title>Solid UI · Component library</Title>
+      <Title>Emspace · Design system for Solid 2</Title>
       <div class="ds-hero">
         <div class="ds-intro">
-          <h1>Solid UI</h1>
+          <h1>
+            <img
+              class="ds-wordmark"
+              src="/brand/wordmark.svg"
+              alt="Emspace"
+              width="464"
+              height="99"
+            />
+          </h1>
           <p>
-            A component library for Solid 2. Fine-tune typography, color and motion in a live
-            preview.
+            <span>A design system for Solid 2.</span> Adjust type, color, and motion across{' '}
+            {catalog.length} live components.
           </p>
           <div class="ds-hero-links">
             <a href={paths.ui()} class="ds-cta">

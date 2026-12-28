@@ -53,11 +53,9 @@ function Header() {
   return (
     <header class="ds-top" data-ui-page-edge="">
       <div class="ds-frame ds-nav">
-        <a href={paths()} class="ds-brand" aria-label="Solid UI" onClick={() => setMobile(false)}>
-          <svg width="34" height="34" viewBox="0 0 36 36" fill="currentColor" aria-hidden="true">
-            <path d="M34 6H15A12 12 0 0 0 3 18h8a4 4 0 0 1 4-4h11Zm-2 12h-9a3 3 0 0 1-3 3H9l-8 8h19a12 12 0 0 0 12-11Z" />
-          </svg>
-          Solid UI
+        <a href={paths()} class="ds-brand" onClick={() => setMobile(false)}>
+          <img class="ds-mark" src="/brand/emspace.svg" alt="" width="24" height="24" />
+          <img class="ds-wordmark" src="/brand/wordmark.svg" alt="Emspace" width="94" height="20" />
         </a>
         <nav
           aria-label="Main"

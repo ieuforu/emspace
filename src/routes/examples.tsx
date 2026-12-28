@@ -8,7 +8,7 @@ export default function Examples() {
   const [comparing, setComparing] = createSignal(false)
   return (
     <main class="ds-doc ds-frame">
-      <Title>Examples · Solid UI</Title>
+      <Title>Examples · Emspace</Title>
       <div class="ds-bar">
         <div class="ds-heading">
           <h1>Examples</h1>
