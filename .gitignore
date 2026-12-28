@@ -1,4 +1,5 @@
 dist
+*.tgz
 .wrangler
 .output
 .vercel
@@ -11,7 +12,8 @@ app.config.timestamp_*.js
 .env*.local
 
 # dependencies
-/node_modules
+node_modules
+examples/*/pnpm-lock.yaml
 
 # IDEs and editors
 /.idea

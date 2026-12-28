@@ -8,8 +8,12 @@
 
 ## 本地运行
 
+仓库使用 pnpm workspace。文档站在 [apps/docs](apps/docs)，组件、主题和类型在 [packages/ui](packages/ui)。两个独立的[接入示例](examples)放在工作区外，只通过安装包使用组件。
+
+在仓库根目录运行以下命令。开发环境使用 Node.js 26 和 pnpm 12.31.0。
+
 ```sh
-pnpm install
+pnpm install --frozen-lockfile
 pnpm dev
 ```
 
@@ -37,17 +41,25 @@ pnpm dev
 - **读文章**。在 Typography 的 Reading 里选语言、换成自己的段落。打开 Text only，检查标题、段落和换行能否独立表达层次。把合适的行长与行高只用在正文区域。
 - **比较数据**。需要纵向比较的金额和时间列启用等宽数字与末端对齐。保持相同的小数位数，在 Numbers 中切换地区格式、排序和行密度。
 - **密集操作**。在 Alignment 中对比同一对输入框和按钮，检查文字、图标与点击区域。把中心线关掉再看一遍。用 Motion 的慢放检查连续点击和中途反向。
-- **产品风格**。在 Examples 的 Compare themes 输入一段文字，对照五种样式。按钮只复制 [当前产品用到的主题属性](src/recipes/themes.ts)，局部颜色、插画和版式留在产品层。
+- **产品风格**。在 Examples 的 Compare themes 输入一段文字，对照五种样式。按钮只复制 [当前产品用到的主题属性](apps/docs/src/recipes/themes.ts)，局部颜色、插画和版式留在产品层。
 
-[Studio notes](src/patterns/NoteWorkspace.tsx) 演示 [搜索与筛选](src/patterns/QueryTools.tsx)、命令面板和 [编辑工具栏](src/patterns/NoteEditor.tsx) 如何共享同一份状态。笔记区内用 ⌘/ 或 Ctrl+/ 打开命令。在编辑框内搭配 B、I、E、S 可加粗、设为斜体、插入行内代码或保存。切换笔记保留各自草稿，重新载入页面会重置。View note source 可以逐个复制三个文件。
+[Studio notes](apps/docs/src/patterns/NoteWorkspace.tsx) 演示 [搜索与筛选](apps/docs/src/patterns/QueryTools.tsx)、命令面板和 [编辑工具栏](apps/docs/src/patterns/NoteEditor.tsx) 如何共享同一份状态。笔记区内用 ⌘/ 或 Ctrl+/ 打开命令。在编辑框内搭配 B、I、E、S 可加粗、设为斜体、插入行内代码或保存。切换笔记保留各自草稿，重新载入页面会重置。View note source 可以逐个复制三个文件。这个示例的自定义布局使用 StyleX，需要在宿主项目中配置编译器。
 
 ## 在项目中使用
 
-组件入口是 [src/ui/index.ts](src/ui/index.ts)。在应用入口引入一次 [theme.css](src/ui/theme.css)。在 [组件文档](src/ui/README.md) 查看主题属性、排版、无样式交互函数和各组件的用法。
+当前版本供本地试用。先在仓库根目录打包。
+
+```sh
+pnpm pack:ui
+```
+
+把生成的 `dist/emspace-0.1.0-alpha.1.tgz` 复制到已有的 Solid 2 项目根目录，在该项目运行 `pnpm add ./emspace-0.1.0-alpha.1.tgz`。项目需要 `solid-js` 和 `@solidjs/web` 2.x。客户端和服务端入口由构建工具选择。样式已预编译，使用方无需配置 StyleX 或另装 UI SDK。主题依赖浏览器原生支持 CSS `light-dark()`。
+
+在应用入口引入一次 `emspace/styles.css`，再按需导入组件。主题属性可以写在容器上，嵌套区域只覆盖需要变化的维度。
 
 ```tsx
-import './ui/theme.css'
-import { Button, Text } from './ui'
+import 'emspace/styles.css'
+import { Button, Text } from 'emspace'
 
 export function Library() {
   return (
@@ -63,8 +75,13 @@ export function Library() {
 }
 ```
 
-- [tokens.ts](src/ui/tokens.ts) 记录供文档和导出使用的数值。[tokens.stylex.ts](src/ui/tokens.stylex.ts) 引用可继承的 CSS 变量。组件组合 [base.ts](src/ui/base.ts) 中的排版、控件、焦点及表面样式。
-- [src/catalog](src/catalog) 放组件示例与属性说明。[src/recipes](src/recipes) 放产品场景。文档站导航和定制工具放在 [src/studio](src/studio)。
+[组件文档](packages/ui/GUIDE.md) 介绍主题、动效、无样式交互函数和各组件的用法。全页应用可选用 `emspace/page-scrim.css` 处理模态遮罩。
+
+## 参与开发
+
+- [组件入口](packages/ui/src/index.ts) 定义对外 API。文档站开发时直接读取工作区源码，修改组件后可以即时预览。外部应用只使用包的公开入口。
+- [tokens.ts](packages/ui/src/tokens.ts) 记录供文档和导出使用的数值。[tokens.stylex.ts](packages/ui/src/tokens.stylex.ts) 引用可继承的 CSS 变量。组件组合 [base.ts](packages/ui/src/base.ts) 中的排版、控件、焦点及表面样式。
+- [apps/docs/src/catalog](apps/docs/src/catalog) 放组件示例与属性说明。[apps/docs/src/recipes](apps/docs/src/recipes) 放产品场景。文档站导航和定制工具放在 [apps/docs/src/studio](apps/docs/src/studio)。
 - 浏览器按站点保存主题 `solid-ui:studio:1` 和项目 `solid-ui.projects.v1`。沿用原项目键。同一台机器的 localhost 和 127.0.0.1 使用不同的存储空间。笔记与购物袋只存在当前示例页，音频在设备上读取，图表使用样例数据，没有真实结算或后台服务。
 
 ## 验证
@@ -75,11 +92,14 @@ pnpm lint
 pnpm test run
 pnpm exec playwright install --only-shell chromium webkit firefox
 pnpm test:browser
+pnpm test:package
 ```
 
-浏览器检查会构建静态站点并在本地临时端口运行，覆盖中英文试排、200% 根字号下的窄屏布局、数字排序、动画反向和轨道边界、笔记编辑、主题对比、直达子页面时的样式、目录导航、主题保存和导出、剪贴板不可用时的手动复制、键盘、减弱动效、窄屏和项目增删改查。主要页面和浮层还会执行 axe 检查。自动化结果无法覆盖实际读屏体验。
+`pnpm test:package` 打出真实安装包，在仓库外的临时目录分别安装到 [Vite 客户端项目](examples/vite-solid) 和 [SSR 项目](examples/solid-start)，检查类型、开发与生产构建、样式、交互以及服务端渲染后的客户端接管。还会从文档站读取全部组件的默认代码示例，用安装包内的声明逐一检查类型。
 
-已有开发服务运行在 3000 端口时可执行 `USE_DEV_SERVER=1 node tests/browser.mjs chromium`。单独执行 `pnpm build` 会输出 `dist/client`，可用 `pnpm serve` 预览。
+`pnpm test:browser` 会构建静态站点并在本地临时端口运行，覆盖中英文试排、200% 根字号下的窄屏布局、数字排序、动画反向和轨道边界、笔记编辑、主题对比、直达子页面时的样式、目录导航、主题保存和导出、剪贴板不可用时的手动复制、键盘、减弱动效、窄屏和项目增删改查。主要页面和浮层还会执行 axe 检查。自动化结果无法覆盖实际读屏体验。
+
+已有开发服务运行在 3000 端口时可执行 `USE_DEV_SERVER=1 node tests/browser.mjs chromium`。`pnpm build` 依次构建组件包和文档站，产物分别位于 `packages/ui/dist` 和 `apps/docs/dist`。执行 `pnpm serve` 预览文档站。
 
 ## 实际页面截图
 

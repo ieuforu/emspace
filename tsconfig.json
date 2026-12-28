@@ -1,4 +1,5 @@
 {
+  "files": [],
   "compilerOptions": {
     // General
     "jsx": "preserve",

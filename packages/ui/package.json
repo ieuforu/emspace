@@ -1,0 +1,58 @@
+{
+  "name": "emspace",
+  "version": "0.1.0-alpha.1",
+  "description": "A design system for Solid 2 with live themes, typography and motion.",
+  "license": "MIT",
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "main": "./dist/server/index.js",
+  "module": "./dist/client/entry.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "browser": "./dist/client/entry.js",
+      "node": "./dist/server/index.js",
+      "worker": "./dist/server/index.js",
+      "deno": "./dist/server/index.js",
+      "solid": "./dist/client/entry.js",
+      "default": "./dist/client/entry.js"
+    },
+    "./styles.css": {
+      "types": "./dist/css.d.ts",
+      "default": "./dist/client/styles.css"
+    },
+    "./page-scrim.css": {
+      "types": "./dist/css.d.ts",
+      "default": "./dist/page-scrim.css"
+    }
+  },
+  "scripts": {
+    "build": "node build.mjs && tsc -p tsconfig.build.json",
+    "prepack": "pnpm build",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@stylexjs/stylex": "0.19.2",
+    "@ui-sdk/core": "0.1.0-beta.26",
+    "@ui-sdk/solid": "0.1.0-beta.26"
+  },
+  "devDependencies": {
+    "@solidjs/testing-library": "^1.0.0-rc.2",
+    "@solidjs/vite-plugin": "^3.0.0",
+    "@stylexjs/unplugin": "0.19.2",
+    "@testing-library/jest-dom": "^7.0.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.1.5",
+    "vitest": "^5.0.0"
+  },
+  "peerDependencies": {
+    "@solidjs/web": "^2.0.0",
+    "solid-js": "^2.0.0"
+  }
+}

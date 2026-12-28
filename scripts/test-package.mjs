@@ -1,0 +1,167 @@
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { cp, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
+import { createRequire } from 'node:module'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { chromium } from 'playwright'
+import { preview } from 'vite'
+
+const root = resolve(import.meta.dirname, '..')
+const temp = await mkdtemp(join(tmpdir(), 'emspace-consumer-'))
+const archive = join(temp, 'emspace.tgz')
+
+function pnpm(cwd, ...args) {
+  execFileSync('pnpm', args, { cwd, stdio: 'inherit', shell: process.platform === 'win32' })
+}
+
+async function install(name) {
+  // No workspace links, source aliases, or node_modules from a previous run.
+  const dir = join(temp, name)
+  for (const file of ['package.json', 'tsconfig.json', 'vite.config.ts', 'src']) {
+    await cp(join(root, 'examples', name, file), join(dir, file), { recursive: true })
+  }
+  if (name === 'vite-solid') {
+    await cp(join(root, 'examples', name, 'index.html'), join(dir, 'index.html'))
+  }
+  await cp(archive, join(dir, 'emspace.tgz'))
+  pnpm(dir, 'install', '--prefer-offline', '--ignore-scripts')
+  pnpm(dir, 'run', 'typecheck')
+  pnpm(dir, 'run', 'build')
+  return dir
+}
+
+// Check the code users actually copy against the tarball's declarations.
+// Keep these files outside the entry graph for the Button-only bundle check.
+async function checkSnippets(browser, dir) {
+  const server = await preview({
+    root: join(root, 'apps/docs'),
+    preview: { host: '127.0.0.1', port: 0 },
+  })
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
+  page.setDefaultTimeout(8000)
+  try {
+    await page.goto(server.resolvedUrls.local[0] + 'ui')
+    const directory = page.getByRole('combobox', { name: 'Choose component' })
+    await directory.waitFor()
+    const names = await directory.locator('option').allTextContents()
+    assert.equal(names.length, 36)
+    for (const name of names) {
+      assert.match(name, /^[A-Z]\w*$/)
+      await directory.selectOption(name)
+      await page.getByRole('heading', { name, exact: true }).first().waitFor()
+      const source = await page.locator('.cat-code code').textContent()
+      assert.ok(source.includes('<' + name) && source.includes('emspace/styles.css'), name)
+      await writeFile(join(dir, 'src', name + '.tsx'), source)
+    }
+    pnpm(dir, 'run', 'typecheck')
+    console.log(names.length, 'catalog snippets passed')
+  } finally {
+    await page.close()
+    await server.close()
+  }
+}
+
+async function checkButton(page, url) {
+  await page.goto(url)
+  const button = page.getByRole('button', { name: 'Use dark mode' })
+  const canvas = page.locator('main')
+  const color = () => canvas.evaluate((el) => getComputedStyle(el).backgroundColor)
+  const light = await color()
+  await button.click()
+  await page.getByRole('button', { name: 'Use light mode' }).waitFor()
+  assert.notEqual(await color(), light, 'Theme colors should follow data-scheme')
+}
+
+async function checkCommand(page, url, dev) {
+  // Hold back client modules. The button must exist in the streamed HTML
+  // and the very same DOM node must respond to clicks after hydration.
+  const gate = Promise.withResolvers()
+  let serverButton
+  let commandChunk = false
+  await page.route('**/*', async (route) => {
+    if (route.request().resourceType() === 'script') {
+      if (route.request().url().includes('/CommandContent-')) commandChunk = true
+      await gate.promise
+    }
+    await route.continue()
+  })
+  try {
+    await page.goto(url, { waitUntil: 'commit' })
+    serverButton = await page.getByRole('button', { name: 'Switch workspace' }).elementHandle()
+    await page.getByRole('heading', { name: 'Personal' }).waitFor()
+  } finally {
+    gate.resolve()
+  }
+  await page.waitForLoadState()
+  if (!dev) assert.equal(commandChunk, false, 'Command code loaded before opening')
+  await serverButton.click()
+  const search = page.getByRole('combobox', { name: 'Choose a workspace' })
+  await search.fill('Stu')
+  await page.getByRole('option', { name: 'Studio' }).waitFor()
+  await search.press('Enter')
+  await page.getByRole('heading', { name: 'Studio' }).waitFor()
+  if (!dev) assert.ok(commandChunk, 'Command must load a separate chunk on first open')
+}
+
+async function verify(browser, dir, ssr, dev = false) {
+  // Run the example's own installed Vite and config, not the repository's.
+  const require = createRequire(join(dir, 'package.json'))
+  const vite = await import(pathToFileURL(require.resolve('vite')).href)
+  const host = { host: '127.0.0.1', port: 0 }
+  const server = dev
+    ? await (await vite.createServer({ root: dir, server: host })).listen()
+    : await vite.preview({ root: dir, preview: host })
+  const page = await browser.newPage()
+  page.setDefaultTimeout(8000)
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.on('console', (m) => {
+    if (m.type() === 'error' || /hydration mismatch/i.test(m.text())) errors.push(m.text())
+  })
+  try {
+    const url = server.resolvedUrls.local[0]
+    if (ssr) await checkCommand(page, url, dev)
+    else await checkButton(page, url)
+    const button = page.locator('main > button')
+    assert.equal((await button.boundingBox()).height, 36, 'Missing component or theme CSS')
+    assert.deepEqual(errors, [])
+    console.log(
+      ssr ? 'Solid SSR + hydration + Command' : 'Vite client + Button',
+      dev ? 'dev' : 'production',
+      'passed',
+    )
+  } finally {
+    await page.close()
+    await server.close()
+  }
+}
+
+try {
+  pnpm(join(root, 'packages/ui'), 'pack', '--silent', '--out', archive)
+  const browser = await chromium.launch()
+  try {
+    const client = await install('vite-solid')
+    const assets = join(client, 'dist/assets')
+    for (const file of await readdir(assets)) {
+      if (file.endsWith('.js')) {
+        // Check all emitted JS, including any unreachable lazy chunks.
+        assert.doesNotMatch(
+          await readFile(join(assets, file), 'utf8'),
+          /Search commands|Select date|Previous month/,
+        )
+      }
+    }
+    await verify(browser, client, false)
+    await verify(browser, client, false, true)
+    await checkSnippets(browser, client)
+    const ssr = await install('solid-start')
+    await verify(browser, ssr, true)
+    await verify(browser, ssr, true, true)
+  } finally {
+    await browser.close()
+  }
+} finally {
+  await rm(temp, { force: true, recursive: true })
+}

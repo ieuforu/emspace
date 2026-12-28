@@ -3,6 +3,7 @@ import { mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createRequire } from 'node:module'
+import { fileURLToPath } from 'node:url'
 import { chromium, firefox, webkit } from 'playwright'
 import { preview } from 'vite'
 import { checkSdk } from './sdk.mjs'
@@ -40,7 +41,10 @@ async function launch(engine) {
 
 const server = process.env.USE_DEV_SERVER
   ? null
-  : await preview({ preview: { host: '127.0.0.1', port: 0, open: false } })
+  : await preview({
+      root: fileURLToPath(new URL('../apps/docs/', import.meta.url)),
+      preview: { host: '127.0.0.1', port: 0, open: false },
+    })
 const root = server?.resolvedUrls.local[0] ?? 'http://127.0.0.1:3000/'
 try {
   for (const name of names) {
@@ -463,6 +467,13 @@ async function verify(browser) {
   await page.setViewportSize({ width: 320, height: 720 })
   await page.getByText('View note source', { exact: true }).click()
   await button('Copy code').waitFor()
+  const file = role('combobox', 'Source file')
+  for (const label of ['NoteWorkspace.tsx', 'QueryTools.tsx', 'NoteEditor.tsx']) {
+    await file.selectOption({ label })
+    const source = await page.getByLabel('Note source').textContent()
+    assert.match(source, /from 'emspace'/)
+    assert.doesNotMatch(source, /from '(?:#ui|\.\.\/ui)/)
+  }
   await fitsLargeType()
   await fitsPage()
   await audit()

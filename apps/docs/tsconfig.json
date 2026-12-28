@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "emspace": ["../../packages/ui/src/index.ts"],
+      "emspace/styles.css": ["../../packages/ui/src/theme.css"],
+      "emspace/page-scrim.css": ["../../packages/ui/src/page-scrim.css"],
+      "#ui/*": ["../../packages/ui/src/*"]
+    }
+  },
+  "include": ["src", "file-routes.d.ts", "../../vitest-setup.ts"]
+}
