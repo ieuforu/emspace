@@ -1,0 +1,385 @@
+import type { JSX } from '@solidjs/web'
+import * as stylex from '@stylexjs/stylex'
+import { color, font, height, motion, radius, shadow, space } from './tokens.stylex'
+
+// StyleX owns class and style. Keep native attributes, events and refs.
+export type UIProps<Tag extends keyof JSX.IntrinsicElements> = Omit<
+  JSX.IntrinsicElements[Tag],
+  'class' | 'style'
+> & { xstyle?: stylex.StyleXStyles }
+
+export const typography = stylex.create({
+  micro: {
+    fontFamily: font.family,
+    fontSize: font.micro,
+    fontWeight: 500,
+    lineHeight: 1.45455,
+    letterSpacing: 'var(--ui-script-tracking, 0.01em)',
+  },
+  caption: {
+    fontFamily: font.family,
+    fontSize: font.xs,
+    fontWeight: 450,
+    lineHeight: 1.33333,
+    letterSpacing: 'var(--ui-script-tracking, 0em)',
+    color: color.muted,
+  },
+  secondary: {
+    fontFamily: font.family,
+    fontSize: font.sm,
+    fontWeight: 450,
+    lineHeight: 1.38462,
+    letterSpacing: 'var(--ui-script-tracking, -0.005em)',
+  },
+  'body-sm': {
+    fontFamily: font.family,
+    fontSize: font.bodySm,
+    fontWeight: 450,
+    lineHeight: 1.42857,
+    letterSpacing: 'var(--ui-script-tracking, -0.008em)',
+  },
+  body: {
+    fontFamily: font.family,
+    fontSize: font.md,
+    fontWeight: 400,
+    lineHeight: 1.46667,
+    letterSpacing: 'var(--ui-script-tracking, -0.01em)',
+  },
+  'body-lg': {
+    fontFamily: font.family,
+    fontSize: font.section,
+    fontWeight: 400,
+    lineHeight: 1.625,
+    letterSpacing: 'var(--ui-script-tracking, -0.01em)',
+  },
+  'heading-sm': {
+    fontFamily: font.family,
+    fontSize: font.lg,
+    fontWeight: 550,
+    lineHeight: 1.41176,
+    letterSpacing: 'var(--ui-script-tracking, -0.015em)',
+    margin: 0,
+    textWrap: 'balance',
+  },
+  heading: {
+    fontFamily: font.family,
+    fontSize: font.heading,
+    fontWeight: 600,
+    lineHeight: 1.3,
+    letterSpacing: 'var(--ui-script-tracking, -0.02em)',
+    margin: 0,
+    textWrap: 'balance',
+  },
+  title: {
+    fontFamily: font.family,
+    fontSize: font.title,
+    fontWeight: 600,
+    lineHeight: 1.25,
+    letterSpacing: 'var(--ui-script-tracking, -0.025em)',
+    margin: 0,
+    textWrap: 'balance',
+  },
+  'display-sm': {
+    fontFamily: font.displayFamily,
+    fontSize: font.displaySm,
+    fontWeight: 600,
+    lineHeight: 'var(--ui-script-leading, 1.1875)',
+    letterSpacing: 'var(--ui-script-tracking, -0.035em)',
+    margin: 0,
+    textWrap: 'balance',
+  },
+  display: {
+    fontFamily: font.displayFamily,
+    fontSize: font.display,
+    fontWeight: 600,
+    lineHeight: 'var(--ui-script-leading, 1.13636)',
+    letterSpacing: 'var(--ui-script-tracking, -0.04em)',
+    margin: 0,
+    textWrap: 'balance',
+  },
+  hero: {
+    fontFamily: font.displayFamily,
+    fontSize: font.hero,
+    fontWeight: 600,
+    lineHeight: 'var(--ui-script-leading, 1.0625)',
+    letterSpacing: 'var(--ui-script-tracking, -0.045em)',
+    margin: 0,
+    textWrap: 'balance',
+  },
+  section: {
+    fontFamily: font.family,
+    fontSize: font.lg,
+    fontWeight: font.strong,
+    lineHeight: 1.41176,
+    letterSpacing: 'var(--ui-script-tracking, -0.015em)',
+    margin: 0,
+  },
+  label: {
+    fontFamily: font.family,
+    fontSize: font.sm,
+    fontWeight: font.strong,
+    lineHeight: 1.38462,
+    letterSpacing: 'var(--ui-script-tracking, -0.005em)',
+  },
+  code: {
+    letterSpacing: 'normal',
+    fontSize: font.sm,
+    fontFamily: font.mono,
+    lineHeight: 1.5,
+    fontVariantNumeric: 'tabular-nums',
+  },
+})
+export const feedback = stylex.create({
+  paint: {
+    transitionProperty: 'background-color, color, border-color, box-shadow, opacity',
+    transitionDuration: motion.feedback,
+    transitionTimingFunction: motion.ease,
+  },
+  press: {
+    transitionProperty: 'background-color, color, box-shadow, opacity, transform',
+    // Paint settles first. Only the transform springs back on release.
+    transitionDuration: {
+      default: `${motion.feedback}, ${motion.feedback}, ${motion.feedback}, ${motion.feedback}, ${motion.move}`,
+      ':active': motion.press,
+    },
+    transitionTimingFunction: {
+      default: `${motion.ease}, ${motion.ease}, ${motion.ease}, ${motion.ease}, ${motion.spring}`,
+      ':active': motion.ease,
+    },
+    transform: { default: 'none', ':active:not(:disabled)': `scale(${motion.scale})` },
+  },
+})
+
+export const control = stylex.create({
+  focus: {
+    outlineColor: { ':focus-visible': color.accent },
+    outlineStyle: { ':focus-visible': 'solid' },
+    outlineWidth: { ':focus-visible': '2px' },
+    outlineOffset: '3px',
+    '@media (forced-colors: active)': { outlineColor: { ':focus-visible': 'Highlight' } },
+  },
+  base: {
+    boxSizing: 'border-box',
+    minWidth: 0,
+    minHeight: height.md,
+    margin: 0,
+    borderRadius: radius.sm,
+    fontFamily: font.family,
+    fontSize: font.control,
+    letterSpacing: 'var(--ui-script-tracking, -0.008em)',
+    lineHeight: font.normal,
+    opacity: { ':disabled': 0.5 },
+    cursor: { ':disabled': 'not-allowed' },
+  },
+  // Primary links and native buttons share their shape without sharing semantics.
+  action: {
+    display: 'inline-flex',
+    verticalAlign: 'middle',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: space.icon,
+    textAlign: 'center',
+    paddingBlock: space.xs,
+    paddingInline: space.control,
+    touchAction: 'manipulation',
+    overflowWrap: 'anywhere',
+    borderWidth: 0,
+    fontWeight: font.strong,
+    userSelect: 'none',
+    WebkitUserSelect: 'none',
+    textDecoration: 'none',
+    cursor: { default: 'pointer', ':disabled': 'not-allowed' },
+    '@media (forced-colors: active)': {
+      borderWidth: 1,
+      borderStyle: 'solid',
+      borderColor: 'ButtonText',
+    },
+  },
+  sm: {
+    minHeight: height.sm,
+    fontSize: 'max(0.75rem, var(--ui-control-size) - 0.0625rem)',
+    paddingBlock: space.hair,
+    paddingInline: 'max(0.5rem, var(--ui-control-padding) - 0.25rem)',
+    borderRadius: radius.sm,
+  },
+  lg: {
+    minHeight: height.lg,
+    paddingInline: 'calc(var(--ui-control-padding) + 0.25rem)',
+    fontSize: 'calc(var(--ui-control-size) + 0.0625rem)',
+    borderRadius: radius.md,
+  },
+  primary: {
+    backgroundColor: {
+      default: color.accent,
+      '@media (hover: hover)': { ':hover:not(:disabled)': color.hover },
+      ':active:not(:disabled)': color.hover,
+    },
+    color: color.onAccent,
+    boxShadow: {
+      default: shadow.bevel + ', ' + shadow.rest,
+      ':active:not(:disabled)': shadow.well,
+    },
+  },
+})
+
+export const popover = stylex.create({
+  // An inset stroke keeps the full gap between the outer and inner curves.
+  surface: {
+    borderWidth: 0,
+    backgroundColor: color.panel,
+    color: color.text,
+    backdropFilter: 'var(--ui-blur)',
+    boxShadow: `inset 0 0 0 1px ${color.line}, ${shadow.floating}`,
+    outlineStyle: 'none',
+    '@media (forced-colors: active)': {
+      outlineStyle: 'solid',
+      outlineColor: 'CanvasText',
+      outlineWidth: 1,
+      outlineOffset: -1,
+    },
+  },
+  popup: {
+    boxSizing: 'border-box',
+    overflow: 'auto',
+    overscrollBehavior: 'contain',
+    maxHeight: 'min(var(--available-height, 100dvh), 100dvh - 1rem)',
+    maxWidth: 'calc(100dvw - 1rem)',
+    transitionProperty: 'opacity, translate',
+    transitionDuration: motion.menu,
+    transitionTimingFunction: motion.ease,
+    ':is([data-starting-style], [data-ending-style])': {
+      opacity: 0,
+      translate: '0 calc(-0.5 * var(--ui-shift))',
+    },
+    '@media (prefers-reduced-motion: reduce)': { transitionProperty: 'none' },
+  },
+  anchored: {
+    boxSizing: 'border-box',
+    position: 'fixed',
+    inset: 'auto',
+    // Let oversized content flip to the roomier side before it starts scrolling.
+    maxHeight: `max(100% - 2 * ${space.sm}, 50dvh - anchor-size(height) / 2 - 2 * ${space.sm})`,
+  },
+})
+
+export const field = stylex.create({
+  sizing: {
+    width: '100%',
+    // Stay within 30px even when touch devices use a 16px input font.
+    paddingBlock: 'min(0.25rem, (var(--ui-control-height) - 1.4em) / 2)',
+    paddingInline: space.fieldInset,
+    fontSize: { default: '1rem', '@media (pointer: fine)': font.control },
+  },
+  base: {
+    borderWidth: 0,
+    borderStyle: 'none',
+    '--field-ring': { default: color.accent, ':is([aria-invalid="true"])': color.danger },
+    // An inset stroke keeps input, select and textarea text on the same grid.
+    boxShadow: {
+      default: 'inset 0 0 0 1px ' + color.stroke + ', ' + shadow.well,
+      '@media (hover:hover)': {
+        ':hover:not(:focus):not(:disabled):not([aria-invalid="true"])':
+          'inset 0 0 0 1px ' + color.edge + ', ' + shadow.well,
+      },
+      ':is([aria-invalid="true"]):not(:focus)': 'inset 0 0 0 1px ' + color.danger,
+      ':focus':
+        'inset 0 0 0 1px var(--field-ring), 0 0 0 3px color-mix(in oklab, var(--field-ring) 18%, transparent)',
+    },
+    // System colors suppress shadows. Retain a real outline for that case.
+    outlineStyle: 'none',
+    '@media (forced-colors: active)': {
+      outlineStyle: 'solid',
+      outlineColor: { default: 'CanvasText', ':focus': 'Highlight' },
+      outlineWidth: { default: '1px', ':focus': '2px' },
+      outlineOffset: { default: '-1px', ':focus': '2px' },
+    },
+    color: { default: color.text, '::placeholder': color.muted, ':disabled': color.disabled },
+    opacity: { ':disabled': 1 },
+    backgroundColor: { default: color.panel, ':disabled': color.surface },
+    caretColor: color.accent,
+  },
+})
+
+export type ChoiceProps = Omit<UIProps<'input'>, 'children' | 'type' | 'role'>
+
+export const choice = stylex.create({
+  label: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: space.sm,
+    minHeight: {
+      default: height.sm,
+      '@media (pointer: coarse)': 'max(2.75rem, var(--ui-control-height))',
+    },
+    fontFamily: font.family,
+    fontSize: font.control,
+    lineHeight: font.normal,
+    overflowWrap: 'anywhere',
+    cursor: { default: 'pointer', ':has(:disabled)': 'not-allowed' },
+    userSelect: 'none',
+    WebkitUserSelect: 'none',
+  },
+  base: {
+    flexShrink: 0,
+    margin: 0,
+    width: { default: '1.125rem', '@media (pointer: coarse)': '1.5rem' },
+    height: { default: '1.125rem', '@media (pointer: coarse)': '1.5rem' },
+    touchAction: 'manipulation',
+    verticalAlign: 'middle',
+    accentColor: color.accent,
+    cursor: { default: 'pointer', ':disabled': 'not-allowed' },
+    opacity: { ':disabled': 0.5 },
+  },
+
+  mark: {
+    '@media (forced-colors: none)': {
+      appearance: 'none',
+      boxSizing: 'border-box',
+      display: 'inline-grid',
+      placeItems: 'center',
+      backgroundColor: { default: color.panel, ':checked': color.accent },
+      borderStyle: 'solid',
+      borderWidth: '1px',
+      borderColor: {
+        default: color.edge,
+        ':checked': color.accent,
+        ':not(:disabled):hover': color.accent,
+      },
+      boxShadow: { default: shadow.well, ':checked': shadow.bevel },
+      '::before': {
+        content: '""',
+        width: '75%',
+        height: '75%',
+        backgroundColor: color.onAccent,
+        opacity: 0,
+        transform: 'scale(0.55)',
+        transitionProperty: 'transform, opacity',
+        transitionDuration: motion.feedback,
+        transitionTimingFunction: motion.ease,
+      },
+      ':checked::before': { opacity: 1, transform: 'scale(1)' },
+    },
+  },
+  checkbox: {
+    '@media (forced-colors: none)': {
+      borderRadius: 'min(var(--ui-radius-xs), 0.375rem)',
+      '::before': { clipPath: 'polygon(6% 50%, 17% 38%, 40% 61%, 83% 15%, 95% 26%, 40% 85%)' },
+      ':indeterminate': {
+        backgroundColor: color.accent,
+        borderColor: color.accent,
+        boxShadow: shadow.bevel,
+      },
+      ':indeterminate::before': {
+        opacity: 1,
+        transform: 'none',
+        clipPath: 'inset(42% 10% round 1px)',
+      },
+    },
+  },
+  radio: {
+    '@media (forced-colors: none)': {
+      borderRadius: radius.full,
+      '::before': { width: '50%', height: '50%', borderRadius: radius.full },
+    },
+  },
+})

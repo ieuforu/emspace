@@ -1,0 +1,299 @@
+/*
+ * One scope per axis. Keep light-dark() as an unregistered custom property:
+ * the color scheme is evaluated where the paint is used, including top-layer
+ * popovers and dark sections nested inside a differently accented parent.
+ */
+@layer solid-theme {
+  :root {
+    --ui-paper: #fcfcfb;
+    --ui-graphite: #20211f;
+    --ui-bg: light-dark(var(--ui-paper), #161715);
+    --ui-surface: light-dark(#f2f2ef, #2a2c29);
+    --ui-raised: light-dark(#fff, var(--ui-graphite));
+    --ui-text: light-dark(var(--ui-graphite), #f4f5f0);
+    --ui-muted: light-dark(#63665f, #b3b6ad);
+    --ui-disabled: light-dark(#73766e, #9b9e95);
+    --ui-line: light-dark(#e4e5df, #393b36);
+    --ui-edge: light-dark(#898c84, #909487);
+
+    --ui-info: light-dark(oklch(44% 0.12 250), oklch(81% 0.09 250));
+    --ui-info-tint: light-dark(oklch(96% 0.021 250), oklch(29% 0.045 250));
+    --ui-success: light-dark(oklch(42% 0.094 159), oklch(82% 0.125 159));
+    --ui-success-tint: light-dark(oklch(96% 0.032 159), oklch(28% 0.05 159));
+    --ui-warning: light-dark(oklch(44% 0.107 61), oklch(85% 0.13 82));
+    --ui-warning-tint: light-dark(oklch(96% 0.053 84), oklch(30% 0.052 72));
+    --ui-danger: light-dark(oklch(46% 0.177 24), oklch(80% 0.117 23));
+    --ui-danger-tint: light-dark(oklch(96% 0.027 24), oklch(29% 0.059 24));
+
+    --ui-stroke: light-dark(rgb(32 33 31 / 20%), rgb(255 255 248 / 22%));
+    --ui-scrim-light: #10110f 31%;
+    --ui-scrim-dark: #000 56%;
+    --ui-scrim: light-dark(
+      color-mix(in srgb, var(--ui-scrim-light), transparent),
+      color-mix(in srgb, var(--ui-scrim-dark), transparent)
+    );
+    --ui-shadow-knob: 0 1px 2px rgb(0 0 0 / 18%), 0 0 0 0.5px rgb(0 0 0 / 8%);
+    --ui-shadow-menu:
+      0 1px 3px light-dark(#191b1610, #0004), 0 8px 30px -6px light-dark(#191b1624, #000a);
+    --ui-shadow-dialog: 0 2px 6px #0001, 0 22px 64px -12px light-dark(#13151045, #000c);
+    --ui-font-sans:
+      'Inter Variable', Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+      'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+    --ui-font-serif: 'Iowan Old Style', Charter, Georgia, 'Songti SC', 'Noto Serif CJK SC', serif;
+    --ui-font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  }
+  :root,
+  [data-scheme='light'] {
+    color-scheme: light;
+  }
+  [data-scheme='dark'] {
+    color-scheme: dark;
+  }
+  :where([data-scheme]) {
+    color: var(--ui-text);
+  }
+  :root,
+  [data-accent='ink'] {
+    --ui-accent: light-dark(var(--ui-graphite), #efefe9);
+    --ui-hover: light-dark(#383a36, #ffffff);
+    --ui-tint: light-dark(#eaece6, #343630);
+    --ui-on-accent: light-dark(#fff, #171815);
+  }
+  [data-accent='blue'] {
+    --ui-accent: light-dark(oklch(48% 0.188 257), oklch(78% 0.115 253));
+    --ui-hover: light-dark(oklch(43% 0.19 257), oklch(84% 0.09 253));
+    --ui-tint: light-dark(oklch(95% 0.03 257), oklch(30% 0.06 257));
+    --ui-on-accent: light-dark(#fff, #071a36);
+  }
+  [data-accent='jade'] {
+    --ui-accent: light-dark(oklch(45% 0.095 170), oklch(80% 0.126 169));
+    --ui-hover: light-dark(oklch(40% 0.085 170), oklch(85% 0.112 169));
+    --ui-tint: light-dark(oklch(95% 0.032 170), oklch(29% 0.052 169));
+    --ui-on-accent: light-dark(#fff, #08261f);
+  }
+  [data-accent='ember'] {
+    --ui-accent: light-dark(oklch(48% 0.161 38), oklch(80% 0.126 45));
+    --ui-hover: light-dark(oklch(43% 0.145 38), oklch(86% 0.097 45));
+    --ui-tint: light-dark(oklch(95% 0.038 46), oklch(30% 0.062 38));
+    --ui-on-accent: light-dark(#fff, #321606);
+  }
+
+  :root,
+  [data-font='sans'] {
+    --ui-font: var(--ui-font-sans);
+  }
+  [data-font='serif'] {
+    --ui-font: var(--ui-font-serif);
+  }
+  [data-font='mono'] {
+    --ui-font: var(--ui-font-mono);
+  }
+  :where([data-font]) {
+    font-family: var(--ui-font);
+  }
+  /* A nested lang resets these choices. The guaranteed-invalid initial value
+     restores the fallback tracking and display leading of each type role. */
+  :where([lang]) {
+    --ui-script-tracking: initial;
+    --ui-script-leading: initial;
+  }
+  :where([lang]:is(:lang(zh), :lang(ja), :lang(ko))) {
+    --ui-script-tracking: normal;
+    --ui-script-leading: 1.25;
+  }
+
+  /* Opt in on a reading column. Keep the rules off controls, cards, and
+     headings embedded in interactive examples. */
+  :where([data-ui-prose]) {
+    max-inline-size: var(--ui-measure, 62ch);
+    overflow-wrap: anywhere;
+    font-family: var(--ui-font);
+    font-size: 1rem;
+    font-kerning: normal;
+    line-height: var(--ui-leading, 1.6);
+    text-wrap: pretty;
+  }
+  :where([data-ui-prose]:is(:lang(zh), :lang(ja), :lang(ko))) {
+    max-inline-size: var(--ui-measure, 38em);
+    max-inline-size: var(--ui-measure, 38ic);
+    line-height: var(--ui-leading, 1.75);
+    line-break: strict;
+    text-spacing-trim: trim-start;
+    text-autospace: normal;
+  }
+  :where([data-ui-prose] > :is(h1, h2, h3, h4, h5, h6, p, ul, ol, blockquote)) {
+    margin-block: 0;
+  }
+  :where([data-ui-prose] > :is(p, ul, ol, blockquote):not(:first-child)) {
+    margin-block-start: 1em;
+  }
+  :where([data-ui-prose] > :is(h1, h2, h3, h4, h5, h6)) {
+    font-family: var(--ui-font-display, var(--ui-font));
+    font-weight: 600;
+    line-height: var(--ui-script-leading, 1.2);
+    letter-spacing: var(--ui-script-tracking, -0.02em);
+    text-wrap: balance;
+  }
+  :where([data-ui-prose] > h1) {
+    font-size: 2.75rem;
+    line-height: var(--ui-script-leading, 1.13636);
+    letter-spacing: var(--ui-script-tracking, -0.04em);
+  }
+  :where([data-ui-prose] > h2) {
+    font-size: 2rem;
+    line-height: var(--ui-script-leading, 1.1875);
+    letter-spacing: var(--ui-script-tracking, -0.035em);
+  }
+  :where([data-ui-prose] > h3) {
+    font-size: 1.25rem;
+    line-height: 1.3;
+  }
+  :where([data-ui-prose] > :is(h4, h5, h6)) {
+    font-size: 1.0625rem;
+    line-height: 1.41176;
+    letter-spacing: var(--ui-script-tracking, -0.015em);
+  }
+  :where([data-ui-prose] > :is(h1, h2, h3, h4, h5, h6):not(:first-child)) {
+    margin-block-start: 1.5em;
+  }
+  :where([data-ui-prose] > :is(h1, h2, h3, h4, h5, h6) + :is(p, ul, ol, blockquote)) {
+    margin-block-start: 0.5em;
+  }
+  :where([data-ui-prose] :is(code, pre, kbd, samp)) {
+    font-family: var(--ui-font-mono);
+    text-autospace: no-autospace;
+    letter-spacing: normal;
+  }
+
+  :root,
+  [data-density='default'] {
+    --ui-control-height: 2.25rem;
+    --ui-control-padding: 0.875rem;
+    --ui-control-size: 0.875rem;
+    --ui-row-height: 2.875rem;
+  }
+  [data-density='compact'] {
+    --ui-control-height: 1.875rem;
+    --ui-control-padding: 0.625rem;
+    --ui-control-size: 0.8125rem;
+    --ui-row-height: 2.25rem;
+  }
+  [data-density='comfortable'] {
+    --ui-control-height: 2.75rem;
+    --ui-control-padding: 1.125rem;
+    --ui-control-size: 0.9375rem;
+    --ui-row-height: 3.5rem;
+  }
+  :root,
+  [data-radius='default'] {
+    --ui-radius: 0.5625rem;
+    --ui-radius-xs: 0.25rem;
+    --ui-radius-lg: 1.125rem;
+    --ui-radius-xl: 1.5rem;
+  }
+  [data-radius='sharp'] {
+    --ui-radius: 0.125rem;
+    --ui-radius-xs: 0.0625rem;
+    --ui-radius-lg: 0.375rem;
+    --ui-radius-xl: 0.5rem;
+  }
+  [data-radius='round'] {
+    --ui-radius: 1.25rem;
+    --ui-radius-xs: 0.5rem;
+    --ui-radius-lg: 1.75rem;
+    --ui-radius-xl: 2rem;
+  }
+
+  /* Surface composition and elevation are independent of hue. */
+  :root,
+  [data-material='subtle'],
+  [data-material='translucent'],
+  [data-material='tactile'] {
+    --ui-shadow-thumb: var(--ui-shadow-knob);
+  }
+  :root,
+  [data-material='subtle'] {
+    --ui-panel: var(--ui-raised);
+    --ui-blur: none;
+    --ui-shadow-rest:
+      0 1px 2px light-dark(#1a1b170a, #0003), 0 3px 8px -4px light-dark(#1a1b1712, #0004);
+    --ui-shadow-floating: var(--ui-shadow-menu);
+    --ui-shadow-modal: var(--ui-shadow-dialog);
+    --ui-bevel: inset 0 1px 0 rgb(255 255 255 / 12%);
+    --ui-well: inset 0 1px 2px light-dark(#16171406, #0001);
+  }
+  [data-material='flat'] {
+    --ui-panel: var(--ui-raised);
+    --ui-blur: none;
+    --ui-shadow-rest: 0 0 transparent;
+    --ui-shadow-thumb: 0 0 transparent;
+    --ui-shadow-floating: 0 0 transparent;
+    --ui-shadow-modal: 0 0 transparent;
+    --ui-bevel: 0 0 transparent;
+    --ui-well: 0 0 transparent;
+  }
+  [data-material='tactile'] {
+    --ui-panel: var(--ui-raised);
+    --ui-blur: none;
+    --ui-shadow-rest:
+      0 1px 1px light-dark(#1113101c, #0007), 0 3px 6px -2px light-dark(#11131021, #0007);
+    --ui-shadow-floating: var(--ui-shadow-menu), 0 4px 7px #0001;
+    --ui-shadow-modal: var(--ui-shadow-dialog), 0 8px 14px #0002;
+    --ui-bevel: inset 0 1px 0 rgb(255 255 255 / 24%), inset 0 -2px 3px rgb(0 0 0 / 11%);
+    --ui-well: inset 0 1.5px 3px light-dark(#15171317, #0006);
+  }
+  [data-material='translucent'] {
+    --ui-panel: color-mix(in oklab, var(--ui-raised) 86%, transparent);
+    --ui-blur: blur(20px) saturate(135%);
+    --ui-shadow-rest: 0 2px 6px -2px light-dark(#14171214, #0006);
+    --ui-shadow-floating: var(--ui-shadow-menu);
+    --ui-shadow-modal: var(--ui-shadow-dialog);
+    --ui-bevel: inset 0 1px 0 rgb(255 255 255 / 20%);
+    --ui-well: 0 0 transparent;
+  }
+  @media (prefers-contrast: more) {
+    :root {
+      --ui-line: var(--ui-edge);
+      --ui-stroke: var(--ui-edge);
+      --ui-muted: var(--ui-text);
+    }
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    [data-material='translucent'] {
+      --ui-panel: var(--ui-raised);
+      --ui-blur: none;
+    }
+  }
+
+  :root {
+    --ui-press: 80ms;
+    --ui-feedback: 120ms;
+    --ui-tooltip: 140ms;
+    --ui-menu: 160ms;
+    --ui-move: 200ms;
+    --ui-dialog: 240ms;
+    --ui-drawer: 300ms;
+    --ui-press-scale: 0.975;
+    --ui-shift: 6px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --ui-press: 0ms;
+      --ui-feedback: 0ms;
+      --ui-tooltip: 0ms;
+      --ui-menu: 0ms;
+      --ui-move: 0ms;
+      --ui-dialog: 0ms;
+      --ui-drawer: 0ms;
+      --ui-press-scale: 1;
+      --ui-shift: 0px;
+    }
+  }
+
+  html {
+    scrollbar-gutter: stable;
+  }
+  html:has(dialog[data-ui-modal]:modal) {
+    overflow: hidden;
+  }
+}

@@ -1,0 +1,697 @@
+import assert from 'node:assert/strict'
+import { mkdir, mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { createRequire } from 'node:module'
+import { chromium, firefox, webkit } from 'playwright'
+import { preview } from 'vite'
+import { checkSdk } from './sdk.mjs'
+import { checkPageScrim } from './page-scrim.mjs'
+import { checkMotion, checkProgressDirection, checkDrawerDirection } from './motion.mjs'
+
+const axe = createRequire(import.meta.url).resolve('axe-core/axe.min.js')
+const available = { chromium, webkit, firefox }
+const names = process.argv.length > 2 ? process.argv.slice(2) : Object.keys(available)
+for (const name of names) assert.ok(Object.hasOwn(available, name), 'Unknown browser ' + name)
+// On macOS Firefox needs a profile root even when Playwright passes -profile.
+async function launch(engine) {
+  if (engine !== firefox || process.platform !== 'darwin') {
+    return engine.launch({ timeout: 30000 })
+  }
+  const home = await mkdtemp(join(tmpdir(), 'solid-ui-firefox-'))
+  const cleanup = () => rm(home, { recursive: true, force: true })
+  try {
+    await mkdir(join(home, 'Library/Application Support/Firefox/Profiles'), { recursive: true })
+    // macOS adds a deny-delete ACL when the file chooser creates Documents itself.
+    await mkdir(join(home, 'Documents'))
+    await mkdir(join(home, 'Downloads'))
+    await mkdir(join(home, 'Library/Caches/Firefox'), { recursive: true })
+    const browser = await engine.launch({
+      timeout: 30000,
+      env: { ...process.env, HOME: home, CFFIXED_USER_HOME: home, TMPDIR: home },
+    })
+    browser.once('disconnected', cleanup)
+    return browser
+  } catch (error) {
+    await cleanup()
+    throw error
+  }
+}
+
+const server = process.env.USE_DEV_SERVER
+  ? null
+  : await preview({ preview: { host: '127.0.0.1', port: 0, open: false } })
+const root = server?.resolvedUrls.local[0] ?? 'http://127.0.0.1:3000/'
+try {
+  for (const name of names) {
+    const engine = available[name]
+    const browser = await launch(engine)
+    try {
+      console.log(engine.name(), browser.version())
+      await verify(browser)
+      if (engine === webkit) await checkPageScrim(browser, root)
+      console.log(name, 'passed')
+    } finally {
+      await browser.close()
+    }
+  }
+} finally {
+  await server?.close()
+}
+
+async function verify(browser) {
+  const page = await browser.newPage({ viewport: { width: 1200, height: 820 } })
+  page.setDefaultTimeout(4500)
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text())
+  })
+  const role = (type, name) => page.getByRole(type, { name, exact: true })
+  const button = (name) => role('button', name)
+  const tab = (name) => role('tab', name)
+  const press = (key) => page.keyboard.press(key)
+  const closed = () =>
+    page.locator('dialog, [popover]:popover-open').first().waitFor({ state: 'detached' })
+  async function fitsPage() {
+    const { scroll, layout } = await page.evaluate(() => ({
+      scroll: document.body.scrollWidth,
+      layout: document.body.clientWidth,
+    }))
+    assert.ok(
+      scroll <= layout && layout <= page.viewportSize().width,
+      JSON.stringify({ scroll, layout, url: page.url() }),
+    )
+  }
+  async function fitsLargeType() {
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = '200%'
+    })
+    try {
+      await fitsPage()
+    } finally {
+      await page.evaluate(() => document.documentElement.style.removeProperty('font-size'))
+    }
+  }
+  async function audit() {
+    await page.evaluate(() =>
+      Promise.allSettled(
+        document
+          .getAnimations()
+          .filter((a) => a.effect.getTiming().iterations !== Infinity)
+          .map((a) => a.finished),
+      ),
+    )
+    if (!(await page.evaluate(() => !!window.axe))) await page.addScriptTag({ path: axe })
+    const violations = await page.evaluate(async () =>
+      (await window.axe.run()).violations.map((rule) => [rule.id, rule.nodes.map((n) => n.target)]),
+    )
+    assert.deepEqual(violations, [])
+  }
+  async function checkCorners(panel, selector, expectedInset = 4) {
+    const { outer, inner, inset } = await panel.evaluate((el, child) => {
+      const style = getComputedStyle(el)
+      return {
+        outer: parseFloat(style.borderTopLeftRadius),
+        inner: parseFloat(getComputedStyle(el.querySelector(child)).borderTopLeftRadius),
+        inset: parseFloat(style.paddingLeft) + parseFloat(style.borderLeftWidth),
+      }
+    }, selector)
+    assert.equal(inset, expectedInset)
+    assert.equal(outer, inner + inset)
+  }
+  async function visiblePanel(panel) {
+    await panel.waitFor()
+    const rect = await panel.boundingBox()
+    const { width, height } = page.viewportSize()
+    assert.ok(
+      rect.width > 0 &&
+        rect.height > 0 &&
+        rect.x >= -1 &&
+        rect.y >= -1 &&
+        rect.x + rect.width <= width + 1 &&
+        rect.y + rect.height <= height + 1,
+      JSON.stringify(rect),
+    )
+  }
+  // A cold deep link must load all StyleX styles without first visiting home.
+  await page.goto(root + 'ui?component=Button')
+  await button('Follow').waitFor()
+  assert.equal((await button('Follow').boundingBox()).height, 36)
+  const follow = button('Follow')
+  const pressScale = async (target) =>
+    target.evaluate(async (el) => {
+      await Promise.allSettled(el.getAnimations().map((animation) => animation.finished))
+      const transform = getComputedStyle(el).transform
+      return transform === 'none' ? 1 : new DOMMatrix(transform).m11
+    })
+  await follow.hover()
+  await page.mouse.down()
+  assert.ok(Math.abs((await pressScale(follow)) - 0.975) < 0.001)
+  await page.mouse.up()
+  const following = button('Following')
+  assert.equal(await pressScale(following), 1)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await following.hover()
+  await page.mouse.down()
+  assert.equal(await pressScale(following), 1)
+  await page.mouse.up()
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto(root)
+  await role('heading', 'Solid UI').waitFor()
+  await audit()
+  await button('Dark mode').click()
+  await audit()
+  await button('Light mode').click()
+  for (const width of [320, 576, 768, 1024, 1280]) {
+    await page.setViewportSize({ width, height: 820 })
+    await fitsPage()
+  }
+  await role('link', 'Explore components').click()
+  await button('Follow').waitFor()
+  await button('Follow').click()
+  assert.equal(await button('Following').getAttribute('aria-pressed'), 'true')
+  await role('combobox', 'Tone').selectOption('ghost')
+  assert.match(await page.locator('.cat-code code').textContent(), /tone="ghost"/)
+  await button('Reset').click()
+  await button('Follow').waitFor()
+  await button('Use jade').click()
+  await button('Customize').click()
+  await role('combobox', 'Density').selectOption('comfortable')
+  await role('combobox', 'Typeface').selectOption('serif')
+  await role('combobox', 'Corners').selectOption('round')
+  await role('combobox', 'Material').selectOption('tactile')
+  await page.reload()
+  await page
+    .locator(
+      '[data-density="comfortable"][data-accent="jade"][data-font="serif"][data-radius="round"][data-material="tactile"]',
+    )
+    .waitFor()
+  await button('Follow').waitFor()
+  assert.equal((await button('Follow').boundingBox()).height, 44)
+  await button('Customize').click()
+  await button('Reset theme').click()
+  await button('Customize').click()
+  assert.equal((await button('Follow').boundingBox()).height, 36)
+  await audit()
+  // Start typing before the separate Command module has arrived.
+  const searchLibrary = role('combobox', 'Search library')
+  const moduleGate = Promise.withResolvers()
+  const chunk = /\/CommandContent(?:-[\w-]+\.js|\.tsx)(?:\?.*)?$/
+  await page.route(
+    chunk,
+    async (route) => {
+      await moduleGate.promise
+      await route.continue()
+    },
+    { times: 1 },
+  )
+  try {
+    await press('Control+k')
+    await page.locator('dialog input[aria-busy="true"]:focus').waitFor()
+    await page.keyboard.type('overlays')
+  } finally {
+    moduleGate.resolve()
+  }
+  await searchLibrary.waitFor()
+  assert.equal(await searchLibrary.inputValue(), 'overlays')
+  assert.ok(await searchLibrary.evaluate((el) => el === document.activeElement))
+  await role('option', 'Command Overlays').waitFor()
+  assert.equal(await role('option', 'DatePicker Inputs').count(), 0)
+  await press('Escape')
+  assert.equal(await searchLibrary.inputValue(), '')
+  await press('Escape')
+  await closed()
+  await press('Control+k')
+  await searchLibrary.fill('DatePicker')
+  await press('Enter')
+  await role('heading', 'DatePicker').waitFor()
+  assert.equal(new URL(page.url()).searchParams.get('component'), 'DatePicker')
+  await closed()
+  await page.goBack()
+  await role('heading', 'Button').waitFor()
+  // Navigate every public example through its real compact directory.
+  await page.setViewportSize({ width: 320, height: 680 })
+  const directory = role('combobox', 'Choose component')
+  const components = await directory.locator('option').allTextContents()
+  assert.equal(components.length, 36)
+  for (const component of components) {
+    await directory.selectOption(component)
+    await role('heading', component).first().waitFor()
+    await page.locator('.cat-stage').waitFor()
+    await checkSdk(page, component, audit, visiblePanel)
+    if (component === 'Command') {
+      const trigger = button('Open commands')
+      await trigger.focus()
+      await press('Enter')
+      const command = role('combobox', 'Quick actions')
+      await command.waitFor()
+      assert.equal(await command.inputValue(), '')
+      await fitsPage()
+      await press('ArrowDown')
+      await press('Enter')
+      await closed()
+      await page.getByText('Current view · Grid', { exact: true }).waitFor()
+      assert.ok(await trigger.evaluate((el) => document.activeElement === el))
+    }
+    await fitsPage()
+  }
+  await page.setViewportSize({ width: 1200, height: 820 })
+  await role('link', 'Tokens').click()
+  await role('heading', 'Tokens').waitFor()
+  const toggle = role('switch', 'light weekly summary')
+  const rtlShift = await toggle.evaluate(async (el) => {
+    el.dir = 'rtl'
+    try {
+      const shift = () => getComputedStyle(el, '::before').transform
+      shift()
+      await Promise.allSettled(el.getAnimations({ subtree: true }).map((a) => a.finished))
+      return new DOMMatrix(shift()).m41
+    } finally {
+      el.removeAttribute('dir')
+    }
+  })
+  assert.equal(rtlShift, -14)
+  await toggle.click()
+  assert.equal(await role('switch', 'dark weekly summary').isChecked(), false)
+  await button('Save dark preview').click()
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    button('Export tokens').click(),
+  ])
+  const { readFile } = await import('node:fs/promises')
+  const tokens = JSON.parse(await readFile(await download.path(), 'utf8'))
+  assert.equal(tokens.typeScale.hero.size, 64)
+  assert.equal(tokens.readingScale.cjk.width, 38)
+  assert.equal(tokens.readingScale.latin.leading, 1.6)
+  assert.equal(tokens.motionScale.move, 200)
+  assert.equal(Object.keys(tokens.colors).length, 20)
+  await page.getByLabel('Type specimen').fill('设计 Type')
+  const focus = await page.getByLabel('Type specimen').evaluate((el) => {
+    const style = getComputedStyle(el)
+    return { outline: style.outlineStyle, shadow: style.boxShadow }
+  })
+  assert.equal(focus.outline, 'none')
+  assert.notEqual(focus.shadow, 'none')
+  assert.equal(await page.locator('.fd-type').getByText('设计 Type', { exact: true }).count(), 12)
+  await audit()
+  const hero = page.locator('.fd-type').first()
+  await hero.getByText('64 / 80 px', { exact: true }).waitFor()
+  assert.equal(await hero.locator('span').evaluate((el) => getComputedStyle(el).lineHeight), '80px')
+  await page.getByLabel('Type specimen').fill('Atlantic')
+  await hero.getByText('64 / 68 px', { exact: true }).waitFor()
+  // Capture the copy request without writing to the system clipboard.
+  await page.evaluate(() =>
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: async (value) => {
+          window.copied = value
+        },
+      },
+    }),
+  )
+  await button('Customize').click()
+  await button('Copy theme').click()
+  assert.match(await page.evaluate(() => window.copied), /data-density="default"/)
+  await button('Dismiss notification').click()
+  await closed()
+  await button('Customize').click()
+  await button('Copy color.accent').click()
+  assert.equal(await page.evaluate(() => window.copied), 'color.accent')
+  await role('combobox', 'Icon size').selectOption('24')
+  await button('Copy search icon').click()
+  assert.equal(await page.evaluate(() => window.copied), '<Icon name="search" size={24} />')
+  await button('Dismiss notification').click()
+  await closed()
+  await role('link', 'Try reading layouts').click()
+  const story = page.locator('article[data-ui-prose]')
+  await role('heading', '沿海慢车').waitFor()
+  const leading = () => story.evaluate((el) => parseFloat(getComputedStyle(el).lineHeight))
+  assert.equal(await leading(), 28)
+  await audit()
+  const length = role('slider', 'Max line length')
+  const initialWidth = (await story.boundingBox()).width
+  await length.press('Home')
+  assert.ok((await story.boundingBox()).width < initialWidth)
+  await role('slider', 'Line height').press('End')
+  assert.ok((await leading()) > 33)
+  await role('switch', 'Text only').click()
+  assert.equal(await page.locator('.ty-folio').count(), 0)
+  await page.getByText('Edit paragraph', { exact: true }).click()
+  const sample = role('textbox', 'Sample paragraph')
+  const draft = '第 8 站 · {"Ty"} ' + 'LongWord'.repeat(12)
+  await sample.fill(draft)
+  assert.ok((await story.textContent()).includes(draft))
+  await button('Copy JSX').click()
+  const snippet = await page.evaluate(() => window.copied)
+  assert.ok(snippet.includes(JSON.stringify(draft)))
+  assert.match(snippet, /16ic/)
+  await button('Dismiss notification').click()
+  await closed()
+  const language = role('combobox', 'Language')
+  await language.selectOption('en')
+  await role('heading', 'The coastal local').waitFor()
+  assert.ok(Math.abs((await leading()) - 25.6) < 0.1)
+  assert.equal(await length.inputValue(), '62')
+  await language.selectOption('zh-CN')
+  assert.equal(await sample.inputValue(), draft)
+  await page.setViewportSize({ width: 320, height: 720 })
+  await fitsPage()
+  await fitsLargeType()
+  await button('Reset').click()
+  assert.notEqual(await sample.inputValue(), draft)
+  assert.equal(await length.inputValue(), '38')
+  await tab('Numbers').click()
+  await fitsLargeType()
+  await button('Amount').click()
+  const firstRow = page.locator('.ty tbody tr').first()
+  assert.match(await firstRow.textContent(), /Refund/)
+  assert.match(
+    await firstRow
+      .locator('td')
+      .last()
+      .evaluate((el) => getComputedStyle(el).fontVariantNumeric),
+    /tabular-nums/,
+  )
+  await role('combobox', 'Number format').selectOption('de-DE')
+  assert.match(await firstRow.textContent(), /11,50/)
+  await role('combobox', 'Row density').selectOption('comfortable')
+  assert.ok((await firstRow.boundingBox()).height >= 56)
+  await fitsPage()
+  await audit()
+  await tab('Alignment').click()
+  await fitsLargeType()
+  const guide = () =>
+    page
+      .locator('.ty-row')
+      .first()
+      .evaluate((el) => getComputedStyle(el, '::after').borderTopStyle)
+  assert.equal(await guide(), 'dashed')
+  await role('switch', 'Center guides').click()
+  assert.equal(await guide(), 'none')
+  await role('textbox', 'default title').fill('沿海慢车')
+  assert.equal(await role('textbox', 'compact title').inputValue(), '沿海慢车')
+  const star = page.locator('.ty-row svg').first()
+  const stroke = () => star.evaluate((el) => parseFloat(getComputedStyle(el).strokeWidth))
+  const medium = await stroke()
+  await role('combobox', 'Icon weight').selectOption('bold')
+  assert.ok((await stroke()) > medium)
+  await button('Save').first().click()
+  assert.equal(await button('Saved').count(), 3)
+  await fitsPage()
+  await audit()
+  await page.setViewportSize({ width: 1200, height: 820 })
+  await page.evaluate(() =>
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined }),
+  )
+  await role('link', 'Tokens').click()
+  await button('Copy color.line').click()
+  const manual = page.getByLabel('Text to copy')
+  assert.equal(await manual.inputValue(), 'color.line')
+  await press('Escape')
+  await closed()
+  await page.evaluate(() => Reflect.deleteProperty(navigator, 'clipboard'))
+  await role('link', 'Motion').click()
+  await button('Run motion').waitFor()
+  await checkMotion(page)
+  await audit()
+  await role('switch', 'Slow motion').click()
+  await button('Run motion').click()
+  const tracks = page.locator('[data-end]')
+  assert.equal(await tracks.count(), 10)
+  assert.equal(await tracks.last().evaluate((el) => getComputedStyle(el).transitionDuration), '1s')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.waitForFunction(
+    () => getComputedStyle(document.querySelector('[data-end]')).transitionDuration === '0s',
+  )
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await role('link', 'Patterns').click()
+  const noteSearch = role('searchbox', 'Search notes')
+  await noteSearch.fill('nonexistent')
+  await page.getByText('No notes found', { exact: true }).waitFor()
+  await button('Clear filters').click()
+  const note = role('textbox', 'Note text')
+  await note.fill('A quiet page')
+  await button('Filter notes').click()
+  await button('Research').click()
+  await closed()
+  assert.match(await note.inputValue(), /footnote/)
+  await note.press('Control+/')
+  await role('combobox', 'Note commands').fill('Reading rhythm')
+  await press('Enter')
+  await closed()
+  assert.equal(await note.inputValue(), 'A quiet page')
+  await note.selectText()
+  await button('Bold').click()
+  assert.equal(await note.inputValue(), '**A quiet page**')
+  await button('Preview').click()
+  assert.equal(await role('region', 'Note preview').locator('strong').textContent(), 'A quiet page')
+  await button('Edit').click()
+  await button('Save note').click()
+  await page.getByText('Saved in preview').waitFor()
+  await note.fill('changed')
+  await button('Revert').click()
+  assert.equal(await note.inputValue(), '**A quiet page**')
+  await page.setViewportSize({ width: 320, height: 720 })
+  await page.getByText('View note source', { exact: true }).click()
+  await button('Copy code').waitFor()
+  await fitsLargeType()
+  await fitsPage()
+  await audit()
+  await page.setViewportSize({ width: 1200, height: 820 })
+  await button('Continue with email').click()
+  const email = page.getByLabel('Email address')
+  assert.equal(await email.getAttribute('aria-invalid'), 'true')
+  await audit()
+  await email.fill('someone@example.com')
+  await button('Continue with email').click()
+  await page.getByText(/Email format accepted/).waitFor()
+  await role('switch', 'Email digest').click()
+  assert.ok(await page.getByLabel('Delivery').isDisabled())
+  await button('Delete project').click()
+  await button('Delete').click()
+  await button('Restore project').click()
+  await closed()
+  await role('link', 'Components').click()
+  await role('link', 'Playground').click()
+  await checkCorners(role('group', 'Button size'), '[aria-hidden]')
+  await page.setViewportSize({ width: 320, height: 720 })
+  assert.ok(
+    await page
+      .getByRole('tablist')
+      .evaluateAll((lists) => lists.every((el) => el.scrollWidth <= el.clientWidth)),
+  )
+  await page.setViewportSize({ width: 1200, height: 820 })
+  await tab('Basics').waitFor()
+  await page.locator('main img[src="/solid.svg"]').evaluate((img) => img.decode())
+  for (const name of ['Basics', 'Forms', 'Feedback', 'Data', 'Interactions']) {
+    await tab(name).click()
+    await audit()
+    if (name === 'Forms') {
+      const handle = page.getByLabel('Handle')
+      assert.equal(await handle.getAttribute('aria-invalid'), 'true')
+      await handle.fill('studio-north')
+      assert.equal(await handle.getAttribute('aria-invalid'), 'false')
+      assert.ok(await handle.evaluate((el) => document.activeElement === el))
+    }
+  }
+  await button('Actions').press('ArrowDown')
+  await checkCorners(role('menu', 'Actions'), '[role=menuitem]')
+  await audit()
+  await role('menuitem', 'Use preset').press('ArrowRight')
+  await visiblePanel(role('menu', 'Use preset'))
+  await press('ArrowLeft')
+  await role('menu', 'Use preset').waitFor({ state: 'hidden' })
+  await press('r')
+  await role('dialog', 'Rename project').waitFor()
+  await button('Cancel').click()
+  await closed()
+  await tab('Feedback').click()
+  await button('Show notification').click()
+  await button('Dismiss notification').click()
+  await closed()
+  const slider = page.getByRole('slider')
+  await checkProgressDirection(page)
+  await slider.press('End')
+  assert.equal(await page.getByRole('progressbar').getAttribute('aria-valuenow'), '100')
+  await role('switch', 'Loading').click()
+  await role('img', 'Maya Chen').waitFor()
+  await tab('Data').click()
+  await checkDrawerDirection(page)
+  await button('Details').click()
+  await button('Done').click()
+  await closed()
+  await button('Commands').click()
+  await role('combobox', 'Commands').waitFor()
+  await audit()
+  await press('Enter')
+  await role('dialog', 'Assignment').waitFor()
+  await press('Escape')
+  await closed()
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 320, height: 640 })
+  await button('Navigation').click()
+  await role('link', 'Examples').click()
+  await tab('Journal').waitFor()
+  await fitsPage()
+  await button('Compare themes').click()
+  await role('textbox', 'audio sample').fill('Lake 03')
+  assert.equal(await role('textbox', 'store sample').inputValue(), 'Lake 03')
+  assert.equal(await page.locator('.theme-sample').count(), 5)
+  await fitsPage()
+  await audit()
+  await page.evaluate(() =>
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined }),
+  )
+  await button('Copy audio theme').click()
+  assert.match(await manual.inputValue(), /data-material="tactile"/)
+  await press('Escape')
+  await closed()
+  await page.evaluate(() => Reflect.deleteProperty(navigator, 'clipboard'))
+  await button('Compare themes').click()
+  const pageTextSize = () =>
+    page
+      .locator('.offprint-page p')
+      .first()
+      .evaluate((el) => parseFloat(getComputedStyle(el).fontSize))
+  const normalSize = await pageTextSize()
+  await button('Large text').click()
+  assert.ok((await pageTextSize()) > normalSize)
+  await button('Large text').click()
+  await button('Next page').click()
+  await button('First page').waitFor()
+  await button('Add note').click()
+  await page.getByPlaceholder('What caught your eye?').fill('A test note')
+  await button('Save note').click()
+  await closed()
+  await button('Edit note').waitFor()
+  for (const name of ['Journal', 'Audio', 'Metrics', 'Store']) {
+    await tab(name).click()
+    await fitsPage()
+    await fitsLargeType()
+    await audit()
+  }
+  await button('Peach & Ginger').click()
+  await page.getByRole('button', { name: /^Add to bag/ }).click()
+  await role('dialog', 'Your bag (1)').waitFor()
+  await button('Add one Peach & Ginger').click()
+  await role('dialog', 'Your bag (2)').waitFor()
+  await button('Remove one Peach & Ginger').click()
+  await button('Remove one Peach & Ginger').click()
+  await page.getByText('Your bag is empty.').waitFor()
+  await button('Continue shopping').click()
+  await closed()
+  await tab('Metrics').click()
+  await role('combobox', 'Reporting period').selectOption('7')
+  await role('group', 'Metric').getByRole('button', { name: 'Signups' }).click()
+  assert.equal(await role('slider', 'Daily signups').getAttribute('max'), '6')
+  assert.equal(
+    await page
+      .locator('.metrics tbody tr:first-child td:nth-child(3) [data-emphasis="true"]')
+      .count(),
+    1,
+  )
+  await tab('Audio').click()
+  await button('Loop').click()
+  assert.equal(await button('Loop').getAttribute('aria-pressed'), 'true')
+  // One second of silent mono PCM, so this runs offline without touching user files.
+  const silence = Buffer.alloc(16044)
+  silence.write('RIFF')
+  silence.writeUInt32LE(silence.length - 8, 4)
+  silence.write('WAVEfmt ', 8)
+  silence.writeUInt32LE(16, 16)
+  silence.writeUInt16LE(1, 20)
+  silence.writeUInt16LE(1, 22)
+  silence.writeUInt32LE(8000, 24)
+  silence.writeUInt32LE(16000, 28)
+  silence.writeUInt16LE(2, 32)
+  silence.writeUInt16LE(16, 34)
+  silence.write('data', 36)
+  silence.writeUInt32LE(16000, 40)
+  await page
+    .locator('.deck input[type=file]')
+    .setInputFiles({ name: 'silence.wav', mimeType: 'audio/wav', buffer: silence })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const rotor = page.locator('.deck-rotor').first()
+  const rotorState = () => rotor.evaluate((el) => getComputedStyle(el).animationPlayState)
+  await button('Play').click()
+  await button('Pause').waitFor()
+  assert.equal(await rotorState(), 'running')
+  await button('Pause').click()
+  await button('Play').waitFor()
+  assert.equal(await rotorState(), 'paused')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.waitForFunction(
+    () => getComputedStyle(document.querySelector('.deck-rotor')).animationName === 'none',
+  )
+  await role('link', 'Projects').click()
+  await button('New project').waitFor()
+  await fitsLargeType()
+  await checkCorners(role('group', 'Project status'), 'button')
+  await audit()
+  await button('Dark mode').click()
+  await audit()
+  await fitsPage()
+  await button('Project').click()
+  assert.equal(await page.getByRole('columnheader').first().getAttribute('aria-sort'), 'ascending')
+  await button('New project').click()
+  await page.getByLabel('Project name').fill('New launch')
+  const owner = role('combobox', 'Owner')
+  await owner.click()
+  const list = page.getByRole('listbox')
+  await visiblePanel(list)
+  await checkCorners(list, '[role=option]')
+  await audit()
+  const bounds = await list.boundingBox()
+  const input = await owner.boundingBox()
+  assert.ok(
+    Math.abs(bounds.width - input.width) < 2 && Math.abs(bounds.x - input.x) < 2,
+    JSON.stringify({ bounds, input }),
+  )
+  await owner.fill('Missing')
+  await page.getByText('No results').waitFor()
+  await owner.press('Escape')
+  assert.equal(await owner.inputValue(), 'Maya Chen')
+  await owner.fill('Alex')
+  await owner.press('Enter')
+  assert.equal(await owner.inputValue(), 'Alex Rivera')
+  const picker = page.getByRole('button', { name: /^Due date,/ })
+  await picker.click()
+  const calendar = page.getByRole('dialog', { name: /^Due date,/ })
+  await visiblePanel(calendar)
+  await checkCorners(calendar, 'button', 8)
+  await audit()
+  const day = () => page.evaluate(() => document.activeElement.dataset.date)
+  const before = await day()
+  assert.ok(before)
+  await press('PageDown')
+  await page.waitForFunction(
+    (old) => document.activeElement.dataset.date && document.activeElement.dataset.date !== old,
+    before,
+  )
+  await press('Enter')
+  await slider.press('End')
+  await button('Create').click()
+  await button('New launch').waitFor()
+  await page.reload()
+  await button('New launch').waitFor()
+  await press('Control+k')
+  await page.getByRole('combobox').fill('launch')
+  await press('Enter')
+  await button('Save').waitFor()
+  assert.equal(await owner.inputValue(), 'Alex Rivera')
+  await page.getByLabel('Project name').fill('Updated launch')
+  await button('Save').click()
+  await button('Complete').click()
+  await button('Updated launch').click()
+  await button('Delete').click()
+  await button('Delete project').click()
+  await button('Dismiss notification').click()
+  await closed()
+  assert.equal(await button('Updated launch').count(), 0)
+  const search = page.getByRole('searchbox')
+  await search.fill('nothing matches')
+  await page.getByText('No projects found').waitFor()
+  assert.deepEqual(errors, [])
+}

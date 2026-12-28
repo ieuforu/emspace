@@ -1,0 +1,170 @@
+.ty {
+  container: type-lab / inline-size;
+}
+.ty-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 15.5rem;
+  align-items: start;
+  gap: clamp(1.5rem, 5cqi, 4rem);
+  padding-top: 1.5rem;
+}
+.ty-sheet {
+  padding: clamp(1rem, 4.75cqi, 3.5rem);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-bg);
+  box-shadow: inset 0 0 0 1px var(--ui-line);
+  min-width: 0;
+}
+.ty-column {
+  margin-inline: auto;
+}
+.ty-folio {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--ui-accent);
+  margin: -0.5rem 0 2rem;
+  font: 500 0.75rem/1.5 var(--ui-font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.ty-folio + h2 {
+  margin-block-start: 0;
+}
+.ty-folio span span {
+  color: var(--ui-muted);
+  white-space: pre;
+}
+.ty-folio svg {
+  width: min(42%, 10rem);
+  height: auto;
+  flex: none;
+}
+.ty-tools {
+  display: grid;
+  gap: 1.125rem;
+  min-width: 0;
+  font: 500 0.875rem/1.5 var(--ui-font-sans);
+}
+.ty-tools label {
+  display: grid;
+  gap: 0.375rem;
+  min-width: 0;
+}
+.ty-tools label span:first-child,
+.ty-tools .ty-check {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+.ty-tools output {
+  color: var(--ui-muted);
+  font-variant-numeric: tabular-nums;
+}
+.ty-tools p {
+  margin: 0;
+  line-height: 1.6;
+  font-weight: 400;
+  color: var(--ui-muted);
+}
+.ty-tools summary {
+  cursor: pointer;
+  padding-block: 0.5rem;
+}
+.ty-tools textarea {
+  resize: vertical;
+}
+.ty-actions,
+.ty-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+.ty-total {
+  display: grid;
+  gap: 0.375rem;
+  margin-bottom: 2rem;
+  overflow-wrap: anywhere;
+}
+.ty-rows {
+  display: grid;
+  gap: 2rem;
+}
+.ty-row {
+  position: relative;
+  margin-top: 0.5rem;
+}
+.ty-row input {
+  flex: 1 1 6rem;
+  min-width: 0;
+}
+.ty-rows[data-guides='true'] .ty-row::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  top: 50%;
+  inset-inline: -2%;
+  border-top: 1px dashed var(--ui-danger);
+  opacity: 0.42;
+}
+@container type-lab (max-width: 50rem) {
+  .ty-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ty-tools {
+    grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+    align-items: start;
+  }
+  .ty-tools details[open] {
+    grid-column: 1/-1;
+  }
+}
+@container type-lab (max-width: 26rem) {
+  .ty-folio {
+    margin-block: 0 1.5rem;
+  }
+  .ty-sheet:has(table) {
+    padding-inline: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+  .ty-sheet:has(table) :where(td, th) {
+    padding-inline: 0.375rem;
+  }
+  .ty-row {
+    gap: 0.375rem;
+  }
+}
+@container type-lab (max-width: 16rem) {
+  .ty [role='tablist'] {
+    gap: 0.25rem 0.75rem;
+    flex-wrap: wrap;
+  }
+  .ty-sheet {
+    padding-inline: 0.5rem;
+  }
+  .ty-rows {
+    box-shadow: none;
+    padding-inline: 0;
+  }
+  .ty-row input {
+    flex-basis: 100%;
+  }
+  .ty-rows[data-guides='true'] .ty-row::after {
+    inset-inline: 0;
+    top: calc(var(--ui-control-height) / 2);
+  }
+  .ty-rows[data-guides='true'] .ty-row::before {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    bottom: calc(var(--ui-control-height) / 2);
+    inset-inline: 0;
+    border-top: 1px dashed var(--ui-danger);
+    opacity: 0.42;
+    z-index: 1;
+  }
+}

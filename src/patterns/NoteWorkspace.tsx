@@ -1,0 +1,311 @@
+import * as stylex from '@stylexjs/stylex'
+import { createMemo, createSignal, createStore, For, Show } from 'solid-js'
+import { Button, Card, Command, Icon, nextListIndex, Text } from '../ui'
+import { typography } from '../ui/base'
+import { color, height, space } from '../ui/tokens.stylex'
+import { NoteEditor } from './NoteEditor'
+import { FilterMenu, QueryInput } from './QueryTools'
+
+const styles = stylex.create({
+  frame: { containerType: 'inline-size', overflowWrap: 'anywhere' },
+  header: {
+    display: 'grid',
+    gridTemplateColumns: 'minmax(0,1fr) auto',
+    alignItems: 'center',
+    gap: space.md,
+    padding: 'min(1rem, 5cqi)',
+    borderBottomStyle: 'solid',
+    borderBottomWidth: 1,
+    borderBottomColor: color.line,
+    '@container (min-width: 45rem)': {
+      gridTemplateColumns: 'minmax(0,1fr) minmax(16rem, 42%) auto',
+      paddingInline: space.xl,
+    },
+  },
+  tools: {
+    display: 'grid',
+    gridTemplateColumns: {
+      default: 'minmax(0, 1fr) auto',
+      '@container (max-width: 16rem)': 'minmax(0, 1fr)',
+    },
+    gap: space.sm,
+    gridColumn: '1 / -1',
+    gridRow: '2',
+    '@container (min-width: 45rem)': { gridColumn: '2', gridRow: '1' },
+  },
+  trigger: { gridColumn: '-2 / -1', gridRow: '1', justifySelf: 'end', paddingInline: space.sm },
+  commandLabel: { display: { default: 'inline', '@container (max-width: 20rem)': 'none' } },
+  keys: {
+    display: 'none',
+    color: color.muted,
+    '@media (pointer: fine)': {
+      '@container (min-width: 45rem)': { display: 'inline' },
+    },
+  },
+  body: {
+    display: 'grid',
+    gridTemplateColumns: 'minmax(0, 1fr)',
+    '@container (min-width: 45rem)': { gridTemplateColumns: 'minmax(13rem, 28%) minmax(0,1fr)' },
+  },
+  results: {
+    display: 'grid',
+    alignContent: 'start',
+    padding: 'min(0.75rem, 4cqi)',
+    gap: space.xs,
+    gridTemplateColumns: 'repeat(2, minmax(0,1fr))',
+    '@container (max-width: 16rem)': { gridTemplateColumns: 'minmax(0, 1fr)' },
+    borderBottomStyle: 'solid',
+    borderBottomWidth: 1,
+    borderBottomColor: color.line,
+    '@container (min-width: 45rem)': {
+      gridTemplateColumns: 'minmax(0,1fr)',
+      padding: space.lg,
+      borderBottomWidth: 0,
+      borderInlineEndStyle: 'solid',
+      borderInlineEndWidth: 1,
+      borderInlineEndColor: color.line,
+    },
+  },
+  item: {
+    display: 'grid',
+    textAlign: 'start',
+    justifyContent: 'stretch',
+    minHeight: height.row,
+    gap: space.xs,
+    paddingInline: space.sm,
+    '@container (min-width: 45rem)': {
+      minHeight: 'calc(var(--ui-row-height) + 1rem)',
+      alignContent: 'center',
+      paddingInline: space.md,
+    },
+  },
+  title: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: space.xs },
+  topic: { display: { default: 'none', '@container (min-width: 45rem)': 'block' } },
+  current: {
+    color: color.accent,
+    backgroundColor: { default: color.tint, ':enabled:hover': color.tint },
+    '@media (forced-colors: active)': { borderColor: 'Highlight' },
+  },
+  empty: {
+    minHeight: '20rem',
+    display: 'grid',
+    justifyItems: 'center',
+    alignContent: 'center',
+    gap: space.md,
+  },
+})
+
+const notes = [
+  {
+    id: 'rhythm',
+    title: 'Reading rhythm',
+    topic: 'Design',
+    text: 'Open a chapter on a phone and read it aloud.\n\nWhere does your eye lose the next line? Try a little more space between lines before changing the type size.',
+  },
+  {
+    id: 'interviews',
+    title: 'Field notes',
+    topic: 'Research',
+    text: 'Readers kept one thumb on the page while checking a footnote.\n\nTry opening the reference in place. Watch where they tap to get back to the paragraph.',
+  },
+  {
+    id: 'focus',
+    title: 'Focus order',
+    topic: 'Design',
+    text: 'Open the filter with the keyboard. Choose a topic and press Enter.\n\nThe next Tab should land on Commands. Escape should return to the filter.',
+  },
+  {
+    id: 'voice',
+    title: 'Voice guide',
+    topic: 'Writing',
+    text: 'Use the name of the thing that changes. “Save note” makes sense when there is also a form for notification settings on the page.',
+  },
+]
+const all = 'All topics'
+const topics = [all, ...new Set(notes.map((note) => note.topic))]
+
+export function NoteWorkspace() {
+  const [query, setQuery] = createSignal('')
+  const [topic, setTopic] = createSignal(all)
+  const [selected, setSelected] = createSignal(notes[0].id)
+  const [commands, setCommands] = createSignal(false)
+  const [drafts, update] = createStore(
+    Object.fromEntries(
+      notes.map((note) => [note.id, { body: note.text, saved: note.text, submitted: false }]),
+    ),
+  )
+  const dirty = (id: string) => drafts[id].body !== drafts[id].saved
+
+  // A draft is keyed by note, independent of its current position in the results.
+  // Search stable fields so editing cannot remove the note from its own results.
+  const results = createMemo(() => {
+    const term = query().trim().toLowerCase()
+    return notes.filter(
+      (note) =>
+        (topic() === all || note.topic === topic()) &&
+        (note.title + ' ' + note.topic).toLowerCase().includes(term),
+    )
+  })
+  const current = createMemo(() => results().find((note) => note.id === selected()) ?? results()[0])
+  const rows = new Map<string, HTMLButtonElement>()
+  let search!: HTMLInputElement
+  function clear() {
+    setQuery('')
+    setTopic(all)
+  }
+  function jump(id: string) {
+    setSelected(id)
+    rows.get(id)?.focus()
+  }
+  function save(id: string) {
+    update((draft) => {
+      draft[id].saved = draft[id].body
+      draft[id].submitted = true
+    })
+  }
+  const options = createMemo(() => [
+    ...notes.map((note) => ({ value: note.id, label: note.title, hint: note.topic })),
+    ...(query() || topic() !== all ? [{ value: 'clear', label: 'Clear filters' }] : []),
+    ...(current() && dirty(current().id) ? [{ value: 'save', label: 'Save note' }] : []),
+  ])
+  return (
+    <Card
+      tone="raised"
+      role="region"
+      aria-label="Studio notes"
+      xstyle={styles.frame}
+      onKeyDown={(event) => {
+        if (event.isComposing || event.defaultPrevented || event.altKey || commands()) return
+        if ((event.ctrlKey || event.metaKey) && event.key === '/') {
+          event.preventDefault()
+          setCommands(true)
+        }
+      }}
+    >
+      <div {...stylex.attrs(styles.header)}>
+        <h2 {...stylex.attrs(typography.section)}>Studio notes</h2>
+        <div {...stylex.attrs(styles.tools)}>
+          <QueryInput
+            ref={(node) => {
+              search = node
+            }}
+            label="Search notes"
+            placeholder="Search"
+            value={query()}
+            onChange={setQuery}
+            onAccept={() => {
+              if (current()) jump(current().id)
+            }}
+          />
+          <FilterMenu label="Filter notes" options={topics} value={topic()} onChange={setTopic} />
+        </div>
+        <Button
+          tone="ghost"
+          aria-label="Note commands"
+          aria-haspopup="dialog"
+          aria-keyshortcuts="Control+/ Meta+/"
+          xstyle={styles.trigger}
+          onClick={() => setCommands(true)}
+        >
+          <Icon name="terminal" size={17} />
+          <span {...stylex.attrs(styles.commandLabel)}>Commands</span>
+          <kbd {...stylex.attrs(typography.code, styles.keys)}>⌘ /</kbd>
+        </Button>
+      </div>
+      <Show
+        when={current()}
+        fallback={
+          <div {...stylex.attrs(styles.empty)}>
+            <Text role="status" strong>
+              No notes found
+            </Text>
+            <Button
+              tone="secondary"
+              onClick={() => {
+                clear()
+                search.focus()
+              }}
+            >
+              Clear filters
+            </Button>
+          </div>
+        }
+      >
+        <div {...stylex.attrs(styles.body)}>
+          <div role="group" aria-label="Matching notes" {...stylex.attrs(styles.results)}>
+            <For each={results()}>
+              {(note, index) => (
+                <Button
+                  tone="ghost"
+                  aria-current={note === current() ? 'true' : undefined}
+                  tabindex={note === current() ? 0 : -1}
+                  ref={(node) => {
+                    rows.set(note.id, node)
+                  }}
+                  xstyle={[styles.item, note === current() && styles.current]}
+                  onClick={() => setSelected(note.id)}
+                  onKeyDown={(event) => {
+                    const next = nextListIndex(event.key, index(), results().length, {
+                      orientation: ['ArrowRight', 'ArrowLeft'].includes(event.key)
+                        ? 'horizontal'
+                        : 'vertical',
+                      rtl: event.currentTarget.matches(':dir(rtl)'),
+                    })
+                    if (next === undefined) return
+                    event.preventDefault()
+                    jump(results()[next].id)
+                  }}
+                >
+                  <span {...stylex.attrs(styles.title)}>
+                    {note.title}
+                    {dirty(note.id) ? (
+                      <span role="img" aria-label="Unsaved changes">
+                        •
+                      </span>
+                    ) : null}
+                  </span>
+                  <span {...stylex.attrs(typography.caption, styles.topic)}>{note.topic}</span>
+                </Button>
+              )}
+            </For>
+          </div>
+          <Show when={current()} keyed>
+            {(note) => (
+              <NoteEditor
+                title={note.title}
+                value={drafts[note.id].body}
+                dirty={dirty(note.id)}
+                saved={drafts[note.id].submitted}
+                onChange={(body) =>
+                  update((draft) => {
+                    draft[note.id].body = body
+                  })
+                }
+                onSave={() => save(note.id)}
+                onRevert={() =>
+                  update((draft) => {
+                    draft[note.id].body = draft[note.id].saved
+                  })
+                }
+              />
+            )}
+          </Show>
+        </div>
+      </Show>
+      <Command
+        title="Note commands"
+        placeholder="Find a note or action…"
+        open={commands()}
+        onClose={() => setCommands(false)}
+        options={options()}
+        onSelect={(value) => {
+          if (value === 'save') save(current().id)
+          else {
+            clear()
+            if (value !== 'clear') setSelected(value)
+          }
+        }}
+      />
+    </Card>
+  )
+}

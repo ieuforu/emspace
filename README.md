@@ -1,0 +1,86 @@
+# Solid UI
+
+基于 Solid 2、StyleX 和原生 HTML 的设计系统，使用 UI SDK 处理部分复杂交互。36 个组件共享键盘、焦点、状态与主题规则。每个产品可以分别选择字体、色彩、密度、圆角和材质。
+
+## 本地运行
+
+```sh
+pnpm install
+pnpm dev
+```
+
+打开 [首页](http://127.0.0.1:3000/)。点击、左右拖动或按方向键可以转动首页的蓝色立体图形。按 ⌘K 或 Ctrl+K 搜索页面和组件。在项目工作台，这个快捷键优先搜索项目。
+
+| 入口                                                    | 可以动手试的内容                                                                                     |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| [Components](http://127.0.0.1:3000/ui?component=Button) | 改属性、操作示例、复制随设置更新的 JSX，查阅关键参数和键盘行为。地址保留当前组件。                   |
+| [Tokens](http://127.0.0.1:3000/tokens)                  | 对照同一控件的明暗状态，输入中英文试排 12 档字号，复制颜色和图标，导出当前主题及数值表的 JSON 快照。 |
+| [Typography](http://127.0.0.1:3000/typography)          | 试排中英文段落、复制 JSX，切换金额格式、行密度和图标字重，检查视觉中心。                             |
+| [Motion](http://127.0.0.1:3000/motion)                  | 对比 7 个时长、3 条缓动曲线和 3 组弹簧，支持慢放、中途反向和系统减少动态效果设置。                   |
+| [Patterns](http://127.0.0.1:3000/patterns)              | 搜索和编辑笔记、按主题筛选、运行命令、查看源码。另有邮箱校验、通知设置和删除恢复。                   |
+| [Playground](http://127.0.0.1:3000/playground)          | 在 5 组控件之间切换，保留当前页的输入。                                                              |
+| [Examples](http://127.0.0.1:3000/examples)              | 杂志、本地音频、数据分析、商品与购物袋。用 Compare themes 查看五种产品主题并复制配置。               |
+| [Projects](http://127.0.0.1:3000/projects)              | 筛选、排序、新建、编辑和删除项目。刷新后保留本地数据。                                               |
+
+可以直接试用 [日期选择](http://127.0.0.1:3000/ui?component=DatePicker)、[多级菜单](http://127.0.0.1:3000/ui?component=Menu)、[右键菜单](http://127.0.0.1:3000/ui?component=ContextMenu)、[搜索多选](http://127.0.0.1:3000/ui?component=MultiSelect) 和 [可拖动分栏](http://127.0.0.1:3000/ui?component=Resizable)。把日期的 Period 切到 Q1 2024，打开日历后按 PageDown，可以检查从 1 月 31 日到闰日的焦点移动。
+
+首页与文档页的 **Customize** 共用预览偏好。用 **Copy theme** 复制包含主题属性的 JSX 容器，用 **Reset** 恢复默认风格并保留当前明暗模式。产品示例单独定义其视觉风格，切换预览偏好不会把所有产品改成同一种样式。
+
+## 给一个新产品选样式
+
+先放进一段会真正出现的内容，例如一条长项目名、一篇中英混排的文章，或一列含零值和退款的金额。再选与任务相关的规则。
+
+- **读文章**。在 Typography 的 Reading 里选语言、换成自己的段落。打开 Text only，检查标题、段落和换行能否独立表达层次。把合适的行长与行高只用在正文区域。
+- **比较数据**。需要纵向比较的金额和时间列启用等宽数字与末端对齐。保持相同的小数位数，在 Numbers 中切换地区格式、排序和行密度。
+- **密集操作**。在 Alignment 中对比同一对输入框和按钮，检查文字、图标与点击区域。把中心线关掉再看一遍。用 Motion 的慢放检查连续点击和中途反向。
+- **产品风格**。在 Examples 的 Compare themes 输入一段文字，对照五种样式。按钮只复制 [当前产品用到的主题属性](src/recipes/themes.ts)，局部颜色、插画和版式留在产品层。
+
+[Studio notes](src/patterns/NoteWorkspace.tsx) 演示 [搜索与筛选](src/patterns/QueryTools.tsx)、命令面板和 [编辑工具栏](src/patterns/NoteEditor.tsx) 如何共享同一份状态。笔记区内用 ⌘/ 或 Ctrl+/ 打开命令。在编辑框内搭配 B、I、E、S 可加粗、设为斜体、插入行内代码或保存。切换笔记保留各自草稿，重新载入页面会重置。View note source 可以逐个复制三个文件。
+
+## 在项目中使用
+
+组件入口是 [src/ui/index.ts](src/ui/index.ts)。在应用入口引入一次 [theme.css](src/ui/theme.css)。在 [组件文档](src/ui/README.md) 查看主题属性、排版、无样式交互函数和各组件的用法。
+
+```tsx
+import './ui/theme.css'
+import { Button, Text } from './ui'
+
+export function Library() {
+  return (
+    <section lang="zh-CN" data-font="serif" data-accent="jade" data-radius="sharp">
+      <h1>
+        <Text variant="display-sm">秋日书单</Text>
+      </h1>
+      <div data-font="sans" data-density="compact">
+        <Button onClick={() => window.print()}>打印</Button>
+      </div>
+    </section>
+  )
+}
+```
+
+- [tokens.ts](src/ui/tokens.ts) 记录供文档和导出使用的数值。[tokens.stylex.ts](src/ui/tokens.stylex.ts) 引用可继承的 CSS 变量。组件组合 [base.ts](src/ui/base.ts) 中的排版、控件、焦点及表面样式。
+- [src/catalog](src/catalog) 放组件示例与属性说明。[src/recipes](src/recipes) 放产品场景。文档站导航和定制工具放在 [src/studio](src/studio)。
+- 浏览器按站点保存主题 `solid-ui:studio:1` 和项目 `solid-ui.projects.v1`。沿用原项目键。同一台机器的 localhost 和 127.0.0.1 使用不同的存储空间。笔记与购物袋只存在当前示例页，音频在设备上读取，图表使用样例数据，没有真实结算或后台服务。
+
+## 验证
+
+```sh
+pnpm typecheck
+pnpm lint
+pnpm test run
+pnpm exec playwright install --only-shell chromium webkit firefox
+pnpm test:browser
+```
+
+浏览器检查会构建静态站点并在本地临时端口运行，覆盖中英文试排、200% 根字号下的窄屏布局、数字排序、动画反向和轨道边界、笔记编辑、主题对比、直达子页面时的样式、目录导航、主题保存和导出、剪贴板不可用时的手动复制、键盘、减弱动效、窄屏和项目增删改查。主要页面和浮层还会执行 axe 检查。自动化结果无法覆盖实际读屏体验。
+
+已有开发服务运行在 3000 端口时可执行 `USE_DEV_SERVER=1 node tests/browser.mjs chromium`。单独执行 `pnpm build` 会输出 `dist/client`，可用 `pnpm serve` 预览。
+
+## 实际页面截图
+
+[首页](docs/previews/overview.png) · [手机](docs/previews/mobile.png) · [组件](docs/previews/component.png) · [明暗对照](docs/previews/tokens.png) · [字号表](docs/previews/typography.png)
+
+[中文阅读](docs/previews/reading.png) · [手机英文深色](docs/previews/reading-mobile.png) · [笔记组合](docs/previews/patterns.png) · [主题对比](docs/previews/themes.png)
+
+[阅读](docs/previews/journal.png) · [音频](docs/previews/audio.png) · [数据](docs/previews/metrics.png) · [商店](docs/previews/store.png)

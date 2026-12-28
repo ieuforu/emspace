@@ -1,0 +1,210 @@
+.metrics {
+  color: var(--ui-text);
+  background: var(--ui-raised);
+  border: 1px solid var(--ui-line);
+  font-variant-numeric: tabular-nums;
+  --inset: clamp(0.8rem, 2.5cqi, 1.75rem);
+}
+.metrics-head,
+.metrics-ticks,
+.metrics-details {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--ui-muted);
+  font-size: 0.79rem;
+}
+.metrics-head {
+  padding: 1rem var(--inset);
+  flex-wrap: wrap;
+}
+.metrics-head h2 {
+  font-size: 1rem;
+  letter-spacing: -0.02em;
+  font-weight: 610;
+  margin-right: auto;
+  color: var(--ui-text);
+}
+.metrics-head select {
+  width: auto;
+}
+.metrics-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-block: 1px solid var(--ui-line);
+}
+.metrics-kpis button {
+  flex-wrap: wrap;
+  justify-content: start;
+  align-items: baseline;
+  gap: 0.5rem 0.8rem;
+  padding: 1.1rem var(--inset);
+  border-radius: 0;
+  text-align: left;
+  outline-offset: -3px;
+  font-size: 0.8rem;
+  color: var(--ui-muted);
+  font-weight: 475;
+}
+.metrics-kpis button + button {
+  border-left: 1px solid var(--ui-line);
+}
+.metrics-kpis button[aria-pressed='true'] {
+  color: var(--ui-accent);
+  background: var(--ui-tint);
+  box-shadow: inset 0 2px var(--ui-accent);
+}
+.metrics-kpis button span:first-child {
+  width: 100%;
+}
+.metrics-kpis strong {
+  color: var(--ui-text);
+  font-size: clamp(1.25rem, 3.1cqi, 2.1rem);
+  font-weight: 560;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+.metrics span[data-gain] {
+  font: 0.78rem var(--ui-font-mono);
+  color: var(--ui-success);
+}
+.metrics span[data-gain='false'] {
+  color: var(--ui-danger);
+}
+.metrics-plot {
+  padding: 1rem var(--inset) 1.25rem;
+}
+.metrics-details span:last-child {
+  font-family: var(--ui-font-mono);
+  color: var(--ui-text);
+}
+.metrics-area {
+  margin-block: 1.1rem 0.6rem;
+  height: clamp(7.5rem, 16cqi, 12rem);
+  position: relative;
+  color: var(--ui-accent);
+  background: linear-gradient(to top, var(--ui-line) 1px, transparent 1px) 0 0 / 100% 25%;
+}
+.metrics-area svg {
+  width: 100%;
+  height: 100%;
+}
+.metrics-area div {
+  position: absolute;
+  inset-block: 0;
+  border-left: 1px dashed;
+}
+.metrics-area i {
+  position: absolute;
+  transform: translate(-55%, -50%);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 2px var(--ui-raised);
+}
+.metrics-area input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: crosshair;
+}
+.metrics-area:focus-within {
+  outline: 2px solid;
+  outline-offset: 4px;
+}
+.metrics-ticks {
+  font-size: 0.75rem;
+}
+.metrics table {
+  font-size: 0.825rem;
+  border-top: 1px solid var(--ui-line);
+  table-layout: fixed;
+}
+.metrics :is(th, td) {
+  padding: 0.65rem var(--inset);
+}
+.metrics :is(th, td):first-child {
+  width: 37%;
+}
+.metrics [data-emphasis='true'] {
+  font-weight: 570;
+}
+.metrics-source {
+  position: relative;
+}
+.metrics-source div {
+  background: var(--ui-tint);
+  position: absolute;
+  inset-block: -0.25rem;
+}
+.metrics-source span {
+  position: relative;
+}
+@container recipes (max-width: 39rem) {
+  .metrics-head div {
+    order: 1;
+    width: 100%;
+  }
+  .metrics-kpis button {
+    font-size: 0.745rem;
+    padding: 0.95rem 2cqi;
+  }
+  .metrics-kpis strong {
+    width: 100%;
+    font-size: clamp(1rem, 5.8cqi, 1.3rem);
+  }
+  .metrics-details,
+  .metrics-ticks,
+  .metrics span[data-gain] {
+    font-size: 0.75rem;
+  }
+  .metrics :is(th, td) {
+    padding: 0.6rem 0.45rem;
+    font-size: 0.75rem;
+  }
+  .metrics table {
+    table-layout: auto;
+  }
+}
+
+@container recipes (max-width: 22rem) {
+  .metrics :is(th, td) {
+    padding-inline: 0.21rem;
+    font-size: 0.75rem;
+  }
+  .metrics :is(th, td):first-child {
+    white-space: normal;
+    width: auto;
+    padding-left: 0.45rem;
+  }
+  .metrics :is(th, td):last-child {
+    padding-right: 0.45rem;
+  }
+}
+@container recipes (max-width: 17rem) {
+  .metrics-kpis {
+    grid-template-columns: 1fr;
+  }
+  .metrics-kpis button {
+    padding: 0.625rem var(--inset);
+    gap: 0.5rem;
+  }
+  .metrics-kpis button + button {
+    border-left: 0;
+    border-top: 1px solid var(--ui-line);
+  }
+  .metrics-kpis strong {
+    width: auto;
+    letter-spacing: normal;
+  }
+  .metrics-details {
+    flex-wrap: wrap;
+  }
+  .metrics-ticks span:not(:first-child, :last-child) {
+    display: none;
+  }
+}

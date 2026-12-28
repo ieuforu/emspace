@@ -1,0 +1,57 @@
+import * as stylex from '@stylexjs/stylex'
+import { color, font, height, radius, space } from './tokens.stylex'
+
+export const search = stylex.create({
+  options: {
+    boxSizing: 'border-box',
+    padding: space.xs,
+    overflowY: 'auto',
+    overscrollBehavior: 'contain',
+    fontFamily: font.family,
+    fontSize: font.control,
+    lineHeight: font.normal,
+  },
+  option: {
+    display: { default: 'flex', ':is([hidden])': 'none' },
+    gap: space.sm,
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    minHeight: height.md,
+    paddingInline: space.fieldInset,
+    paddingBlock: space.xs,
+    boxSizing: 'border-box',
+    borderRadius: radius.sm,
+    cursor: 'pointer',
+    userSelect: 'none',
+    overflowWrap: 'anywhere',
+  },
+  active: {
+    backgroundColor: color.tint,
+    color: color.accent,
+    '@media (forced-colors: active)': { outline: '2px solid Highlight', outlineOffset: -2 },
+  },
+  empty: { color: color.muted, padding: space.md },
+  hint: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: space.xs,
+    fontSize: font.xs,
+    color: color.muted,
+    textAlign: 'end',
+  },
+  field: { position: 'relative', minWidth: 0 },
+  command: { paddingInlineStart: space.xxl },
+  commands: { maxHeight: 'min(18rem, 45dvh)', marginTop: space.sm },
+  // Reserve the height of the unfiltered list while the command module arrives.
+  loading: (count: number) => ({
+    height: 'calc(' + count + ' * ' + height.md + ' + 2 * ' + space.xs + ')',
+  }),
+  magnifier: {
+    position: 'absolute',
+    insetInlineStart: space.sm,
+    top: '50%',
+    transform: 'translateY(-50%)',
+    color: color.muted,
+    pointerEvents: 'none',
+  },
+})

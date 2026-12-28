@@ -1,0 +1,161 @@
+.offprint {
+  --paper: #f9f4e7;
+  --ink: #172f36;
+  --red: #9c3823;
+  --ui-text: var(--ink);
+  --ui-accent: var(--ink);
+  --ui-surface: #ede7d9;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid #3924141a;
+  font-family: Georgia, 'Times New Roman', serif;
+  padding: 0 4cqi 4cqi;
+}
+.offprint-top,
+.offprint-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.offprint-top {
+  padding-block: clamp(0.7rem, 2cqi, 1.25rem);
+  border-bottom: 1px solid;
+  gap: clamp(0.25rem, 1cqi, 0.875rem);
+}
+.offprint-top strong {
+  margin-right: auto;
+  letter-spacing: -0.045em;
+  font:
+    bold clamp(1.5rem, 3.6cqi, 2.75rem)/1 Georgia,
+    serif;
+}
+.offprint-top button {
+  padding-inline: 0.4rem;
+  color: inherit;
+  font:
+    520 0.8rem system-ui,
+    sans-serif;
+  gap: 0.35rem;
+}
+.offprint-top button[aria-pressed] {
+  font:
+    1.25rem Georgia,
+    serif;
+}
+.offprint-top button[aria-pressed='true'] {
+  color: white;
+  background: var(--ink);
+}
+.offprint-spread {
+  margin-top: 3.5cqi;
+  display: grid;
+  grid-template-columns: 1fr 50%;
+  align-items: center;
+  grid-template-areas: 'page print';
+}
+.offprint-spread img {
+  grid-area: print;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.offprint-page {
+  grid-area: page;
+  padding: 2cqi 4cqi 2cqi 1cqi;
+}
+.offprint-place,
+.offprint-foot {
+  font:
+    560 clamp(0.67rem, 1.24cqi, 0.82rem)/1.25 system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.offprint-place {
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  color: var(--red);
+}
+.offprint h2 {
+  font:
+    400 clamp(2.3rem, 6.6cqi, 5rem)/1.01 Georgia,
+    serif;
+  letter-spacing: -0.05em;
+  margin: 2.2cqi 0 2.6cqi;
+  color: inherit;
+}
+.offprint-page p {
+  font:
+    400 clamp(1rem, 2cqi, 1.35rem)/1.57 Georgia,
+    serif;
+  text-wrap: pretty;
+  letter-spacing: -0.01em;
+  max-width: 37ch;
+}
+.offprint-page[data-large='true'] p {
+  font-size: clamp(1.25rem, 2.55cqi, 1.8rem);
+}
+.offprint-foot {
+  justify-content: flex-start;
+  gap: 1.25rem;
+  margin-top: 3cqi;
+}
+.offprint-foot button {
+  color: var(--red);
+  font:
+    560 0.85rem system-ui,
+    sans-serif;
+  padding: 0.35rem;
+}
+.offprint-note {
+  display: grid;
+  gap: 1.5rem;
+}
+.offprint-note > div:last-child {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+@container recipes (max-width: 39rem) {
+  .offprint-spread {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'print' 'page';
+  }
+  .offprint-spread img {
+    aspect-ratio: 1.25;
+    object-fit: cover;
+    object-position: 50% 30%;
+  }
+  .offprint-page {
+    padding: 6cqi 1cqi 1cqi;
+  }
+  .offprint h2 {
+    font-size: clamp(2.5rem, 10.6cqi, 3.5rem);
+    margin-block: 0.8rem 1rem;
+  }
+  .offprint-page p {
+    max-width: unset;
+  }
+  .offprint-top button:last-child {
+    padding-inline: 0.2rem;
+  }
+}
+@container recipes (max-width: 17rem) {
+  .offprint-top,
+  .offprint-foot,
+  .offprint-note > div:last-child {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .offprint-top strong {
+    flex-basis: 100%;
+  }
+  .offprint-spread {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .offprint-page {
+    overflow-wrap: anywhere;
+  }
+  .offprint-page h2 {
+    font-size: clamp(1.5rem, 18cqi, 2.5rem);
+  }
+}

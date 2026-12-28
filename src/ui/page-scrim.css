@@ -1,0 +1,58 @@
+/* iOS Safari samples fixed layers and native ::backdrop for the browser bars.
+   Paint the dimmer in document coordinates, leaving showModal() in charge
+   of focus, the top layer and inertness. Only import for a full-page canvas. */
+html:has(dialog[data-ui-page-scrim]:modal) {
+  position: relative;
+  min-height: 100%;
+  --ui-scrim-base: var(--ui-page-base, var(--ui-bg));
+  --ui-scrim-edge: var(--ui-scrim-base);
+  --ui-scrim-duration: var(--ui-dialog);
+  --ui-scrim-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ui-scrim-opacity: 0;
+}
+
+html:has(dialog[data-ui-page-scrim='drawer']:modal) {
+  --ui-scrim-duration: var(--ui-drawer);
+}
+
+html:has(dialog[data-ui-page-scrim]:modal[data-visible]) {
+  --ui-scrim-opacity: 1;
+  --ui-scrim-edge: light-dark(
+    color-mix(in srgb, var(--ui-scrim-light), var(--ui-scrim-base)),
+    color-mix(in srgb, var(--ui-scrim-dark), var(--ui-scrim-base))
+  );
+}
+
+/* A full-width Drawer presents its own surface against the status bar. */
+@media (max-width: 26rem) {
+  html:has(dialog[data-ui-page-scrim='drawer']:modal[data-visible]) {
+    /* Set the sampled color before Safari caches the full-height panel. */
+    --ui-scrim-edge: var(--ui-panel);
+    --ui-scrim-edge-time: 0ms;
+  }
+}
+
+/* WebKit reads the solid color. The opaque gradient underneath the scrim
+   keeps the actual page from being darkened twice. */
+html:has(dialog[data-ui-page-scrim]:modal),
+html:has(dialog[data-ui-page-scrim]:modal) [data-ui-page-edge] {
+  background-color: var(--ui-scrim-edge);
+  background-image: linear-gradient(var(--ui-scrim-base), var(--ui-scrim-base));
+  transition: background-color var(--ui-scrim-edge-time, var(--ui-scrim-duration))
+    var(--ui-scrim-ease);
+}
+
+html:has(dialog[data-ui-page-scrim]:modal)::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 2147483647;
+  background-color: var(--ui-scrim);
+  opacity: var(--ui-scrim-opacity);
+  transition: opacity var(--ui-scrim-duration) var(--ui-scrim-ease);
+}
+
+dialog[data-ui-page-scrim]:modal::backdrop {
+  display: none;
+}
