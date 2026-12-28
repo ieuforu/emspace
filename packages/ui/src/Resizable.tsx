@@ -1,4 +1,5 @@
 import * as stylex from '@stylexjs/stylex'
+import { createEffect, createSignal } from 'solid-js'
 import type { JSX } from '@solidjs/web'
 import { Resizable as Group, ResizableHandle, ResizablePanel } from '@ui-sdk/solid/resizable'
 import { control } from './base'
@@ -15,7 +16,13 @@ const styles = stylex.create({
     boxSizing: 'border-box',
     backgroundColor: color.raised,
   },
-  pane: { minWidth: 0, minHeight: 0, overflow: 'auto', overscrollBehavior: 'contain' },
+  pane: {
+    outlineOffset: -3,
+    minWidth: 0,
+    minHeight: 0,
+    overflow: 'auto',
+    overscrollBehavior: 'contain',
+  },
   handle: {
     display: 'grid',
     placeItems: 'center',
@@ -38,7 +45,7 @@ export type ResizableProps = {
   label: string
   first: JSX.Element
   second: JSX.Element
-  orientation?: 'horizontal' | 'vertical'
+  orientation?: 'horizontal' | 'vertical' | 'auto'
   defaultSize?: number
   minSize?: number
   collapsible?: boolean
@@ -47,12 +54,33 @@ export type ResizableProps = {
   xstyle?: stylex.StyleXStyles
 }
 export function Resizable(props: ResizableProps) {
-  const vertical = () => props.orientation === 'vertical'
+  let group!: HTMLElement
+  const [narrow, setNarrow] = createSignal(false)
+  const vertical = () =>
+    props.orientation === 'vertical' || (props.orientation === 'auto' && narrow())
+  createEffect(
+    () => props.orientation === 'auto',
+    (auto) => {
+      if (!auto || typeof ResizeObserver === 'undefined') return
+      // Measure the split itself so a narrow sidebar and enlarged type both work.
+      const measure = () => {
+        const rem = parseFloat(getComputedStyle(group.ownerDocument.documentElement).fontSize)
+        setNarrow(group.clientWidth < 14 * rem)
+      }
+      measure()
+      const observer = new ResizeObserver(measure)
+      observer.observe(group)
+      return () => observer.disconnect()
+    },
+  )
   const min = () => Math.max(0, Math.min(50, props.minSize ?? 20))
   const start = () => Math.max(min(), Math.min(100 - min(), props.defaultSize ?? 40))
   return (
     <Group
-      orientation={props.orientation ?? 'horizontal'}
+      ref={(el) => {
+        group = el
+      }}
+      orientation={vertical() ? 'vertical' : 'horizontal'}
       disabled={props.disabled}
       onLayoutChange={(layout) => props.onSizeChange?.(layout[0])}
       {...stylex.attrs(styles.group, props.xstyle)}
@@ -62,7 +90,7 @@ export function Resizable(props: ResizableProps) {
         defaultSize={start()}
         minSize={min()}
         collapsible={props.collapsible}
-        {...stylex.attrs(styles.pane)}
+        {...stylex.attrs(control.focus, styles.pane)}
       >
         {props.first}
       </ResizablePanel>
@@ -76,7 +104,7 @@ export function Resizable(props: ResizableProps) {
         tabindex={0}
         defaultSize={100 - start()}
         minSize={min()}
-        {...stylex.attrs(styles.pane)}
+        {...stylex.attrs(control.focus, styles.pane)}
       >
         {props.second}
       </ResizablePanel>

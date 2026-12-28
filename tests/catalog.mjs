@@ -1,0 +1,310 @@
+import assert from 'node:assert/strict'
+
+// Run inside the narrow catalog, before the SDK-specific interactions.
+export async function checkCatalog(page, name, visiblePanel) {
+  const stage = page.locator('.cat-stage')
+  const settings = page.locator('.cat-settings')
+  const role = (type, label) => stage.getByRole(type, { name: label, exact: true })
+  const button = (label) => role('button', label)
+  const toggle = (label) => settings.getByRole('switch', { name: label, exact: true }).click()
+  const focused = async (locator) =>
+    assert.ok(await locator.evaluate((el) => el.matches(':focus')), name)
+  const closed = () =>
+    stage.locator('dialog, [popover]:popover-open').first().waitFor({ state: 'hidden' })
+  const key = (k) => page.keyboard.press(k)
+  const issues = await stage.evaluate(async (el) => {
+    const result = await window.axe.run(el)
+    return result.violations.map((rule) => [rule.id, rule.nodes.map((n) => n.target)])
+  })
+  assert.deepEqual(issues, [], name + ' accessibility')
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = '200%'
+  })
+  try {
+    const size = await stage.evaluate((el) => [
+      document.body.scrollWidth - document.body.clientWidth,
+      el.scrollWidth - el.clientWidth,
+    ])
+    assert.deepEqual(size, [0, 0], name + ' at 200%')
+    if (name === 'Skeleton') {
+      const thumb = await stage.locator('.cat-thumb span').boundingBox()
+      const line = await stage.locator('.cat-stack span').first().boundingBox()
+      assert.ok(thumb.x + thumb.width < line.x)
+    }
+    if (name === 'Resizable') {
+      await stage.locator('[data-slot="resizable"][data-orientation="vertical"]').waitFor()
+      for (const pane of await stage.locator('.cat-pane').all())
+        assert.ok(await pane.evaluate((el) => el.scrollWidth <= el.clientWidth))
+    }
+    if (name === 'Table') await stage.locator('[role=region][tabindex="0"]').waitFor()
+  } finally {
+    await page.evaluate(() => document.documentElement.style.removeProperty('font-size'))
+  }
+  if (name === 'Resizable')
+    await stage.locator('[data-slot="resizable"][data-orientation="horizontal"]').waitFor()
+  if (name === 'Button' || name === 'IconButton') {
+    await stage.getByRole('button').press('Space')
+    assert.equal(await stage.getByRole('button').getAttribute('aria-pressed'), 'true')
+    await toggle('Disabled')
+    assert.ok(await stage.getByRole('button').isDisabled())
+  }
+  if (['Input', 'Field', 'Label', 'Textarea'].includes(name)) {
+    const field = stage.getByRole('textbox')
+    await stage.locator('label').click()
+    await focused(field)
+    const text = name === 'Textarea' ? '设计\nNotes' : 'draft'
+    await field.fill(text)
+    if (name === 'Field' || name === 'Input') {
+      await toggle(name === 'Field' ? 'Error' : 'Invalid')
+      assert.equal(await field.getAttribute('aria-invalid'), 'true')
+      assert.ok(
+        await field.evaluate(
+          (el) => document.getElementById(el.getAttribute('aria-describedby'))?.textContent,
+        ),
+      )
+      await toggle('Disabled')
+      assert.ok(await field.isDisabled())
+      assert.equal(await field.getAttribute('aria-invalid'), 'false')
+    }
+    assert.equal(await field.inputValue(), text)
+  }
+  if (name === 'Checkbox' || name === 'Switch') {
+    const target = stage.locator('input')
+    const original = await target.isChecked()
+    await target.press('Space')
+    assert.equal(await target.isChecked(), !original)
+    await stage.locator('label').click({ position: { x: 45, y: 14 } })
+    assert.equal(await target.isChecked(), original)
+  }
+  if (name === 'Radio') {
+    await role('radio', 'Daily').press('ArrowDown')
+    assert.ok(await role('radio', 'Weekly').isChecked())
+  }
+  if (name === 'Select') {
+    await role('combobox', 'Access level').selectOption('editor')
+    assert.equal(await settings.locator('select').inputValue(), 'editor')
+  }
+  if (name === 'Slider') {
+    const range = role('slider', 'Volume')
+    await range.press('End')
+    assert.equal(await range.getAttribute('aria-valuetext'), '100%')
+    await key('Home')
+    assert.equal(await range.inputValue(), '0')
+  }
+  if (name === 'Combobox') {
+    const input = role('combobox', 'Assignee')
+    await input.fill('design')
+    await visiblePanel(stage.getByRole('listbox'))
+    assert.equal(await stage.getByRole('option').count(), 2)
+    await key('ArrowDown')
+    await key('Enter')
+    await closed()
+    assert.equal(await input.inputValue(), 'Riku Tanaka')
+    await input.fill('xyz')
+    await stage.getByText('No results').waitFor()
+    await key('Escape')
+    await closed()
+    await focused(input)
+    assert.equal(await input.inputValue(), 'Riku Tanaka')
+  }
+  if (name === 'Avatar') {
+    await settings.locator('select').selectOption('王 明')
+    await stage.getByText('王明', { exact: true }).waitFor()
+  }
+  if (name === 'Badge') {
+    await settings.locator('select').selectOption('danger')
+    await stage.getByText('Rejected').waitFor()
+  }
+  if (name === 'Alert') {
+    await settings.getByRole('combobox', { name: 'Tone' }).selectOption('danger')
+    await settings.getByRole('combobox', { name: 'Role' }).selectOption('alert')
+    await stage.getByRole('alert').getByText('Upload failed').waitFor()
+  }
+  if (name === 'Separator') {
+    await toggle('Vertical')
+    assert.equal(await stage.getByRole('separator').getAttribute('aria-orientation'), 'horizontal')
+    await toggle('Decorative')
+    assert.equal(await stage.getByRole('separator').count(), 0)
+  }
+  if (name === 'Text') {
+    await settings.getByRole('combobox', { name: 'Numeric' }).selectOption('tabular')
+    assert.match(
+      await stage
+        .getByText('Ticket 018', { exact: false })
+        .evaluate((el) => getComputedStyle(el).fontVariantNumeric),
+      /tabular-nums/,
+    )
+  }
+  if (name === 'Card') {
+    const card = stage.locator('.cat-narrow > div')
+    const padding = () => card.evaluate((el) => parseFloat(getComputedStyle(el).paddingLeft))
+    assert.ok((await padding()) > 0)
+    await toggle('Pad')
+    assert.equal(await padding(), 0)
+  }
+  if (name === 'Icon') {
+    await button('folder').press('Space')
+    await role('img', 'folder').waitFor()
+  }
+  if (name === 'Table') {
+    await stage.locator('[role=region]:not([tabindex])').waitFor()
+    await button('Size').press('Enter')
+    assert.equal(await stage.getByRole('cell').first().textContent(), 'Logo.svg')
+    await toggle('Empty')
+    await stage.getByText('No files yet.').waitFor()
+    await toggle('Empty')
+    assert.equal(await stage.getByRole('cell').first().textContent(), 'Logo.svg')
+  }
+  if (name === 'Progress') {
+    await settings.getByRole('slider').press('End')
+    assert.equal(
+      await stage.getByRole('progressbar').getAttribute('aria-valuetext'),
+      '24 of 24 files',
+    )
+  }
+  if (name === 'Skeleton') {
+    await toggle('Loading')
+    await stage.getByText('Mei Chen').waitFor()
+    assert.equal(await stage.locator('[aria-busy]').getAttribute('aria-busy'), 'false')
+  }
+  if (name === 'Spinner') {
+    await toggle('Caption')
+    await role('status', 'Syncing files').waitFor()
+  }
+  if (name === 'Toast') {
+    await button('Show toast').press('Enter')
+    assert.equal(await stage.getByRole('status').textContent(), 'Changes saved')
+    await button('Dismiss notification').press('Space')
+    await closed()
+    assert.equal(await stage.getByRole('status').textContent(), '')
+  }
+  if (name === 'Dialog' || name === 'Drawer' || name === 'Popover') {
+    const trigger = button(
+      { Dialog: 'Archive draft', Drawer: 'Edit profile', Popover: 'Storage details' }[name],
+    )
+    await trigger.press('Enter')
+    const panel = stage.getByRole('dialog')
+    await visiblePanel(panel)
+    if (name === 'Dialog') await focused(button('Cancel'))
+    if (name === 'Drawer') {
+      const input = role('textbox', 'Display name')
+      await focused(input)
+      await input.fill('   ')
+      assert.ok(await button('Save').isDisabled())
+    }
+    await key('Escape')
+    await closed()
+    await focused(trigger)
+    if (name === 'Popover') {
+      await trigger.press('Enter')
+      await panel.waitFor()
+      // A programmatic settings change must dismiss even without an outside click.
+      await settings.getByRole('switch', { name: 'Disabled' }).evaluate((el) => el.click())
+      await closed()
+      await toggle('Disabled')
+      assert.equal(await trigger.getAttribute('aria-expanded'), 'false')
+    }
+  }
+  if (name === 'Tooltip') {
+    const favorite = button('Favorite')
+    await favorite.focus()
+    await visiblePanel(stage.getByRole('tooltip'))
+    await key('Escape')
+    await closed()
+    await focused(favorite)
+  }
+  if (name === 'Accordion') {
+    const summaries = stage.locator('summary')
+    await summaries.first().press('Enter')
+    await summaries.last().press('Space')
+    assert.deepEqual(
+      await stage.locator('details').evaluateAll((list) => list.map((d) => d.open)),
+      [false, true],
+    )
+  }
+  if (name === 'Tabs') {
+    await toggle('Disable shared')
+    assert.ok(await role('tab', 'Shared').isDisabled())
+    await role('tab', 'Files').press('ArrowRight')
+    await focused(role('tab', 'Trash'))
+    assert.equal(await role('tab', 'Trash').getAttribute('aria-selected'), 'true')
+    await key('Home')
+    await focused(role('tab', 'Files'))
+    await stage.locator('[role=tablist]').evaluate((el) => (el.dir = 'rtl'))
+    await key('ArrowLeft')
+    await focused(role('tab', 'Trash'))
+  }
+}
+
+// Pointer emulation covers the touch hit areas. The visibility event is simulated
+// so that the timer test is independent of which CI window has focus.
+export async function checkTouchCatalog(browser, root) {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: 'reduce',
+    colorScheme: 'dark',
+  })
+  page.setDefaultTimeout(4500)
+  try {
+    await page.goto(root + 'ui?component=Checkbox')
+    const stage = page.locator('.cat-stage')
+    const select = async (name) => {
+      await page.getByRole('combobox', { name: 'Choose component' }).selectOption(name)
+      await page.getByRole('heading', { name, exact: true }).first().waitFor()
+    }
+    const size = async (target, min) => {
+      await target.waitFor()
+      const rect = await target.boundingBox()
+      assert.ok(rect.height >= min && rect.width >= min, JSON.stringify(rect))
+    }
+    for (const name of ['Checkbox', 'Radio', 'Switch']) {
+      await select(name)
+      const row = stage.locator('label').last()
+      await size(row, 44)
+      const input = row.locator('input')
+      const original = await input.isChecked()
+      await row.tap()
+      assert.equal(await input.isChecked(), !original)
+    }
+    await select('Slider')
+    await size(stage.getByRole('slider'), 44)
+    await select('Tabs')
+    const tab = stage.getByRole('tab', { name: 'Trash' })
+    await size(tab, 44)
+    await tab.tap()
+    assert.equal(await tab.getAttribute('aria-selected'), 'true')
+    await select('MultiSelect')
+    const remove = stage.getByRole('button', { name: 'Remove Design' })
+    await size(remove, 32)
+    await remove.tap()
+    await remove.waitFor({ state: 'detached' })
+    await select('ContextMenu')
+    await stage.getByRole('button', { name: 'File actions' }).tap()
+    await stage.getByRole('menuitem', { name: 'Add star' }).tap()
+    await stage.getByText('Inbox · Starred').waitFor()
+    await select('Toast')
+    const now = new Date('2026-01-01T10:00:00Z')
+    await page.clock.install({ time: now })
+    await page.clock.pauseAt(new Date(now.getTime() + 1000))
+    const visibility = (hidden) =>
+      page.evaluate((hidden) => {
+        if (hidden) Object.defineProperty(document, 'hidden', { configurable: true, value: true })
+        else delete document.hidden
+        document.dispatchEvent(new Event('visibilitychange'))
+      }, hidden)
+    await stage.getByRole('button', { name: 'Show toast' }).evaluate((el) => el.click())
+    const status = stage.getByRole('status')
+    await page.clock.runFor(1500)
+    await visibility(true)
+    await page.clock.runFor(5000)
+    await visibility(false)
+    await page.clock.runFor(2200)
+    assert.equal(await status.textContent(), 'Changes saved')
+    await page.clock.runFor(350)
+    assert.equal(await status.textContent(), '')
+  } finally {
+    await page.close()
+  }
+}

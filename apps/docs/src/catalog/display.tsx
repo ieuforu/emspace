@@ -130,16 +130,16 @@ export const displays = {
     { vertical: true, decorative: false },
     (p) => (
       <div class={p().vertical ? 'cat-row' : 'cat-narrow cat-stack'}>
-        <Text>Design</Text>
+        <Text>Draft</Text>
         <Separator vertical={p().vertical} decorative={p().decorative} />
-        <Text tone="muted">Engineering</Text>
+        <Text tone="muted">Review</Text>
       </div>
     ),
     (p) =>
       example(`<div style={{ display: "flex", gap: "12px", "flex-direction": "${p.vertical ? 'row' : 'column'}" }}>
-  <Text>Design</Text>
+  <Text>Draft</Text>
   <Separator${flag('vertical', p.vertical)}${flag('decorative', p.decorative)} />
-  <Text tone="muted">Engineering</Text>
+  <Text tone="muted">Review</Text>
 </div>`),
     'A vertical rule stretches to the height of its flex row. Set decorative if the surrounding markup already communicates the grouping.',
   ),

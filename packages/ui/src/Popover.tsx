@@ -45,7 +45,9 @@ export type PopoverProps = {
 }
 export function Popover(props: PopoverProps) {
   const id = createUniqueId()
-  const [open, setOpen] = createSignal(false)
+  // A disabled trigger cannot take focus or dismiss its own panel. Forget
+  // the open state as soon as the owner disables it, including mid-transition.
+  const [open, setOpen] = createSignal<boolean>((last = false) => !props.disabled && last)
   let trigger!: HTMLButtonElement
   const overlay = createAnchored(
     open,

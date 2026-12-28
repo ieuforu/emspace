@@ -1,7 +1,7 @@
 import { control } from './base'
 import type { JSX } from '@solidjs/web'
 import * as stylex from '@stylexjs/stylex'
-import { createSignal, createMemo, For } from 'solid-js'
+import { createSignal, createMemo, For, onSettled } from 'solid-js'
 import { color, font, space, height, motion } from './tokens.stylex'
 
 const styles = stylex.create({
@@ -50,7 +50,7 @@ const styles = stylex.create({
     alignItems: 'center',
     verticalAlign: 'middle',
     gap: space.xs,
-    minHeight: '1.5rem',
+    minHeight: { default: '1.5rem', '@media (pointer: coarse)': '2.5rem' },
     minWidth: '1.5rem',
     cursor: 'pointer',
     color: { default: 'inherit', ':hover': color.accent },
@@ -101,6 +101,21 @@ export type TableProps<T> = {
   xstyle?: stylex.StyleXStyles
 }
 export function Table<T>(props: TableProps<T>) {
+  let region!: HTMLDivElement
+  let table!: HTMLTableElement
+  const [scrollable, setScrollable] = createSignal(false)
+  onSettled(() => {
+    if (typeof ResizeObserver === 'undefined') {
+      setScrollable(true)
+      return
+    }
+    const measure = () => setScrollable(region.scrollWidth > region.clientWidth)
+    const observer = new ResizeObserver(measure)
+    observer.observe(region)
+    observer.observe(table)
+    measure()
+    return () => observer.disconnect()
+  })
   const [sort, setSort] = createSignal<{ label: string; direction: 'ascending' | 'descending' }>()
   const sorted = createMemo(() => {
     const by = sort()
@@ -112,18 +127,19 @@ export function Table<T>(props: TableProps<T>) {
   })
   return (
     <div
-      tabindex={0}
+      ref={region}
+      tabindex={scrollable() ? 0 : undefined}
       role="region"
       aria-label={props.label}
       {...stylex.attrs(control.focus, styles.wrap, props.xstyle)}
     >
-      <table aria-label={props.label} {...stylex.attrs(styles.table)}>
+      <table ref={table} aria-label={props.label} {...stylex.attrs(styles.table)}>
         <thead>
           <tr>
             <For each={props.columns}>
               {(col) => {
                 const direction = () =>
-                  sort()?.label === col.label ? sort()?.direction : undefined
+                  col.compare && sort()?.label === col.label ? sort()?.direction : undefined
                 return (
                   <th
                     scope="col"

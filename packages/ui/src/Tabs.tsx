@@ -11,9 +11,9 @@ const styles = stylex.create({
     isolation: 'isolate',
     display: 'flex',
     gap: {
-      default: space.lg,
-      '@media (max-width: 24rem)': space.icon,
-      '@media (min-width: 30rem)': space.xl,
+      default: space.xs,
+      '@media (max-width: 24rem)': 0,
+      '@media (min-width: 30rem)': space.md,
     },
     overflowX: 'auto',
     boxShadow: `inset 0 -1px ${color.line}`,
@@ -21,7 +21,9 @@ const styles = stylex.create({
   tab: {
     position: 'relative',
     flexShrink: 0,
-    paddingInline: 0,
+    // The scroll container clips outside rings. Keep space inside each hit target.
+    paddingInline: { default: space.icon, '@media (max-width: 24rem)': space.xs },
+    borderRadius: radius.xs,
     paddingBlock: space.md,
     borderWidth: 0,
     backgroundColor: 'transparent',
@@ -35,7 +37,12 @@ const styles = stylex.create({
       '@media (max-width: 21rem)': font.xs,
     },
     fontWeight: 550,
-    color: { default: color.muted, ':hover': color.text },
+    color: { default: color.muted, ':enabled:hover': color.text, ':disabled': color.disabled },
+    ':disabled': { cursor: 'not-allowed', opacity: 0.72 },
+    minWidth: '1.5rem',
+    maxWidth: '100%',
+    overflowWrap: 'anywhere',
+    '@media (pointer: coarse)': { minWidth: '2.75rem', minHeight: '2.75rem' },
     outlineOffset: '-2px',
     transitionProperty: 'color',
     transitionDuration: motion.feedback,
@@ -81,7 +88,7 @@ const styles = stylex.create({
   compact: {
     paddingBlock: space.xs,
     minHeight: height.sm,
-    paddingInline: { default: space.md, '@media (max-width: 26rem)': space.hair },
+    paddingInline: { default: space.md, '@media (max-width: 26rem)': space.xs },
     fontSize: { default: font.sm, '@media (max-width: 21rem)': font.xs },
     borderRadius: radius.sm,
   },
@@ -98,7 +105,7 @@ const styles = stylex.create({
   },
 })
 
-export type TabItem = { value: string; label: string; panel: () => JSX.Element }
+export type TabItem = { value: string; label: string; disabled?: boolean; panel: () => JSX.Element }
 export type TabsProps = {
   label: string
   items: readonly TabItem[]
@@ -119,6 +126,7 @@ export function Tabs(props: TabsProps) {
   } = createSelection<TabItem>({
     items: () => props.items,
     key: (item) => item.value,
+    disabled: (item) => !!item.disabled,
     value: () => props.value,
     onChange: (value) => props.onValueChange?.(value),
   })
@@ -144,6 +152,7 @@ export function Tabs(props: TabsProps) {
     indicator.style.removeProperty('transform')
   })
   function navigate(event: KeyboardEvent) {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return
     const list = event.currentTarget as HTMLElement
     const next = move(event.key, {
       orientation: 'horizontal',
@@ -169,6 +178,7 @@ export function Tabs(props: TabsProps) {
             <button
               type="button"
               role="tab"
+              disabled={item.disabled}
               id={`${id}-tab-${i()}`}
               aria-controls={`${id}-panel-${i()}`}
               aria-selected={active() === item ? 'true' : 'false'}

@@ -32,10 +32,14 @@ export type ProgressProps = {
   label: string
   value: number
   max?: number
+  'aria-valuetext'?: string
   xstyle?: stylex.StyleXStyles
 }
 export function Progress(props: ProgressProps) {
-  const max = () => (Number.isFinite(props.max) ? Math.max(1, props.max ?? 100) : 100)
+  const max = () => {
+    const limit = props.max ?? 100
+    return Number.isFinite(limit) && limit > 0 ? limit : 100
+  }
   const value = () => (Number.isFinite(props.value) ? Math.min(max(), Math.max(0, props.value)) : 0)
   return (
     <span
@@ -44,6 +48,7 @@ export function Progress(props: ProgressProps) {
       aria-valuemin={0}
       aria-valuemax={max()}
       aria-valuenow={value()}
+      aria-valuetext={props['aria-valuetext']}
       {...stylex.attrs(styles.track, props.xstyle)}
     >
       <span {...stylex.attrs(styles.fill, styles.amount(value() / max()))} />

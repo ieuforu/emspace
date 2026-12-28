@@ -48,10 +48,18 @@ export const feedback = {
             {p().value} / 24 files
           </Text>
         </div>
-        <Progress value={p().value} max={24} label="Files uploaded" />
+        <Progress
+          value={p().value}
+          max={24}
+          label="Files uploaded"
+          aria-valuetext={p().value + ' of 24 files'}
+        />
       </div>
     ),
-    (p) => example(`<Progress label="Files uploaded" value={${p.value}} max={24} />`),
+    (p) =>
+      example(
+        `<Progress label="Files uploaded" value={${p.value}} max={24} aria-valuetext="${p.value} of 24 files" />`,
+      ),
     'Express value and max in the same units. The default maximum is 100. Give the bar an accessible label and show the exact amount in text when it helps people estimate the remaining work.',
   ),
   Skeleton: demo(
@@ -88,8 +96,8 @@ export const feedback = {
         `<div aria-busy={loading ? "true" : "false"} style={{ display: "flex", gap: "12px", "align-items": "center" }}>
   {loading ? (
     <>
-      <div style={{ width: "36px" }}><Skeleton${flag('round', p.round)} /></div>
-      <div style={{ width: "128px", display: "grid", gap: "8px" }}>
+      <div style={{ width: "2.25rem", "flex-shrink": 0 }}><Skeleton${flag('round', p.round)} /></div>
+      <div style={{ width: "8rem", "min-width": 0, display: "grid", gap: "8px" }}>
         <Skeleton />
         <div style={{ width: "68%" }}><Skeleton /></div>
       </div>
@@ -154,7 +162,7 @@ export const feedback = {
         'const toaster = createToaster()',
       ),
     'Mount Toast once beside the actions that use it. Call show with a message and a duration in milliseconds. A new message replaces the previous one. Pass 0 to keep it visible until dismissed.',
-    'Tab to the close button and press Enter or Space. Focus or hover keeps the message visible.',
+    'Tab to the close button and press Enter or Space. The timer pauses during focus, hover or while the page is hidden.',
   ),
 }
 

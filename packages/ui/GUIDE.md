@@ -166,7 +166,7 @@ export function Profile() {
 
 ## 交互
 
-- `Tabs` 接收 `label` 和 `items`。每项有唯一的 `value`、可见的 `label` 和渲染函数 `panel`。默认选中第一项，也可以传 `value` 和 `onValueChange`。左右键循环切换，Home / End 跳到两端。默认挂载所有面板。传入 `lazy` 后仅在首次访问时挂载面板内容，之后保留表单状态。
+- `Tabs` 接收 `label` 和 `items`。每项有唯一的 `value`、可见的 `label` 和渲染函数 `panel`。默认选中首个可用项，也可以传 `value` 和 `onValueChange`。单项可设 `disabled: true`。左右键按阅读方向循环切换，Home / End 跳到首尾可用项，均跳过禁用项。所有项都禁用时不显示面板。默认挂载所有面板。传入 `lazy` 后仅在首次访问时挂载面板内容，之后保留表单状态。
 - `Accordion` 用 `summary` 指定标题。同组使用相同的 `name`，每次只展开一项。各组使用不同的名称。标题用于切换，正文可选中复制。原生 CSS 控制展开与收起，开启减少动态效果后即时切换。
 - `Dialog` 用 `open` 控制原生模态框，`title` 提供可访问名称。在 `onClose` 里把状态设回 false，同步 Esc 和关闭按钮操作。可用 `autofocus` 指定初始焦点。
 - `Menu` 接收触发按钮的 `label` 和 `items`，每项包含 `label`、`onSelect` 和可选的 `disabled`。用 `{ group, items }` 分组，用 `{ label, items }` 创建子菜单。`shortcut` 指定当前菜单中的单字符快捷键，只在焦点所在的菜单层级生效。上下键移动，右方向键打开子菜单，左键或 Esc 返回上一级，Enter 执行。
@@ -211,19 +211,19 @@ export function Profile() {
 - `Separator` 默认水平排列。传 `vertical` 切换方向，纯装饰分隔线传 `decorative`。
 - `Spinner` 单独使用时提供 `label`，旁边有加载文字时省略。`Skeleton` 支持 `round`，在外层内容区标注 `aria-busy`。
 - `Alert` 有 info、success、warning 和 danger 四种颜色。默认是静态说明，动态通知可用 `role="status"`，紧急错误可用 `role="alert"`。
-- 在页面组件内调用 `const toaster = createToaster()`，保持 `<Toast toaster={toaster} />` 挂载。调用 `toaster.show('Saved')` 显示最新一条消息，默认 4 秒后消失，悬停或聚焦时暂停计时，两者都结束后从剩余时长继续。第二个参数传 0 可保留至手动关闭。
-- `Slider` 使用原生 range，读 `event.currentTarget.valueAsNumber`。`Progress` 要求 `label` 和数值 `value`，默认范围 0 到 100。
-- `Table` 使用原生表格，传 `label`、`rows` 和 `columns`。列用唯一的 `label`、`cell(row)` 和可选的 `compare(a,b)` 定义，排序不会改动上游数组。金额或数量列可设 `numeric: true`，列标题和数值会按末端对齐，排序箭头留在标题前方。表格默认使用 `figures="tabular"`，传 `figures="proportional"` 可将数值列切换为比例数字。比较原始值，再在 `cell` 中做格式化。可用 `empty` 替换空状态。
+- 在页面组件内调用 `const toaster = createToaster()`，保持 `<Toast toaster={toaster} />` 挂载。调用 `toaster.show('Saved')` 显示最新一条消息，默认 4 秒后消失，悬停、聚焦或页面切到后台时暂停计时。恢复后从剩余时长继续。第二个参数传 0 可保留至手动关闭。
+- `Slider` 使用原生 range，读 `event.currentTarget.valueAsNumber`。`Progress` 要求 `label` 和数值 `value`，默认范围 0 到 100。可传正数 `max`，包括小数。使用 `aria-valuetext` 可以提供带单位的进度描述，例如「已上传 24 个文件中的 15 个」。
+- `Table` 使用原生表格，传 `label`、`rows` 和 `columns`。列用唯一的 `label`、`cell(row)` 和可选的 `compare(a,b)` 定义，排序不会改动上游数组。金额或数量列可设 `numeric: true`，列标题和数值会按末端对齐，排序箭头留在标题前方。表格默认使用 `figures="tabular"`，传 `figures="proportional"` 可将数值列切换为比例数字。比较原始值，再在 `cell` 中做格式化。可用 `empty` 替换空状态。表格需要横向滚动时，Tab 可以停在外层滚动区域，用方向键查看其余列。
 
 ## 选择和浮层
 
 - 简单表单使用原生 `Select`。可搜索的单选用 `Combobox`，传 `label`、`options`、`value` 和 `onValueChange`。每项包括唯一的 value、label 和可选的 hint。方向键导航，Enter 确认，Esc 放弃搜索。传 `name` 时表单提交选中值。
 - [MultiSelect](src/MultiSelect.tsx) 使用与 `Combobox` 相同的选项结构。传入唯一值组成的 `value` 数组，在 `onValueChange` 里接收更新后的数组。输入可搜索，Enter 切换选择，输入为空时 Backspace 移除最后一项。达到 `maxSelected` 后仍可移除。传 `name` 后用 `FormData.getAll(name)` 读取多个同名字段。
 - [DatePicker](src/DatePicker.tsx) 首次打开时加载 [日历](src/DatePickerCalendar.tsx)，加载期间按 Esc 取消打开。表单值使用 YYYY-MM-DD 字符串，可传 `min`、`max` 和 `name`。清除返回空串。方向键移动一天或一周，Home / End 移到周首或周末，PageUp / PageDown 切换月份，加 Shift 切换年份。当前日历以周日为首列，月份为英文。
-- `Popover` 的 `label` 命名按钮和面板。传入 `trigger` 自定义按钮内容，子元素也可用 `(close) => ...` 主动关闭。Esc 返回触发按钮，焦点移出或点击外部关闭。
+- `Popover` 的 `label` 命名按钮和面板。传入 `trigger` 自定义按钮内容，子元素也可用 `(close) => ...` 主动关闭。Esc 返回触发按钮，焦点移出或点击外部关闭。将触发按钮设为禁用也会关闭面板，重新启用时保持关闭。
 - `Drawer` 与 `Dialog` 的受控接口相同，复用原生模态框和退场逻辑。
 - [Command](src/Command.tsx) 保留原生 Dialog 和 StyleX 主题。首次打开时按需加载 [UI SDK 的命令列表](src/CommandContent.tsx)，加载期间可先输入。每项的 `value` 需要唯一，按 `label` 和 `hint` 的组合文本搜索。↑ / ↓ 循环高亮，Enter 执行，空结果时不会执行。Esc 先清空搜索词，搜索框为空时关闭。选择后先调用 `onClose()`，再调用 `onSelect(value)`。页面负责注册和清理快捷键，Projects 优先响应 ⌘K 或 Ctrl+K，笔记区使用 ⌘/ 或 Ctrl+/。
-- [Resizable](src/Resizable.tsx) 接收 `first` 和 `second` 两块内容，`label` 为分隔条命名。默认左右排列，设 `orientation="vertical"` 改为上下排列。两块各至少占 20%，第一块初始占 40%。用 `minSize` 和 `defaultSize` 调整百分比，`onSizeChange` 返回第一块的百分比。可拖动或聚焦后按方向键调整，按住 Shift 加大步长。开启 `collapsible` 后用 Enter 折叠或还原第一块。
+- [Resizable](src/Resizable.tsx) 接收 `first` 和 `second` 两块内容，`label` 为分隔条命名。默认左右排列，设 `orientation="vertical"` 改为上下排列。设置 `orientation="auto"` 后，组件可用宽度小于 14rem 时改为上下排列，放宽后恢复左右排列。两块各至少占 20%，第一块初始占 40%。用 `minSize` 和 `defaultSize` 调整百分比，`onSizeChange` 返回第一块的百分比。可拖动或聚焦后按方向键调整，按住 Shift 加大步长。开启 `collapsible` 后用 Enter 折叠或还原第一块。
 
 ## UI SDK 依赖
 

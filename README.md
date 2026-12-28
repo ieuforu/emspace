@@ -30,7 +30,7 @@ pnpm dev
 | [Examples](http://127.0.0.1:3000/examples)              | 杂志、本地音频、数据分析、商品与购物袋。用 Compare themes 查看五种产品主题并复制配置。 |
 | [Projects](http://127.0.0.1:3000/projects)              | 筛选、排序、新建、编辑和删除项目。刷新后保留本地数据。                                 |
 
-可以直接试用 [日期选择](http://127.0.0.1:3000/ui?component=DatePicker)、[多级菜单](http://127.0.0.1:3000/ui?component=Menu)、[右键菜单](http://127.0.0.1:3000/ui?component=ContextMenu)、[搜索多选](http://127.0.0.1:3000/ui?component=MultiSelect) 和 [可拖动分栏](http://127.0.0.1:3000/ui?component=Resizable)。把日期的 Period 切到 Q1 2024，打开日历后按 PageDown，可以检查从 1 月 31 日到闰日的焦点移动。
+可以直接试用 [日期选择](http://127.0.0.1:3000/ui?component=DatePicker)、[多级菜单](http://127.0.0.1:3000/ui?component=Menu)、[右键菜单](http://127.0.0.1:3000/ui?component=ContextMenu)、[搜索多选](http://127.0.0.1:3000/ui?component=MultiSelect)、[自适应分栏](http://127.0.0.1:3000/ui?component=Resizable) 和 [标签页](http://127.0.0.1:3000/ui?component=Tabs)。把日期的 Period 切到 Q1 2024，打开日历后按 PageDown，可以检查从 1 月 31 日到闰日的焦点移动。在 Tabs 打开 Disable shared，按左右方向键可跳过禁用项。
 
 首页与文档页的 **Customize** 共用预览偏好。用 **Copy theme** 复制包含主题属性的 JSX 容器，用 **Reset** 恢复默认风格并保留当前明暗模式。产品示例单独定义其视觉风格，切换预览偏好不会把所有产品改成同一种样式。
 
@@ -97,7 +97,7 @@ pnpm test:package
 
 `pnpm test:package` 打出真实安装包，在仓库外的临时目录分别安装到 [Vite 客户端项目](examples/vite-solid) 和 [SSR 项目](examples/solid-start)，检查类型、开发与生产构建、样式、交互以及服务端渲染后的客户端接管。还会从文档站读取全部组件的默认代码示例，用安装包内的声明逐一检查类型。
 
-`pnpm test:browser` 会构建静态站点并在本地临时端口运行，覆盖中英文试排、200% 根字号下的窄屏布局、数字排序、动画反向和轨道边界、笔记编辑、主题对比、直达子页面时的样式、目录导航、主题保存和导出、剪贴板不可用时的手动复制、键盘、减弱动效、窄屏和项目增删改查。主要页面和浮层还会执行 axe 检查。自动化结果无法覆盖实际读屏体验。
+`pnpm test:browser` 会构建静态站点并在本地临时端口运行，覆盖中英文试排、200% 根字号下的窄屏布局、数字排序、动画反向和轨道边界、笔记编辑、主题对比、直达子页面时的样式、目录导航、主题保存和导出、剪贴板不可用时的手动复制、键盘、减弱动效、窄屏和项目增删改查。36 个组件的默认示例、主要页面和关键浮层都会执行 axe 检查。WebKit 还会模拟触屏点按和页面可见性切换，验证多选、菜单及通知计时。自动化结果无法覆盖实际读屏体验。
 
 已有开发服务运行在 3000 端口时可执行 `USE_DEV_SERVER=1 node tests/browser.mjs chromium`。`pnpm build` 依次构建组件包和文档站，产物分别位于 `packages/ui/dist` 和 `apps/docs/dist`。执行 `pnpm serve` 预览文档站。
 

@@ -178,3 +178,44 @@ test('Avatar initials retain full graphemes, including accents and emoji modifie
   const { getByRole } = render(() => <Avatar name={'e\u0301lise 👩🏽‍🔬'} />)
   expect(getByRole('img').textContent).toBe('E\u0301👩🏽‍🔬')
 })
+
+test('Progress respects fractional units and reports the supplied description', () => {
+  const [limit, change] = createSignal(0.5)
+  const { getByRole } = render(() => (
+    <Progress label="Upload" value={0.25} max={limit()} aria-valuetext="250 of 500 MB" />
+  ))
+  const bar = getByRole('progressbar')
+  expect(bar).toHaveAttribute('aria-valuemax', '0.5')
+  expect(bar).toHaveAttribute('aria-valuetext', '250 of 500 MB')
+  expect(bar.firstElementChild?.getAttribute('style')).toContain('50%')
+  change(Number.NaN)
+  flush()
+  expect(bar).toHaveAttribute('aria-valuemax', '100')
+})
+
+test('Disabled tabs are skipped and all panels are hidden if no tab is available', () => {
+  const [locked, lock] = createSignal(false)
+  const items = [
+    { label: 'First', value: 'a', disabled: true, panel: () => 'Private' },
+    {
+      label: 'Notes',
+      value: 'b',
+      get disabled() {
+        return locked()
+      },
+      panel: () => 'Public',
+    },
+  ]
+  const { getByRole, queryByRole, getAllByRole } = render(() => (
+    <Tabs label="Demo" items={items} value="a" />
+  ))
+  expect(getByRole('tab', { name: 'First' })).toBeDisabled()
+  expect(getByRole('tabpanel')).toHaveTextContent('Public')
+  lock(true)
+  flush()
+  expect(queryByRole('tabpanel')).toBeNull()
+  for (const tab of getAllByRole('tab')) expect(tab.tabIndex).toBe(-1)
+  lock(false)
+  flush()
+  expect(getByRole('tab', { name: 'Notes' })).toHaveAttribute('tabindex', '0')
+})

@@ -1,5 +1,5 @@
 import * as stylex from '@stylexjs/stylex'
-import { createEffect, createMemo, createSignal, Show } from 'solid-js'
+import { createEffect, createMemo, createSignal, onSettled, Show } from 'solid-js'
 import { popover } from './base'
 import { IconButton } from './Icon'
 import { createOverlay } from './overlay'
@@ -51,6 +51,13 @@ export function Toast(props: ToastProps) {
   const current = () => props.toaster.current()
   const [hover, setHover] = createSignal<boolean>((last = false) => !!current() && last)
   const [focus, setFocus] = createSignal<boolean>((last = false) => !!current() && last)
+  const [hidden, setHidden] = createSignal(false)
+  onSettled(() => {
+    const visibility = () => setHidden(document.hidden)
+    visibility()
+    document.addEventListener('visibilitychange', visibility)
+    return () => document.removeEventListener('visibilitychange', visibility)
+  })
   const message = createMemo<string>((last = '') => current()?.message ?? last)
   const overlay = createOverlay<HTMLDivElement>(
     () => !!current(),
@@ -62,7 +69,7 @@ export function Toast(props: ToastProps) {
   let previous: Notice | undefined
   let remaining = 0
   createEffect(
-    () => ({ notice: current(), paused: hover() || focus() }),
+    () => ({ notice: current(), paused: hover() || focus() || hidden() }),
     ({ notice, paused }) => {
       if (notice !== previous) {
         previous = notice
@@ -89,7 +96,9 @@ export function Toast(props: ToastProps) {
         <div
           ref={overlay.ref}
           popover="manual"
-          onPointerEnter={() => setHover(true)}
+          onPointerEnter={(event) => {
+            if (event.pointerType !== 'touch') setHover(true)
+          }}
           onPointerLeave={() => setHover(false)}
           onFocusIn={() => setFocus(true)}
           onFocusOut={() => setFocus(false)}

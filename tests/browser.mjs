@@ -6,6 +6,7 @@ import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { chromium, firefox, webkit } from 'playwright'
 import { preview } from 'vite'
+import { checkCatalog, checkTouchCatalog } from './catalog.mjs'
 import { checkSdk } from './sdk.mjs'
 import { checkPageScrim } from './page-scrim.mjs'
 import { checkMotion, checkProgressDirection, checkDrawerDirection } from './motion.mjs'
@@ -53,7 +54,10 @@ try {
     try {
       console.log(engine.name(), browser.version())
       await verify(browser)
-      if (engine === webkit) await checkPageScrim(browser, root)
+      if (engine === webkit) {
+        await checkTouchCatalog(browser, root)
+        await checkPageScrim(browser, root)
+      }
       console.log(name, 'passed')
     } finally {
       await browser.close()
@@ -126,6 +130,14 @@ async function verify(browser) {
   }
   async function visiblePanel(panel) {
     await panel.waitFor()
+    await panel.evaluate((el) =>
+      Promise.allSettled(
+        el
+          .getAnimations()
+          .filter((animation) => animation.effect.getTiming().iterations !== Infinity)
+          .map((animation) => animation.finished),
+      ),
+    )
     const rect = await panel.boundingBox()
     const { width, height } = page.viewportSize()
     assert.ok(
@@ -250,6 +262,7 @@ async function verify(browser) {
     await directory.selectOption(component)
     await role('heading', component).first().waitFor()
     await page.locator('.cat-stage').waitFor()
+    await checkCatalog(page, component, visiblePanel)
     await checkSdk(page, component, audit, visiblePanel)
     if (component === 'Command') {
       const trigger = button('Open commands')

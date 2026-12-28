@@ -113,12 +113,20 @@ export const navigation = {
     'Tab moves between summaries. Enter or Space expands or collapses the focused section.',
   ),
   Tabs: demo(
-    { variant: ['line', 'compact'], lazy: false },
-    (p) => (
-      <div class="cat-wide">
-        <Tabs label="Library" items={panels} variant={p().variant} lazy={p().lazy} />
-      </div>
-    ),
+    { variant: ['line', 'compact'], lazy: false, disableShared: false },
+    (p) => {
+      const items = panels.map((item) => ({
+        ...item,
+        get disabled() {
+          return item.value === 'shared' && p().disableShared
+        },
+      }))
+      return (
+        <div class="cat-wide">
+          <Tabs label="Library" items={items} variant={p().variant} lazy={p().lazy} />
+        </div>
+      )
+    },
     (p) =>
       example(
         `<Tabs
@@ -131,14 +139,14 @@ ${views
   .map(
     (item) => `  {
     value: "${item.value}",
-    label: "${item.label}",
+    label: "${item.label}",${p.disableShared && item.value === 'shared' ? '\n    disabled: true,' : ''}
     panel: () => <p>${item.body}</p>,
   },`,
   )
   .join('\n')}
 ]`,
       ),
-    'Give each tab a unique value and return its content from panel. Use lazy to defer mounting until first visit. To control the selection, pass value and onValueChange together.',
-    'Move with Left and Right. Home selects the first tab and End selects the last.',
+    'Give each tab a unique value and return its content from panel. Set disabled on an individual item to keep it visible but unavailable. Use lazy to defer mounting until first visit. To control the selection, pass value and onValueChange together.',
+    'Left and Right skip disabled tabs and follow the reading direction. Home and End select the first and last available tabs.',
   ),
 }

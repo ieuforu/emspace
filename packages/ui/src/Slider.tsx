@@ -9,7 +9,10 @@ const styles = stylex.create({
     boxSizing: 'border-box',
     width: '100%',
     minWidth: 0,
-    height: height.md,
+    height: {
+      default: height.md,
+      '@media (pointer: coarse)': 'max(2.75rem, var(--ui-control-height))',
+    },
     margin: 0,
     touchAction: 'pan-y',
     accentColor: {
