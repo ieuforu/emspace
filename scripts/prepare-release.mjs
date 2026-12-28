@@ -22,7 +22,10 @@ for (const file of entries) {
   assert.ok(!file.includes('..') && !file.includes('node_modules'), file)
 }
 const packed = JSON.parse(tar('-xOf', archive, 'package/package.json'))
-assert.equal(packed.name, ui.name)
+assert.equal(packed.name, 'emspace')
+assert.equal(packed.repository.url, 'git+https://github.com/ieuforu/emspace.git')
+assert.equal(packed.repository.directory, 'packages/ui')
+assert.equal(packed.publishConfig.registry, 'https://registry.npmjs.org/')
 assert.equal(packed.version, ui.version)
 assert.match(packed.version, /^\d+\.\d+\.\d+-alpha\.\d+$/)
 assert.equal(packed.publishConfig.tag, 'alpha')

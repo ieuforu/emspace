@@ -1,0 +1,156 @@
+name: npm alpha
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*.*.*-alpha.*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: emspace-npm-alpha
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: '26.15.1'
+  NPM_CONFIG_REGISTRY: https://registry.npmjs.org/
+
+jobs:
+  check:
+    if: github.repository == 'ieuforu/emspace'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+      version: ${{ steps.metadata.outputs.version }}
+      checksum: ${{ steps.package.outputs.checksum }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+      - name: Check release identity
+        id: metadata
+        run: |
+          git merge-base --is-ancestor HEAD refs/remotes/origin/main
+          version=$(node -p "require('./packages/ui/package.json').version")
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-alpha\.[0-9]+$ ]]; then
+            echo "::error::Expected an alpha version in packages/ui/package.json"
+            exit 1
+          fi
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" != "refs/tags/v$version" ]]; then
+            echo "::error::Expected a new v$version tag"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Install dependencies
+        run: |
+          npm install --global pnpm@12.31.0
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install --with-deps --only-shell chromium webkit firefox
+      - name: Check types, lint and tests
+        run: |
+          pnpm typecheck
+          pnpm lint
+          pnpm test run
+      - name: Build once and test the release files
+        run: |
+          pnpm release:check
+          node tests/browser.mjs
+      - name: Identify the tested tarball
+        id: package
+        working-directory: dist
+        env:
+          VERSION: ${{ steps.metadata.outputs.version }}
+        run: |
+          sha256sum --check SHA256SUMS
+          echo "checksum=$(sha256sum "emspace-$VERSION.tgz" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: alpha-${{ github.run_attempt }}
+          path: dist/emspace-${{ steps.metadata.outputs.version }}.tgz
+          if-no-files-found: error
+          retention-days: 7
+
+  # This is the final job for a manual run. It has no OIDC permission.
+  rehearse:
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.check.outputs.artifact }}
+          merge-multiple: true
+      - name: Rehearse publishing the exact artifact
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+          CHECKSUM: ${{ needs.check.outputs.checksum }}
+        run: |
+          file="emspace-$VERSION.tgz"
+          echo "$CHECKSUM  $file" | sha256sum --check -
+          npm publish "./$file" --tag alpha --access public --ignore-scripts --dry-run
+
+  publish:
+    needs: [check, rehearse]
+    if: github.event_name == 'push' && github.ref_type == 'tag' && github.event.created && !github.event.deleted && github.repository == 'ieuforu/emspace'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.check.outputs.artifact }}
+          merge-multiple: true
+      - name: Publish via npm trusted publishing
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+          CHECKSUM: ${{ needs.check.outputs.checksum }}
+        run: |
+          file="emspace-$VERSION.tgz"
+          echo "$CHECKSUM  $file" | sha256sum --check -
+          npm publish "./$file" --tag alpha --access public --ignore-scripts
+
+  verify:
+    needs: [check, publish]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+      - name: Verify the published alpha from a clean consumer
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+          CHECKSUM: ${{ needs.check.outputs.checksum }}
+        run: |
+          file="emspace-$VERSION.tgz"
+          for attempt in {1..12}; do
+            if [[ "$(npm view emspace@alpha version --prefer-online)" == "$VERSION" ]]; then
+              npm pack "emspace@$VERSION" --ignore-scripts --pack-destination "$RUNNER_TEMP" --prefer-online
+              echo "$CHECKSUM  $RUNNER_TEMP/$file" | sha256sum --check -
+              npm install --ignore-scripts --no-audit --no-fund emspace@alpha
+              node -e "require('node:assert/strict').equal(require('./node_modules/emspace/package.json').version, process.env.VERSION)"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Check npm before retrying. Publication succeeded but alpha has not resolved."
+          exit 1
