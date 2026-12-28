@@ -28,3 +28,27 @@ npm publish ./dist/emspace-0.1.0-alpha.1.tgz --dry-run --ignore-scripts --tag al
 ```
 
 演练无法证明具备发布权限或包名可用。首次发布后需从官方源核对 `alpha` 指向的版本和完整性，在空项目安装测试。公开分享前另用未登录的浏览器验证仓库、下载与官网链接。
+
+## GitHub Actions 与 npm OIDC
+
+[运行 npm alpha](https://github.com/ieuforu/emspace/actions/workflows/publish.yml) 时，选择 `main` 并点击 **Run workflow**。手动运行只执行检查和发布演练，即使选择标签也不会发布。也可从本地触发。
+
+```sh
+gh workflow run publish.yml --ref main
+```
+
+[工作流](../.github/workflows/publish.yml) 在 GitHub 托管的 Ubuntu 上运行。先检查标签与版本、类型、lint、单元测试、安装包、静态站和三个浏览器引擎。接下来在空目录下载已测的安装包，比较 SHA-256，执行 `npm publish --dry-run`。手动运行时，`check` 和 `rehearse` 应当通过，`publish` 和 `verify` 应当跳过。
+
+### 首次绑定
+
+1. 确认手动演练成功、包名归属和首发授权。若包尚不存在，先由维护者完成首次发布或[暂存新包](https://docs.npmjs.com/staged-publishing/)。暂存新包也会公开 `0.0.0-stage` 占位版本，批准暂存版本时需要 2FA。已发布的版本不能再用同一版本号发布。
+2. 在 npm 包设置的 **Trusted Publisher** 中选择 GitHub Actions，用户填 `ieuforu`，仓库填 `emspace`，工作流文件填 `publish.yml`，Environment 留空。允许直接 `npm publish`，无需管理 dist-tags 的额外权限。无需在 GitHub 保存 npm Token。
+3. 按 [npm 的绑定要求](https://docs.npmjs.com/trusted-publishers/)，首次成功的可信发布必须在创建配置后的两天内完成。准备好一个未发布的版本再绑定。如果首版已手动发布，等下一版就绪再配置。
+
+### 发布一个新 alpha
+
+将 `packages/ui/package.json` 的版本、安装说明和变更记录一起更新到 `main`。检查候选提交和 npm 当前版本。获得正式发布授权后，向原仓库推送新标签，名称为 `v` 加完整版本号，如 `v0.1.0-alpha.2`。标签必须指向 `main` 历史内的提交。推送普通分支、稳定版标签或更新已有标签都不会发包。
+
+只有 `publish` 任务能申请 OIDC 身份。它会重新校验同一份安装包，跳过生命周期脚本并发布到官方源的 `alpha` 标签。独立的 `verify` 任务从官方源重新下载，对比校验值，并在空目录安装 `emspace@alpha` 验证版本。此流程不创建 GitHub Release，也不部署站点。
+
+如果发布后验证失败，先运行 `npm view emspace dist-tags versions --registry=https://registry.npmjs.org/`，确认远端状态后再决定是否重试。不要移动已发布的标签，或为同一个版本替换安装包。

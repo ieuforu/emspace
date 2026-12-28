@@ -99,7 +99,7 @@ export function Library() {
 - [apps/docs/src/catalog](apps/docs/src/catalog) 放组件示例与属性说明。[apps/docs/src/recipes](apps/docs/src/recipes) 放产品场景。文档站导航和定制工具放在 [apps/docs/src/studio](apps/docs/src/studio)。
 - 浏览器按站点保存主题 `solid-ui:studio:1` 和项目 `solid-ui.projects.v1`。沿用原项目键。同一台机器的 localhost 和 127.0.0.1 使用不同的存储空间。笔记与购物袋只存在当前示例页，音频在设备上读取，图表使用样例数据，没有真实结算或后台服务。
 
-[发布准备](docs/release.md) 介绍如何生成和验证安装包、静态站与校验文件。
+[发布准备](docs/release.md) 介绍如何生成和验证安装包、静态站与校验文件。维护者可通过 [GitHub Actions 与 npm OIDC](docs/release.md#github-actions-与-npm-oidc) 演练和发布 alpha。
 
 ## 验证
 
