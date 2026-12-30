@@ -1,0 +1,29 @@
+.cr-composition .cr-specimen {
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+}
+.cr-reading {
+  width: min(100% - 24px, var(--cr-measure));
+  overflow-wrap: anywhere;
+}
+.cr-reading > span {
+  display: block;
+}
+.cr-composition figure:first-child .cr-reading > span {
+  line-break: auto;
+  text-autospace: no-autospace;
+  text-spacing-trim: normal;
+}
+.cr-reading[data-highlight] span span:first-child {
+  background-color: color-mix(in srgb, var(--cr-guide) 14%, transparent);
+  border-radius: 3px;
+}
+@container craft (width < 570px) {
+  .cr-pair.cr-composition {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cr-pair.cr-composition figure + figure {
+    border-inline-start: none;
+    border-top: 1px solid var(--ds-line);
+  }
+}

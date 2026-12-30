@@ -1,22 +1,40 @@
-import { createSignal, createUniqueId } from 'solid-js'
+import { createSignal, createUniqueId, For } from 'solid-js'
 import { Accordion, Button, Icon, IconButton, Tabs, Text } from 'emspace'
 import { demo, example, flag, sizes, tones } from './spec'
 
 export const actions = {
   Button: demo(
-    { tone: tones, size: sizes, icon: true, disabled: false },
+    { tone: tones, size: sizes, icon: true, loading: false, disabled: false },
     (p) => {
       const [following, setFollowing] = createSignal(false)
       return (
         <Button
           tone={p().tone}
           size={p().size}
+          loading={p().loading}
           disabled={p().disabled}
           aria-pressed={following() ? 'true' : 'false'}
           onClick={() => setFollowing((v) => !v)}
         >
-          {p().icon && <Icon name={following() ? 'check' : 'plus'} size={16} />}
-          {following() ? 'Following' : 'Follow'}
+          <span style={{ display: 'grid', gap: 'inherit' }}>
+            <For each={[false, true]}>
+              {(active) => (
+                <span
+                  style={{
+                    'grid-area': '1 / 1',
+                    'justify-self': 'center',
+                    display: 'inline-flex',
+                    'align-items': 'center',
+                    gap: 'inherit',
+                    visibility: following() === active ? 'visible' : 'hidden',
+                  }}
+                >
+                  {p().icon && <Icon name={active ? 'check' : 'plus'} size={16} />}
+                  {active ? 'Following' : 'Follow'}
+                </span>
+              )}
+            </For>
+          </span>
         </Button>
       )
     },
@@ -24,19 +42,29 @@ export const actions = {
       example(
         `<Button
   tone="${p.tone}"
-  size="${p.size}"${flag('disabled', p.disabled)}
+  size="${p.size}"${flag('loading', p.loading)}${flag('disabled', p.disabled)}
   aria-pressed={following() ? "true" : "false"}
   onClick={() => setFollowing(v => !v)}
->${p.icon ? '\n  <Icon name={following() ? "check" : "plus"} size={16} />' : ''}
-  {following() ? "Following" : "Follow"}
+>
+  <span style={{ display: "grid", gap: "inherit" }}>
+    <For each={[false, true]}>{active => (
+      <span style={{
+        "grid-area": "1 / 1", "justify-self": "center",
+        display: "inline-flex", "align-items": "center", gap: "inherit",
+        visibility: following() === active ? "visible" : "hidden"
+      }}>${p.icon ? '\n        <Icon name={active ? "check" : "plus"} size={16} />' : ''}
+        {active ? "Following" : "Follow"}
+      </span>
+    )}</For>
+  </span>
 </Button>`,
         'const [following, setFollowing] = createSignal(false)',
       ),
-    'Reserve primary for the main action. Use secondary for an alternative, or ghost for a quieter action in a toolbar. The default type is button. Set type="submit" to send a form.',
+    'Reserve primary for the main action. Use secondary for an alternative, or ghost for a quieter action in a toolbar. Set loading during a request to keep the label width and block repeat clicks. The default type is button. Set type="submit" to send a form.',
     'Enter or Space activates a focused button.',
   ),
   IconButton: demo(
-    { tone: ['secondary', 'ghost', 'primary'], size: sizes, disabled: false },
+    { tone: ['secondary', 'ghost', 'primary'], size: sizes, loading: false, disabled: false },
     (p) => {
       const [saved, setSaved] = createSignal(false)
       return (
@@ -46,6 +74,7 @@ export const actions = {
           aria-pressed={saved() ? 'true' : 'false'}
           tone={p().tone}
           size={p().size}
+          loading={p().loading}
           disabled={p().disabled}
           onClick={() => setSaved((v) => !v)}
         />
@@ -57,7 +86,7 @@ export const actions = {
   icon={saved() ? "check" : "star"}
   label="Favorite"
   tone="${p.tone}"
-  size="${p.size}"${flag('disabled', p.disabled)}
+  size="${p.size}"${flag('loading', p.loading)}${flag('disabled', p.disabled)}
   aria-pressed={saved() ? "true" : "false"}
   onClick={() => setSaved(v => !v)}
 />`,

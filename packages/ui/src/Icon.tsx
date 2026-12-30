@@ -23,7 +23,9 @@ const paths = {
   info: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM12 11v6m0-10v.2',
   success: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM7.5 12l3 3 6-6',
   danger: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM12 7v6m0 4v.2',
-  warning: 'M10.3 4a2 2 0 0 1 3.4 0l8.2 14a2 2 0 0 1-1.7 3H3.8a2 2 0 0 1-1.7-3ZM12 10v4m0 3v.2',
+  // Lift the apex and punctuation to balance the flat base against the round status icons.
+  warning:
+    'M10.25 2.55a2 2 0 0 1 3.5 0l8.5 15.5A2 2 0 0 1 20.5 21h-17a2 2 0 0 1-1.75-2.95ZM12 9v4m0 3.5v.2',
   copy: 'M10 9h9q2 0 2 2v8q0 2-2 2h-9q-2 0-2-2v-8q0-2 2-2ZM4 15H3V5q0-2 2-2h10v2',
   play: 'M6 4v16l14-8Z',
   trash: 'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15m-8 4v7m4-7v7',

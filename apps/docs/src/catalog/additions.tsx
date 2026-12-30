@@ -105,13 +105,19 @@ const [folder, setFolder] = createSignal("Inbox")`,
     'Focus the document and press Shift+F10. Right opens a submenu. Escape returns one level.',
   ),
   Resizable: demo(
-    { orientation: ['auto', 'horizontal', 'vertical'], collapsible: true, disabled: false },
+    {
+      orientation: ['auto', 'horizontal', 'vertical'],
+      snapToCenter: false,
+      collapsible: true,
+      disabled: false,
+    },
     (p) => {
       return (
         <div class="cat-wide">
           <Resizable
             label="Resize notes"
             orientation={p().orientation}
+            snapToCenter={p().snapToCenter}
             collapsible={p().collapsible}
             disabled={p().disabled}
             first={
@@ -138,11 +144,11 @@ const [folder, setFolder] = createSignal("Inbox")`,
       )
     },
     (p) =>
-      example(`<Resizable label="Resize notes" orientation="${p.orientation}"${flag('collapsible', p.collapsible)}${flag('disabled', p.disabled)}
+      example(`<Resizable label="Resize notes" orientation="${p.orientation}"${flag('snapToCenter', p.snapToCenter)}${flag('collapsible', p.collapsible)}${flag('disabled', p.disabled)}
   first={<div style={{padding:"1rem"}}><Text strong>Field notes</Text></div>}
   second={<div style={{padding:"1rem"}}><Text>Make the reading pane wider to compare line lengths.</Text></div>}
 />`),
-    'Drag the divider to redistribute space. Auto stacks the panes below 14rem of available width. Sizes are percentages. Use minSize for both panes and onSizeChange to track the first pane.',
+    'Drag the divider to redistribute space. Turn on Snap to center to split the panes evenly when you release near the midpoint. Auto stacks the panes below 14rem of available width. Sizes are percentages. Use minSize for both panes and onSizeChange to track the first pane.',
     'Focus the divider and use the arrow keys. Hold Shift for larger steps. Enter toggles the first pane when collapsible.',
   ),
 }

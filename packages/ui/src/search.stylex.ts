@@ -40,7 +40,13 @@ export const search = stylex.create({
     textAlign: 'end',
   },
   field: { position: 'relative', minWidth: 0 },
-  command: { paddingInlineStart: space.xxl },
+  command: { paddingInlineStart: 'calc(1rem + 16px)' },
+  commandOption: {
+    // Allow a hint to move below the label as a unit rather than shrink to a letter.
+    flexWrap: 'wrap',
+    rowGap: 0,
+    paddingInline: `min(${space.fieldInset}, 12px)`,
+  },
   commands: { maxHeight: 'min(18rem, 45dvh)', marginTop: space.sm },
   // Reserve the height of the unfiltered list while the command module arrives.
   loading: (count: number) => ({

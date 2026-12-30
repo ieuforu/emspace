@@ -10,9 +10,9 @@ const styles = stylex.create({
   list: {
     isolation: 'isolate',
     display: 'flex',
-    gap: {
+    '--ui-row-gap': {
       default: space.xs,
-      '@media (max-width: 24rem)': 0,
+      '@media (max-width: 24rem)': '0px',
       '@media (min-width: 30rem)': space.md,
     },
     overflowX: 'auto',
@@ -79,7 +79,7 @@ const styles = stylex.create({
     boxSizing: 'border-box',
     width: 'fit-content',
     padding: space.xs,
-    gap: space.hair,
+    '--ui-row-gap': space.hair,
     flexWrap: 'wrap',
     backgroundColor: color.surface,
     borderRadius: radius.md,
@@ -169,6 +169,7 @@ export function Tabs(props: TabsProps) {
           list = node
         }}
         role="tablist"
+        data-ui-button-row=""
         aria-label={props.label}
         {...stylex.attrs(styles.list, props.variant === 'compact' ? styles.compactList : null)}
         onKeyDown={navigate}

@@ -11,6 +11,7 @@ const { name, version } = JSON.parse(await readFile(join(root, 'packages/ui/pack
 const files = unzipSync(await readFile(join(root, 'dist', name + '-' + version + '-site.zip')))
 const prefix = (process.env.SITE_BASE || '/').replace(/\/$/, '')
 const mime = {
+  '.zip': 'application/zip',
   '.js': 'text/javascript',
   '.css': 'text/css',
   '.svg': 'image/svg+xml',
@@ -54,6 +55,8 @@ try {
     '/tokens',
     '/typography',
     '/motion',
+    '/craft',
+    '/agents',
     '/patterns',
     '/playground',
     '/projects',
@@ -76,6 +79,16 @@ try {
     } else {
       assert.equal(await page.locator('#site-nav [aria-current=page]').count(), 1, path)
     }
+    if (path === '/agents') {
+      const link = page.getByRole('link', { name: 'Download skill' })
+      const [download] = await Promise.all([page.waitForEvent('download'), link.click()])
+      assert.equal(download.suggestedFilename(), 'emspace-skill.zip')
+      const zip = await readFile(await download.path())
+      assert.ok(zip.equals(await readFile(join(root, 'dist/emspace-skill.zip'))))
+      const skill = unzipSync(zip)
+      assert.ok(skill['emspace/SKILL.md'])
+      assert.ok(skill['emspace/references/components/MultiSelect.md'])
+    }
     if (path === '/projects') {
       await page.setViewportSize({ width: 390, height: 844 })
       await page.getByRole('button', { name: 'Navigation' }).click()
@@ -95,7 +108,7 @@ try {
   await page.getByRole('link', { name: 'Back home' }).click()
   await page.waitForURL(base + '/')
   assert.deepEqual(errors, [])
-  console.log('Static ZIP passed: 9 routes, deep links, refresh and 404 recovery')
+  console.log('Static ZIP passed: 11 routes, deep links, refresh and 404 recovery')
 } finally {
   await browser.close()
   server.close()

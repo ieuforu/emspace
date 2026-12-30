@@ -1,0 +1,385 @@
+.cr-lab {
+  container: craft / inline-size;
+  --cr-guide: light-dark(#326fff, #8dbaff);
+}
+.cr-study {
+  display: grid;
+  grid-template-columns: 28% minmax(0, 1fr);
+  align-items: center;
+  gap: 7%;
+  padding-block: 36px;
+  border-top: 1px solid var(--ds-line);
+}
+.cr-info {
+  font: 500 14px/1.5 var(--ds-sans);
+}
+.cr-info h2 {
+  font-size: 23px;
+  font-weight: 580;
+  letter-spacing: -0.025em;
+  margin: 0;
+}
+.cr-info p {
+  margin: 8px 0 18px;
+  font-weight: 400;
+  color: var(--ds-muted);
+  text-wrap: pretty;
+}
+.cr-adjust {
+  display: grid;
+  margin-top: 6px;
+}
+.cr-adjust > span,
+.cr-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cr-adjust span span,
+.cr-pair figcaption span {
+  color: var(--ds-muted);
+  font: 12px/1.5 var(--ds-mono);
+}
+.cr-switch {
+  min-height: max(44px, 2rem);
+  cursor: pointer;
+  flex-direction: row-reverse;
+}
+.cr-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  background: var(--ds-soft);
+  border-radius: var(--ui-radius-lg);
+}
+.cr-pair figure {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-width: 0;
+  margin: 0;
+}
+.cr-pair figure + figure {
+  border-inline-start: 1px solid var(--ds-line);
+}
+.cr-pair figcaption {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 12px;
+  padding: 0 8px 22px;
+  font: 500 14px/1.5 var(--ds-sans);
+}
+.cr-specimen {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 12px;
+  padding-block: 34px 28px;
+}
+.cr-frame {
+  box-sizing: border-box;
+  /* Leave room for two 44px corners and two 16px insets at the extremes. */
+  width: min(100% - 12px, clamp(120px, 76%, 184px));
+  aspect-ratio: 1;
+  background: var(--ui-raised);
+  box-shadow:
+    0 0 0 1px var(--ui-line),
+    var(--ui-shadow-floating);
+}
+.cr-frame > div {
+  height: 100%;
+  overflow: hidden;
+}
+.cr-frame > div:empty {
+  background: var(--ui-accent);
+}
+.cr-frame svg {
+  display: block;
+  width: 100%;
+}
+.cr-large {
+  width: min(80%, 150px);
+}
+.cr-small {
+  width: 30px;
+  height: 30px;
+}
+.cr-timing .cr-specimen {
+  gap: 20px;
+  padding-block: 74px 38px;
+}
+.cr-tools {
+  --ui-row-gap: 8px;
+  align-items: center;
+  padding: 4px;
+  box-shadow:
+    0 0 0 1px var(--ui-line),
+    var(--ui-shadow-rest);
+  background: var(--ui-raised);
+  border-radius: calc(var(--ui-radius) + 4px);
+}
+.cr-tools button {
+  padding: 0;
+  width: max(44px, var(--ui-control-height));
+  min-height: 44px;
+  font:
+    20px/1 Georgia,
+    serif;
+}
+.cr-timing[data-targets='on'] .cr-tools button::before {
+  background: color-mix(in srgb, var(--cr-guide) 6%, transparent);
+  outline: 1px dashed color-mix(in srgb, var(--cr-guide) 60%, transparent);
+  outline-offset: -1px;
+}
+.cr-timing[data-targets='on'] .cr-tools button:is(:hover, :focus-visible)::before {
+  background: color-mix(in srgb, var(--cr-guide) 14%, transparent);
+  outline: 1px solid var(--cr-guide);
+}
+.cr-tools button[aria-pressed='true'] {
+  box-shadow: inset 0 -2px var(--ui-accent);
+}
+.cr-text {
+  font-size: 18px;
+  line-height: 1.5;
+}
+.cr-Bold {
+  font-weight: 700;
+}
+.cr-Italic {
+  font-style: italic;
+}
+.cr-Underline {
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
+}
+
+.cr-file {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  color: var(--ds-muted);
+  font: 13px/1.5 var(--ds-sans);
+}
+.cr-file svg {
+  width: 64px;
+  border-radius: var(--ui-radius);
+  box-shadow: var(--ui-shadow-rest);
+}
+/* Only the first specimen reproduces the old, fixed offset. */
+.cr-menus figure:first-child [role='menu']:is([data-starting-style], [data-ending-style]) {
+  translate: 0 calc(-0.5 * var(--ui-shift));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cr-menus[data-magnify='on'] {
+    --ui-shift: 24px;
+    --ui-menu: 640ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cr-study:has(.cr-menus) .cr-switch,
+  .cr-study:has(.cr-menus) p + p {
+    display: none;
+  }
+}
+
+.cr-reversal .cr-specimen {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 48px 8px 18px;
+  gap: 28px;
+}
+.cr-reversal [role='switch'] {
+  transform: scale(2);
+}
+.cr-trace {
+  width: min(88%, 200px);
+  color: var(--ds-muted);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cr-reversal {
+    --ui-move: 1000ms;
+    --ui-feedback: 600ms;
+  }
+  /* Keep the previous CSS motion on the reference thumb only. */
+  .cr-reversal figure:first-child [role='switch']::before {
+    translate: calc(var(--switch-shift) * var(--switch-end, 0)) 0;
+    transition-property: translate, background-color, scale;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cr-replay,
+  .cr-trace {
+    display: none;
+  }
+}
+/* Use the original outline only in the comparison. Both inherit Icon's live stroke. */
+.cr-study [data-original] [data-icon='warning'] path {
+  d: path('M10.3 4a2 2 0 0 1 3.4 0l8.2 14a2 2 0 0 1-1.7 3H3.8a2 2 0 0 1-1.7-3ZM12 10v4m0 3v.2');
+}
+.cr-notice {
+  margin-block: 8px 18px;
+}
+.cr-glyphs {
+  display: grid;
+  justify-items: center;
+  gap: 34px;
+  width: 100%;
+}
+.cr-magnifier {
+  position: relative;
+  width: min(70%, 148px);
+  aspect-ratio: 1;
+}
+.cr-magnifier > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.cr-circle-guide {
+  overflow: visible;
+  stroke: var(--cr-guide);
+  opacity: 0.7;
+}
+.cr-circle-guide > * {
+  vector-effect: non-scaling-stroke;
+}
+.cr-status-icons {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 2cqi, 18px);
+  height: 24px;
+}
+
+.cr-picker label {
+  display: grid;
+  gap: 8px;
+  font: 500 13px var(--ds-sans);
+  color: var(--ds-muted);
+}
+.cr-picker .cr-specimen {
+  padding-block: 48px;
+}
+.cr-picker select:not([data-picker]):focus {
+  outline: 2px solid light-dark(#144adb, #91b8ff);
+  outline-offset: 3px;
+}
+.cr-badges .cr-specimen {
+  grid-template-columns: minmax(0, 1fr);
+  padding-block: 48px;
+}
+.cr-column {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  width: min(7rem, 100% - 40px);
+  font: 400 14px/1.5 var(--ds-sans);
+  overflow-wrap: anywhere;
+}
+.cr-column strong {
+  font-size: clamp(15px, 5.5cqi, 17px);
+  font-weight: 580;
+  letter-spacing: var(--ui-script-tracking, -0.02em);
+}
+.cr-column > :last-child {
+  color: var(--ds-muted);
+}
+.cr-column[data-guides='on']::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  inset-block: -16px;
+  inset-inline-start: -1px;
+  width: 1px;
+  background: var(--cr-guide);
+  opacity: 0.6;
+}
+/* Keep the two columns readable when the user enlarges the root type. */
+@container craft (width < 16rem) {
+  .cr-badges {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cr-badges figure + figure {
+    border-inline-start: none;
+    border-top: 1px solid var(--ds-line);
+  }
+}
+
+@container craft (width < 800px) {
+  .cr-study {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    padding-block: 24px;
+  }
+  .cr-info p {
+    max-width: 58ch;
+  }
+  .cr-adjust {
+    margin-top: 0;
+  }
+}
+@container craft (width < 500px) {
+  .cr-pair figcaption {
+    flex-direction: column;
+    align-items: center;
+    padding-bottom: 16px;
+  }
+  .cr-specimen {
+    padding-block: 24px 18px;
+  }
+}
+@container craft (width < 400px) {
+  .cr-reversal [role='switch'] {
+    transform: scale(1.45);
+  }
+  .cr-timing,
+  .cr-menus {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cr-timing figure + figure,
+  .cr-menus figure + figure {
+    border-inline-start: none;
+    border-top: 1px solid var(--ds-line);
+  }
+  .cr-timing .cr-specimen {
+    padding-block: 54px 18px;
+    gap: 12px;
+  }
+}
+
+.cr-wrap .cr-specimen {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  min-height: 6rem;
+  padding-block: 48px 22px;
+}
+.cr-topics {
+  width: min(100% - 24px, var(--cr-field));
+}
+/* Replay the former flex layout without duplicating the combobox behavior. */
+.cr-wrap figure:first-child [data-slot='combobox-chips'] {
+  padding-inline-end: 0.25rem;
+}
+.cr-wrap figure:first-child [data-slot='combobox-chips'] > div:has(> input) {
+  display: contents;
+}
+.cr-wrap figure:first-child input[role='combobox'] {
+  flex: 1 1 5rem;
+  padding-inline-start: 0.25rem;
+}
+@container craft (width < 690px) {
+  .cr-wrap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cr-wrap figure + figure {
+    border-inline-start: none;
+    border-top: 1px solid var(--ds-line);
+  }
+  .cr-wrap .cr-specimen {
+    min-height: 0;
+    padding-block: 26px;
+  }
+}

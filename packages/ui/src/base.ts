@@ -146,7 +146,9 @@ export const feedback = stylex.create({
       default: `${motion.ease}, ${motion.ease}, ${motion.ease}, ${motion.ease}, ${motion.spring}`,
       ':active': motion.ease,
     },
-    transform: { default: 'none', ':active:not(:disabled)': `scale(${motion.scale})` },
+    // Scale the distance from rest, so a scale of 1 still disables every press.
+    '--ui-pressed-scale': `calc(1 - (1 - ${motion.scale}) * var(--ui-press-factor, 1))`,
+    transform: { default: 'none', ':active:not(:disabled)': 'scale(var(--ui-pressed-scale))' },
   },
 })
 
@@ -196,6 +198,7 @@ export const control = stylex.create({
     },
   },
   sm: {
+    '--ui-press-factor': '1.2',
     minHeight: height.sm,
     fontSize: 'max(0.75rem, var(--ui-control-size) - 0.0625rem)',
     paddingBlock: space.hair,
@@ -203,6 +206,7 @@ export const control = stylex.create({
     borderRadius: radius.sm,
   },
   lg: {
+    '--ui-press-factor': '0.8',
     minHeight: height.lg,
     paddingInline: 'calc(var(--ui-control-padding) + 0.25rem)',
     fontSize: 'calc(var(--ui-control-size) + 0.0625rem)',
@@ -278,20 +282,20 @@ export const field = stylex.create({
     boxShadow: {
       default: 'inset 0 0 0 1px ' + color.stroke + ', ' + shadow.well,
       '@media (hover:hover)': {
-        ':hover:not(:focus):not(:disabled):not([aria-invalid="true"])':
+        ':hover:not(:focus-within):not(:disabled):not([data-disabled]):not([aria-invalid="true"])':
           'inset 0 0 0 1px ' + color.edge + ', ' + shadow.well,
       },
-      ':is([aria-invalid="true"]):not(:focus)': 'inset 0 0 0 1px ' + color.danger,
-      ':focus':
+      ':is([aria-invalid="true"]):not(:focus-within)': 'inset 0 0 0 1px ' + color.danger,
+      ':focus-within':
         'inset 0 0 0 1px var(--field-ring), 0 0 0 3px color-mix(in oklab, var(--field-ring) 18%, transparent)',
     },
     // System colors suppress shadows. Retain a real outline for that case.
     outlineStyle: 'none',
     '@media (forced-colors: active)': {
       outlineStyle: 'solid',
-      outlineColor: { default: 'CanvasText', ':focus': 'Highlight' },
-      outlineWidth: { default: '1px', ':focus': '2px' },
-      outlineOffset: { default: '-1px', ':focus': '2px' },
+      outlineColor: { default: 'CanvasText', ':focus-within': 'Highlight' },
+      outlineWidth: { default: '1px', ':focus-within': '2px' },
+      outlineOffset: { default: '-1px', ':focus-within': '2px' },
     },
     color: { default: color.text, '::placeholder': color.muted, ':disabled': color.disabled },
     opacity: { ':disabled': 1 },

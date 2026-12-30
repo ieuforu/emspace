@@ -1,3 +1,4 @@
+import { Switch } from './Switch'
 import { render } from '@solidjs/testing-library'
 import { createSignal, flush } from 'solid-js'
 import { expect, test, vi } from 'vitest'
@@ -72,4 +73,55 @@ test('An exit waits for translation after fading, ignoring unrelated transitions
   expect(hide).not.toHaveBeenCalled()
   slide.resolve()
   await vi.waitFor(() => expect(hide).toHaveBeenCalledOnce())
+})
+
+test('A Switch keeps moving briefly after reversal while the native value changes immediately', () => {
+  let frame: FrameRequestCallback | undefined
+  const clock = vi.spyOn(performance, 'now').mockReturnValue(0)
+  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+    frame = callback
+    return 1
+  })
+  vi.stubGlobal('cancelAnimationFrame', () => {
+    frame = undefined
+  })
+  const track = vi.fn()
+  try {
+    const { container, unmount } = render(() => (
+      <form>
+        <Switch name="sync" ref={track} aria-label="Sync" />
+      </form>
+    ))
+    const el = container.querySelector('input')!
+    expect(track).toHaveBeenCalledWith(el)
+    vi.stubGlobal('getComputedStyle', () => ({ transitionDuration: '0.2s, 0.12s' }))
+    const position = () => Number(el.style.getPropertyValue('--switch-progress'))
+    el.click()
+    expect(new FormData(el.form!).has('sync')).toBe(true)
+    frame?.(32)
+    const before = position()
+    expect(before).toBeGreaterThan(0)
+    expect(before).toBeLessThan(1)
+    el.click()
+    expect(new FormData(el.form!).has('sync')).toBe(false)
+    expect(position()).toBe(before)
+    frame?.(40)
+    expect(position()).toBeGreaterThan(before)
+    frame?.(104)
+    expect(position()).toBeLessThan(before)
+    for (let i = 1; i <= 10; i++) frame?.(104 + i * 64)
+    expect(el.style.getPropertyValue('--switch-progress')).toBe('')
+    el.click()
+    el.form!.reset()
+    expect(el.checked).toBe(false)
+    frame?.(120)
+    expect(el.style.getPropertyValue('--switch-progress')).toBe('')
+    el.click()
+    expect(frame).toBeDefined()
+    unmount()
+    expect(frame).toBeUndefined()
+  } finally {
+    clock.mockRestore()
+    vi.unstubAllGlobals()
+  }
 })

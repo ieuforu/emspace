@@ -1,0 +1,40 @@
+.cr-drag .cr-specimen {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 28px clamp(14px, 2cqi, 26px) 14px;
+}
+.cr-split {
+  width: 100%;
+  font: 500 14px/1.5 var(--ds-sans);
+}
+.cr-split [data-slot='resizable'] {
+  height: 144px;
+  margin-block-end: 16px;
+}
+.cr-pane {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--ds-ink);
+  font: 12px var(--ds-mono);
+}
+.cr-hatch {
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent 0px 5px,
+    color-mix(in srgb, var(--ds-ink) 6%, transparent) 5px 6px
+  );
+}
+/* Keep the left sample at its resting size while dragging. */
+.cr-drag figure:first-child [role='separator'] > span,
+.cr-drag figure:first-child input::-webkit-slider-thumb {
+  scale: none;
+}
+@container craft (width < 500px) {
+  .cr-drag {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cr-drag figure + figure {
+    border-inline-start: none;
+    border-top: 1px solid var(--ds-line);
+  }
+}

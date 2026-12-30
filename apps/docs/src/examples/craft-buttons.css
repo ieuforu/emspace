@@ -1,0 +1,61 @@
+.cr-press .cr-specimen {
+  gap: 20px;
+}
+.cr-rest {
+  position: relative;
+  display: grid;
+  width: min(8rem, 100% - 24px);
+}
+.cr-press:is([data-held], :has(button:active)) .cr-rest::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px dashed var(--cr-guide);
+  border-radius: var(--ui-radius);
+  pointer-events: none;
+}
+.cr-rest:last-child::before {
+  border-radius: calc(var(--ui-radius) + 0.25rem);
+}
+.cr-press figure:first-child button {
+  --ui-press-factor: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cr-press[data-magnify] {
+    --ui-press-scale: 0.875;
+  }
+  /* Mirror one real press across all six examples. */
+  .cr-press:is([data-held], :has(button:active)) button {
+    transform: scale(var(--ui-pressed-scale));
+    transition-duration: var(--ui-press);
+    transition-timing-function: ease-out;
+  }
+}
+.cr-loading .cr-specimen {
+  padding: 54px 12px;
+}
+.cr-loading button {
+  max-width: 100%;
+}
+@container craft (width < 17rem) {
+  .cr-loading {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cr-loading figure + figure {
+    border-inline-start: none;
+    border-top: 1px solid var(--ds-line);
+  }
+  .cr-loading .cr-specimen {
+    padding-block: 26px;
+  }
+}
+
+@container craft (width < 16rem) {
+  .cr-press {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cr-press figure + figure {
+    border-inline-start: none;
+    border-top: 1px solid var(--ds-line);
+  }
+}

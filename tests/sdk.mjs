@@ -13,9 +13,27 @@ export async function checkSdk(page, name, audit, visiblePanel) {
     await page.getByRole('combobox', { name: 'Period', exact: true }).selectOption('Q1 2024')
     const trigger = stage.getByRole('button', { name: /^Due date,/ })
     const due = stage.locator('input[name="due"]')
-    await trigger.click()
     const calendar = stage.getByRole('dialog')
-    await visiblePanel(calendar)
+    // A cold dev server must already have the panel styles before the lazy
+    // calendar module triggers a StyleX update.
+    const styles = Promise.withResolvers()
+    if (process.env.USE_DEV_SERVER) {
+      await page.route(
+        /\/virtual:stylex\.css\?/,
+        async (route) => {
+          await styles.promise
+          await route.continue()
+        },
+        { times: 1 },
+      )
+    }
+    try {
+      await trigger.click()
+      await visiblePanel(calendar)
+      assert.equal(await calendar.evaluate((el) => el.offsetWidth), 304, 'Calendar first open')
+    } finally {
+      styles.resolve()
+    }
     await stage.locator('[data-date="2024-01-31"]:focus').waitFor()
     assert.equal(await calendar.getByRole('gridcell').count(), 42)
     assert.equal(
@@ -82,6 +100,14 @@ export async function checkSdk(page, name, audit, visiblePanel) {
         .locator('input[type=hidden][name=topics]')
         .evaluateAll((nodes) => nodes.filter((n) => !n.disabled).map((n) => n.value))
     assert.deepEqual(await values(), ['design', 'product'])
+    const chips = stage.locator('[data-slot="combobox-chips"]')
+    const shadow = () =>
+      chips.evaluate(async (el) => {
+        await Promise.allSettled(el.getAnimations().map((a) => a.finished))
+        return getComputedStyle(el).boxShadow
+      })
+    await box.focus()
+    assert.match(await shadow(), /0px 0px 0px 3px/)
     await box.fill('wri')
     await role('option', 'Writing').waitFor()
     // The SDK mounts the options one frame before the fade-in starts.
@@ -112,6 +138,10 @@ export async function checkSdk(page, name, audit, visiblePanel) {
     await waitClosed()
     await toggleDisabled()
     assert.ok(await box.isDisabled())
+    await page.mouse.move(0, 0)
+    const disabled = await shadow()
+    await chips.hover()
+    assert.equal(await shadow(), disabled)
     assert.deepEqual(await values(), [])
     await toggleDisabled()
     assert.deepEqual(await values(), ['product'])

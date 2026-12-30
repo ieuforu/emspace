@@ -43,10 +43,44 @@ export async function checkCatalog(page, name, visiblePanel) {
   if (name === 'Resizable')
     await stage.locator('[data-slot="resizable"][data-orientation="horizontal"]').waitFor()
   if (name === 'Button' || name === 'IconButton') {
-    await stage.getByRole('button').press('Space')
-    assert.equal(await stage.getByRole('button').getAttribute('aria-pressed'), 'true')
+    const action = stage.getByRole('button')
+    // Compare layout independently of the press and release transforms.
+    const size = () => action.evaluate((el) => [el.offsetWidth, el.offsetHeight])
+    const before = await size()
+    await action.press('Space')
+    assert.equal(await action.getAttribute('aria-pressed'), 'true')
+    assert.deepEqual(await size(), before, name + ' changed size on toggle')
+    await toggle('Loading')
+    assert.equal(await action.getAttribute('aria-busy'), 'true')
+    assert.deepEqual(await size(), before)
+    await action.press('Enter')
+    assert.equal(await action.getAttribute('aria-pressed'), 'true')
+    await toggle('Loading')
+    assert.equal(await action.getAttribute('aria-busy'), null)
     await toggle('Disabled')
-    assert.ok(await stage.getByRole('button').isDisabled())
+    assert.ok(await action.isDisabled())
+  }
+  if (name === 'Input') {
+    const type = settings.getByRole('combobox', { name: 'Type' })
+    const ring = () => type.evaluate((el) => getComputedStyle(el).outlineStyle)
+    await type.click()
+    await key('Escape')
+    await focused(type)
+    assert.equal(await ring(), 'none')
+    await key('Tab')
+    await key('Shift+Tab')
+    await focused(type)
+    assert.equal(await ring(), 'solid')
+    await type.click()
+    assert.equal(await ring(), 'none')
+    await key('Escape')
+    await settings
+      .locator('label')
+      .first()
+      .click({ position: { x: 5, y: 10 } })
+    await key('Escape')
+    await focused(type)
+    assert.equal(await ring(), 'none')
   }
   if (['Input', 'Field', 'Label', 'Textarea'].includes(name)) {
     const field = stage.getByRole('textbox')
@@ -112,8 +146,13 @@ export async function checkCatalog(page, name, visiblePanel) {
     await stage.getByText('王明', { exact: true }).waitFor()
   }
   if (name === 'Badge') {
-    await settings.locator('select').selectOption('danger')
-    await stage.getByText('Rejected').waitFor()
+    await settings.getByRole('combobox', { name: 'Tone' }).selectOption('danger')
+    const badge = stage.getByText('Rejected')
+    const start = () => badge.evaluate((el) => getComputedStyle(el).marginInlineStart)
+    assert.equal(await start(), '0px')
+    await settings.getByRole('combobox', { name: 'Align' }).selectOption('text')
+    assert.equal(await start(), '-8px')
+    assert.equal(await badge.getAttribute('align'), null)
   }
   if (name === 'Alert') {
     await settings.getByRole('combobox', { name: 'Tone' }).selectOption('danger')
@@ -185,6 +224,13 @@ export async function checkCatalog(page, name, visiblePanel) {
     await trigger.press('Enter')
     const panel = stage.getByRole('dialog')
     await visiblePanel(panel)
+    if (name === 'Popover') {
+      const gutter = await panel.evaluate((el) => {
+        const box = el.getBoundingClientRect()
+        return Math.min(box.left, document.documentElement.clientWidth - box.right)
+      })
+      assert.ok(gutter >= 7.5, 'Popover should leave room for its shadow')
+    }
     if (name === 'Dialog') await focused(button('Cancel'))
     if (name === 'Drawer') {
       const input = role('textbox', 'Display name')
@@ -207,6 +253,19 @@ export async function checkCatalog(page, name, visiblePanel) {
   }
   if (name === 'Tooltip') {
     const favorite = button('Favorite')
+    const complete = button('Complete')
+    await favorite.scrollIntoViewIfNeeded()
+    const left = await favorite.boundingBox()
+    const right = await complete.boundingBox()
+    const mid = (left.x + left.width + right.x) / 2
+    // Click inside the visual gap, near the rounded corners of both buttons.
+    assert.ok(right.x - left.x - left.width >= 8)
+    await page.mouse.click(mid - 2, left.y + 2)
+    assert.equal(await favorite.getAttribute('aria-pressed'), 'true')
+    assert.equal(await complete.getAttribute('aria-pressed'), 'false')
+    await page.mouse.click(mid + 2, left.y + 2)
+    assert.equal(await complete.getAttribute('aria-pressed'), 'true')
+    await complete.focus()
     await favorite.focus()
     await visiblePanel(stage.getByRole('tooltip'))
     await key('Escape')
@@ -223,6 +282,26 @@ export async function checkCatalog(page, name, visiblePanel) {
     )
   }
   if (name === 'Tabs') {
+    const viewport = page.viewportSize()
+    await page.setViewportSize({ ...viewport, width: 960 })
+    const list = stage.getByRole('tablist')
+    await list.scrollIntoViewIfNeeded()
+    for (const dir of ['rtl', 'ltr']) {
+      await list.evaluate((el, dir) => (el.dir = dir), dir)
+      const tabs = await list.getByRole('tab').all()
+      const [left, right] = (await Promise.all(tabs.map((tab) => tab.boundingBox()))).sort(
+        (a, b) => a.x - b.x,
+      )
+      const gap = right.x - left.x - left.width
+      assert.ok(gap >= 10)
+      const mid = right.x - gap / 2
+      await page.mouse.click(mid + 2, left.y + 3)
+      assert.equal(await tabs[1].getAttribute('aria-selected'), 'true')
+      await page.mouse.click(mid - 2, left.y + 3)
+      assert.equal(await tabs[dir === 'ltr' ? 0 : 2].getAttribute('aria-selected'), 'true')
+    }
+    await list.evaluate((el) => el.removeAttribute('dir'))
+    await page.setViewportSize(viewport)
     await toggle('Disable shared')
     assert.ok(await role('tab', 'Shared').isDisabled())
     await role('tab', 'Files').press('ArrowRight')
@@ -276,6 +355,13 @@ export async function checkTouchCatalog(browser, root) {
     await tab.tap()
     assert.equal(await tab.getAttribute('aria-selected'), 'true')
     await select('MultiSelect')
+    const input = await stage.getByRole('combobox', { name: 'Topics' }).boundingBox()
+    const trigger = stage.getByRole('button', { name: 'Show Topics' })
+    await size(trigger, 32)
+    const arrow = await trigger.boundingBox()
+    assert.ok(
+      arrow.x > input.x && Math.abs(arrow.y + arrow.height / 2 - input.y - input.height / 2) < 1,
+    )
     const remove = stage.getByRole('button', { name: 'Remove Design' })
     await size(remove, 32)
     await remove.tap()

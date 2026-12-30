@@ -1,0 +1,4 @@
+interface:
+  display_name: "Emspace · 分寸"
+  short_description: "Build Solid 2 interfaces with Emspace components and tokens"
+  default_prompt: "Use $emspace to build a responsive Solid 2 interface using the project’s existing theme and interaction patterns."

@@ -394,7 +394,9 @@ function Forms() {
           )}
         </Field>
         <div {...stylex.attrs(styles.between)}>
-          <Badge tone="accent">{channel()}</Badge>
+          <Badge tone="accent" align="text">
+            {channel()}
+          </Badge>
           <Button
             tone="secondary"
             size="sm"

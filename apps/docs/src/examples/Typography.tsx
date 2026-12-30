@@ -1,4 +1,5 @@
 import { createMemo, createSignal, For, onSettled } from 'solid-js'
+import { paths } from '../router'
 import { createClipboard } from '../studio/theme'
 import {
   Button,
@@ -30,10 +31,10 @@ const stories = {
   mixed: {
     lang: 'zh-CN',
     title: '去东港的 Local 03',
-    intro: '站牌上，「东港」下面印着 Donggang。慢车 06:18 发车，全程 38 km。',
+    intro: '「东港」下面印着Donggang。慢车06:18发车，全程 38 km。',
     heading: '12A，靠海的座位',
-    body: '检票员用铅笔在票背画了一条线，从 North Pier 到东港。过了第 3 个隧道，左边就是海。他在隧道口点了一个小圆点，写下「Look left」。',
-    end: '07:48 到站。我把这张票夹进了随身的 Field Notes 里。',
+    body: '检票员用铅笔在票背画了一条线，从North Pier到东港。过了第3个隧道，左边就是海。他在隧道口点了一个小圆点，写下「Look left」。',
+    end: '07:48到站。我把这张票夹进了随身的Field Notes里。',
     ...readingScale.cjk,
   },
   en: {
@@ -204,6 +205,11 @@ ${content}
             Reset
           </Button>
         </div>
+        {language() === 'mixed' ? (
+          <a class="ds-anchor" href={paths.craft() + '#cr-type'}>
+            Compare mixed scripts <Icon name="arrowRight" size={16} />
+          </a>
+        ) : null}
       </div>
       <Feedback />
     </div>

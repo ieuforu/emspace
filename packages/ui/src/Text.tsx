@@ -27,6 +27,7 @@ export function Text(props: TextProps) {
   return (
     <span
       {...rest}
+      data-ui-text={props.variant === 'code' ? 'code' : ''}
       {...stylex.attrs(
         props.variant ? typography[props.variant] : sizes[props.size ?? 'md'],
         feedback.paint,

@@ -58,6 +58,7 @@ export default function Components() {
       </nav>
       <nav class="ds-mobile-directory" aria-label="Quick navigation">
         <select
+          data-picker=""
           aria-label="Choose component"
           value={current().name}
           onChange={(e) => navigate(componentLink(e.currentTarget.value))}

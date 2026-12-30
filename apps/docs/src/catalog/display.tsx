@@ -51,10 +51,30 @@ export const displays = {
     'Pass a full name for the accessible label and fallback initials. If src fails to load, the initials remain visible. Set decorative when the name is already shown alongside the image.',
   ),
   Badge: demo(
-    { tone: ['success', 'neutral', 'accent', 'info', 'warning', 'danger'] },
-    (p) => <Badge tone={p().tone}>{badgeText[p().tone]}</Badge>,
-    (p) => example(`<Badge tone="${p.tone}">${badgeText[p.tone]}</Badge>`),
-    'Use a short description of the status. The text should carry its full meaning in grayscale. Use a button for a status that can be changed directly.',
+    { tone: ['success', 'neutral', 'accent', 'info', 'warning', 'danger'], align: ['box', 'text'] },
+    (p) => (
+      <div
+        class="cat-stack"
+        style={{
+          'justify-items': 'start',
+          padding: '0.5rem',
+          width: '11rem',
+          'box-sizing': 'border-box',
+        }}
+      >
+        <Text strong>Coastal light</Text>
+        <Badge tone={p().tone} align={p().align}>
+          {badgeText[p().tone]}
+        </Badge>
+      </div>
+    ),
+    (p) =>
+      example(`<div style={{ display: "grid", "justify-items": "start", gap: "8px", padding: "0.5rem",
+  width: "min(100%, 11rem)", "box-sizing": "border-box" }}>
+  <Text strong>Coastal light</Text>
+  <Badge tone="${p.tone}" align="${p.align}">${badgeText[p.tone]}</Badge>
+</div>`),
+    'Use a short status that makes sense without color. At the start of a column, align="text" lets the background extend into the gutter. Keep box alignment for badges in a row.',
   ),
   Card: demo(
     { tone: ['raised', 'inset'], pad: true },

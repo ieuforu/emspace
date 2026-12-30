@@ -14,7 +14,7 @@ import {
 } from '@ui-sdk/solid/combobox'
 import { Icon } from './Icon'
 import type { ComboOption } from './Combobox'
-import { control, field, popover } from './base'
+import { control, feedback, field, popover } from './base'
 import { search } from './search.stylex'
 import { color, font, radius, space } from './tokens.stylex'
 
@@ -25,18 +25,30 @@ const styles = stylex.create({
     gap: space.xs,
     flexWrap: 'wrap',
     width: '100%',
-    padding: space.xs,
-    backgroundColor: color.raised,
-    ':focus-within': { outline: '2px solid ' + color.accent, outlineOffset: 1 },
+    '--chip-target': { default: '1.5rem', '@media (pointer: coarse)': 'max(32px, 1.5rem)' },
+    paddingBlock: 'clamp(0.125rem, (var(--ui-control-height) - 1.5rem) / 2, 0.25rem)',
+    paddingInlineStart: space.xs,
+    // Match the center of the Combobox chevron while retaining the larger touch target.
+    paddingInlineEnd: `max(${space.xs}, ${space.fieldInset} + 8px - var(--chip-target) / 2)`,
     ':is([data-disabled])': { opacity: 0.55 },
   },
+  // The trigger and search field wrap together, even between two chip widths.
+  entry: {
+    display: 'flex',
+    flex: `1 1 calc(5rem + var(--chip-target) + ${space.xs})`,
+    alignItems: 'center',
+    minWidth: 0,
+    gap: space.xs,
+  },
   input: {
-    flex: '1 1 5rem',
+    flex: 1,
+    paddingBlock: 0,
     width: 0,
     minWidth: 0,
     font: 'inherit',
     fontSize: { default: '1rem', '@media (pointer:fine)': font.control },
-    paddingInline: space.xs,
+    paddingInlineStart: `calc(${space.fieldInset} - ${space.xs})`,
+    paddingInlineEnd: space.xs,
     minHeight: '1.5rem',
     outline: 'none',
     borderWidth: 0,
@@ -62,8 +74,8 @@ const styles = stylex.create({
     placeItems: 'center',
     cursor: 'pointer',
     padding: 0,
-    width: { default: '1.5rem', '@media (pointer: coarse)': 'max(32px, 1.5rem)' },
-    height: { default: '1.5rem', '@media (pointer: coarse)': 'max(32px, 1.5rem)' },
+    width: 'var(--chip-target)',
+    height: 'var(--chip-target)',
     borderRadius: radius.xs,
     flexShrink: 0,
     borderWidth: 0,
@@ -106,7 +118,7 @@ export function MultiSelect(props: MultiSelectProps) {
       <ComboboxChips
         data-disabled={props.disabled ? '' : undefined}
         aria-invalid={props['aria-invalid']}
-        {...stylex.attrs(control.base, field.base, styles.field, props.xstyle)}
+        {...stylex.attrs(control.base, feedback.paint, field.base, styles.field, props.xstyle)}
       >
         <For each={props.value}>
           {(key) => (
@@ -121,20 +133,22 @@ export function MultiSelect(props: MultiSelectProps) {
             </ComboboxChip>
           )}
         </For>
-        <ComboboxInput
-          id={props.id}
-          aria-label={props.label}
-          aria-invalid={props['aria-invalid']}
-          aria-describedby={props['aria-describedby']}
-          placeholder={props.placeholder ?? 'Search…'}
-          {...stylex.attrs(styles.input)}
-        />
-        <ComboboxTrigger
-          aria-label={'Show ' + props.label}
-          {...stylex.attrs(control.focus, styles.icon)}
-        >
-          <Icon name="chevronDown" size={16} />
-        </ComboboxTrigger>
+        <div {...stylex.attrs(styles.entry)}>
+          <ComboboxInput
+            id={props.id}
+            aria-label={props.label}
+            aria-invalid={props['aria-invalid']}
+            aria-describedby={props['aria-describedby']}
+            placeholder={props.placeholder ?? 'Search…'}
+            {...stylex.attrs(styles.input)}
+          />
+          <ComboboxTrigger
+            aria-label={'Show ' + props.label}
+            {...stylex.attrs(control.focus, styles.icon)}
+          >
+            <Icon name="chevronDown" size={16} />
+          </ComboboxTrigger>
+        </div>
       </ComboboxChips>
       <ComboboxContent
         align="start"

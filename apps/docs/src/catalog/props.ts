@@ -6,6 +6,7 @@ type Row<K extends ComponentName> = readonly [prop: Property<K>, type: string, i
 
 // Keep the short reference tied to the public components. A removed or renamed
 // property fails the build instead of silently leaving a stale documentation row.
+const loading = ['loading', 'boolean', 'false'] as const
 const disabled = ['disabled', 'boolean', 'false'] as const
 const required = ['required', 'boolean', 'false'] as const
 const label = ['label', 'string', 'Required'] as const
@@ -33,10 +34,18 @@ export const properties = {
   Button: [
     ['tone', tone, "'primary'"],
     size,
+    loading,
     ['type', "'button' | 'submit' | 'reset'", "'button'"],
     disabled,
   ],
-  IconButton: [['icon', 'IconName', 'Required'], label, ['tone', tone, "'ghost'"], size, disabled],
+  IconButton: [
+    ['icon', 'IconName', 'Required'],
+    label,
+    ['tone', tone, "'ghost'"],
+    size,
+    loading,
+    disabled,
+  ],
   Input: [
     ['type', "'text' | 'email' | 'password' | 'search' | 'tel' | 'url' | 'number'", "'text'"],
     placeholder,
@@ -93,6 +102,7 @@ export const properties = {
     ['orientation', "'horizontal' | 'vertical' | 'auto'", "'horizontal'"],
     ['defaultSize', 'number', '40'],
     ['minSize', 'number', '20'],
+    ['snapToCenter', 'boolean', 'false'],
     ['collapsible', 'boolean', 'false'],
     disabled,
     ['onSizeChange', '(percent: number) => void'],
@@ -111,6 +121,7 @@ export const properties = {
     ['min', 'number', '0'],
     ['max', 'number', '100'],
     ['step', "number | 'any'", '1'],
+    ['list', 'string'],
     ['onInput', 'Input handler'],
     disabled,
   ],
@@ -135,6 +146,7 @@ export const properties = {
     ['decorative', 'boolean', 'false'],
   ],
   Badge: [
+    ['align', "'box' | 'text'", "'box'"],
     ['tone', "'neutral' | 'accent' | 'info' | 'success' | 'warning' | 'danger'", "'neutral'"],
   ],
   Card: [

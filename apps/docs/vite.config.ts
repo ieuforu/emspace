@@ -8,6 +8,23 @@ export default defineConfig({
   base: process.env.SITE_BASE || '/',
   resolve: { alias },
   plugins: [
+    {
+      name: 'emspace-skill',
+      configureServer(server) {
+        server.middlewares.use(async (req, res, next) => {
+          if (req.url?.split('?')[0] !== server.config.base + 'emspace-skill.zip') return next()
+          try {
+            const { createSkill } = await server.ssrLoadModule('/skill.ts')
+            const data = await createSkill()
+            res.setHeader('Content-Type', 'application/zip')
+            res.setHeader('Cache-Control', 'no-store')
+            res.end(data)
+          } catch (error) {
+            next(error)
+          }
+        })
+      },
+    },
     // Extract styles before Solid compiles JSX.
     stylex.vite({
       aliases: stylexAliases,
@@ -31,6 +48,9 @@ export default defineConfig({
   },
   server: {
     port: 3000,
+    // Collect the calendar's StyleX rules before its first open. Server-side
+    // warmup keeps the calendar code out of the initial browser requests.
+    warmup: { ssrFiles: ['../../packages/ui/src/DatePickerCalendar.tsx'] },
   },
   build: {
     target: 'esnext',

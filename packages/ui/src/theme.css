@@ -108,6 +108,38 @@
     --ui-script-leading: 1.25;
   }
 
+  /* Split each horizontal gap between its neighbours. Keep the outer edges
+     flush so the last target never lengthens a scrollable tab list. */
+  :where([data-ui-button-row]) {
+    display: flex;
+    --ui-row-gap: 0.5rem;
+    gap: var(--ui-row-gap);
+  }
+  :where([data-ui-button-row] > *) {
+    --ui-row-start: calc(var(--ui-row-gap) / -2);
+    --ui-row-end: calc(var(--ui-row-gap) / -2);
+  }
+  :where([data-ui-button-row] > :first-child) {
+    --ui-row-start: 0px;
+  }
+  :where([data-ui-button-row] > :last-child) {
+    --ui-row-end: 0px;
+  }
+  :where([data-ui-button-row] > button, [data-ui-button-row] > [data-ui-tooltip-anchor] > button) {
+    position: relative;
+    /* Scaling the target itself can lose a release at the seam. */
+    --ui-press-scale: 1;
+  }
+  :where(
+    [data-ui-button-row] > button,
+    [data-ui-button-row] > [data-ui-tooltip-anchor] > button
+  )::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline: var(--ui-row-start) var(--ui-row-end);
+  }
+
   /* Opt in on a reading column. Keep the rules off controls, cards, and
      headings embedded in interactive examples. */
   :where([data-ui-prose]) {
@@ -123,6 +155,8 @@
     max-inline-size: var(--ui-measure, 38em);
     max-inline-size: var(--ui-measure, 38ic);
     line-height: var(--ui-leading, 1.75);
+  }
+  :where(:is([data-ui-prose], [data-ui-text]):is(:lang(zh), :lang(ja), :lang(ko))) {
     line-break: strict;
     text-spacing-trim: trim-start;
     text-autospace: normal;
@@ -164,6 +198,14 @@
   }
   :where([data-ui-prose] > :is(h1, h2, h3, h4, h5, h6) + :is(p, ul, ol, blockquote)) {
     margin-block-start: 0.5em;
+  }
+  /* Keep short runs such as a value and unit together without changing copied text. */
+  :where([data-ui-keep]) {
+    white-space: nowrap;
+  }
+  :where([data-ui-text='code']) {
+    text-autospace: no-autospace;
+    text-spacing-trim: space-all;
   }
   :where([data-ui-prose] :is(code, pre, kbd, samp)) {
     font-family: var(--ui-font-mono);

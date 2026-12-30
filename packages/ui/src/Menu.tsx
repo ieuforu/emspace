@@ -17,6 +17,16 @@ import { color, font, radius, space } from './tokens.stylex'
 
 const styles = stylex.create({
   panel: {
+    // data-side follows collision flips. Bottom uses the shared downward entry.
+    ':is([data-side="top"]):is([data-starting-style], [data-ending-style])': {
+      translate: '0 calc(0.5 * var(--ui-shift))',
+    },
+    ':is([data-side="right"]):is([data-starting-style], [data-ending-style])': {
+      translate: 'calc(-0.5 * var(--ui-shift)) 0',
+    },
+    ':is([data-side="left"]):is([data-starting-style], [data-ending-style])': {
+      translate: 'calc(0.5 * var(--ui-shift)) 0',
+    },
     width: 'max-content',
     minWidth: 'min(11rem, 100dvw - 1rem)',
     padding: space.xs,

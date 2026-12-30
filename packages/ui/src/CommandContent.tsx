@@ -59,7 +59,11 @@ export default function CommandContent(props: Props) {
                 label={label()}
                 aria-label={label()}
                 class={(state) =>
-                  stylex.attrs(search.option, state.highlighted && search.active).class
+                  stylex.attrs(
+                    search.option,
+                    search.commandOption,
+                    state.highlighted && search.active,
+                  ).class
                 }
               >
                 {item.label}

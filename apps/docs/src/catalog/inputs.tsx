@@ -1,4 +1,4 @@
-import { createMemo, createSignal, createUniqueId } from 'solid-js'
+import { createMemo, createSignal, createUniqueId, Show } from 'solid-js'
 import {
   Checkbox,
   Combobox,
@@ -66,7 +66,9 @@ export const inputs = {
           error={p().invalid ? 'Check the format and try again.' : undefined}
         >
           {(control) => (
-            <Input {...control} type={p().type} placeholder={inputsByType[p().type][1]} />
+            <Show when={p().type} keyed>
+              {(type) => <Input {...control} type={type} placeholder={inputsByType[type][1]} />}
+            </Show>
           )}
         </Field>
       </div>
@@ -335,7 +337,7 @@ ${['daily', 'weekly', 'never']
 </Field>`,
         `const [value, setValue] = createSignal(${p.value})`,
       ),
-    'Choose bounds and a step that make sense in the displayed unit. Read valueAsNumber on input for live updates. Use change to commit an expensive operation after a drag.',
+    'Choose bounds and a step in the displayed unit. Link list to a datalist of common values for native tick marks. Read valueAsNumber on input for live updates. Use change to commit an expensive operation after a drag.',
     'Arrow keys adjust by one step. Home and End jump to the limits.',
   ),
   Field: demo(

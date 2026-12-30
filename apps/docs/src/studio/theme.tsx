@@ -197,6 +197,7 @@ export function Customize() {
                 <label>
                   {labels[name]}
                   <select
+                    data-picker=""
                     value={theme()[name]}
                     onChange={(e) => update({ [name]: e.currentTarget.value })}
                   >

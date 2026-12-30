@@ -17,7 +17,7 @@ for (const path of await readdir(site, { recursive: true, withFileTypes: true })
   const key = full.slice(site.length + 1).replaceAll('\\', '/')
   assert.match(
     key,
-    /^(index\.html|third-party-licenses\.md|(assets|brand)\/[\w.-]+\.(css|js|svg|png|woff2))$/,
+    /^(index\.html|emspace-skill\.zip|third-party-licenses\.md|(assets|brand)\/[\w.-]+\.(css|js|svg|png|woff2))$/,
   )
   files[key] = await readFile(full)
 }

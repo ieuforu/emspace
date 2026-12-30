@@ -6,6 +6,12 @@ A design system for Solid 2 with 36 components, typography tools and live themes
 
 ![Emspace on desktop](docs/previews/overview.png)
 
+## Build with an agent
+
+The [Emspace skill](skills/emspace/SKILL.md) guides component choices, theming, composition and interaction checks. This repository exposes it at `.agents/skills/emspace`. Try “Use $emspace to build a searchable permissions editor for keyboard and mobile users.”
+
+To use the skill in another Solid 2 app, download the ZIP from [Agents](http://127.0.0.1:3000/agents) or run `pnpm build:skill` after installing workspace dependencies. Extract `emspace-skill.zip` into the app’s `.agents/skills/` for Codex or `.claude/skills/` for Claude Code. The archive includes offline references and TSX examples from the current catalog. Install the `emspace` library separately in the app.
+
 ## Run the studio
 
 With Node.js 26 and pnpm 12.31.0 installed, run the following commands.
@@ -17,11 +23,14 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open [the studio](http://127.0.0.1:3000/). Press ⌘K or Ctrl+K to search. Try these three starting points.
+Open [the studio](http://127.0.0.1:3000/). Press ⌘K or Ctrl+K to search. Try these starting points.
 
 - [DatePicker](http://127.0.0.1:3000/ui?component=DatePicker) lets you change properties and copy the resulting JSX.
 - [Typography](http://127.0.0.1:3000/typography) lets you test your own text, mixed scripts and columns of numbers.
+- [Craft](http://127.0.0.1:3000/craft) lets you tune nested corners, center a play icon by eye, align badge text, inspect toolbar hit areas, compare tooltip timing and slow down menu transitions and switch reversals.
 - [Metrics](http://127.0.0.1:3000/examples?example=metrics) lets you compare themes and download a working example with source files.
+
+Try [press depth](http://127.0.0.1:3000/craft#cr-press), [loading buttons](http://127.0.0.1:3000/craft#cr-loading), [mixed scripts](http://127.0.0.1:3000/craft#cr-type) and [dragging](http://127.0.0.1:3000/craft#cr-drag) in the same controls used throughout the library. In [Menu direction](http://127.0.0.1:3000/craft#cr-menu), enable Magnify motion and open Projects under each Move to button. Watch which edge the submenu moves away from.
 
 ## Use the alpha in a Solid 2 app
 

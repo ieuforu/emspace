@@ -48,7 +48,7 @@ body {
 .ds-nav {
   display: flex;
   align-items: center;
-  gap: clamp(16px, 3vw, 48px);
+  gap: 24px;
   height: 72px;
 }
 .ds-brand,
@@ -81,7 +81,7 @@ body {
 .ds-links {
   display: flex;
   align-items: center;
-  gap: clamp(14px, 2vw, 30px);
+  gap: 20px;
 }
 .ds-links a,
 .ds-anchor,
@@ -122,7 +122,7 @@ body {
 .ds-links a[aria-current] {
   font-weight: 580;
 }
-@media (width > 990px) {
+@media (width > 1090px) {
   .ds-links a[data-parent] {
     font-weight: 580;
     color: var(--ds-ink);
@@ -172,8 +172,9 @@ body {
   font-size: 13px;
 }
 .ds-search kbd {
+  white-space: nowrap;
   font: 500 11px var(--ds-sans);
-  margin-left: 25px;
+  margin-left: 16px;
   letter-spacing: 0.02em;
 }
 .ds-mode:hover,
@@ -322,6 +323,7 @@ body {
   font-weight: 500;
 }
 .ds-settings select,
+.cr-picker select,
 .ds-mobile-directory select {
   border: 1px solid var(--ui-stroke);
   font: 500 14px var(--ds-sans);
@@ -400,6 +402,7 @@ body {
 .ds-guide .ds-controls > .ds-inline {
   margin-top: 32px;
 }
+.ds-site :where(select[data-picker]):focus,
 .ds-site
   :where(
     a,
@@ -410,16 +413,26 @@ body {
     .ds-sculpture,
     .ds-button,
     .ds-text-button,
-    .ds-settings select,
-    .ds-mobile-directory select,
-    .fd-tools select,
     .fd-icons button,
     .fd-chip
   ):focus-visible {
   outline: 2px solid light-dark(#144adb, #91b8ff);
   outline-offset: 3px;
 }
-@media (max-width: 1170px) {
+@media (forced-colors: none) {
+  .ds-site select[data-pointer-picker]:focus {
+    outline: none;
+  }
+}
+@media (1090px < width <= 1250px) {
+  .ds-nav {
+    gap: clamp(14px, 3vw - 16px, 20px);
+  }
+  .ds-links {
+    gap: clamp(12px, 4vw - 28px, 18px);
+  }
+}
+@media (max-width: 1240px) {
   .ds-search {
     width: 36px;
     height: 36px;
@@ -441,7 +454,7 @@ body {
     margin-top: 0;
   }
 }
-@media (max-width: 990px) {
+@media (max-width: 1090px) {
   html {
     --ds-nav-height: 63px;
   }
@@ -485,6 +498,8 @@ body {
     width: 40px;
     height: 40px;
   }
+}
+@media (max-width: 990px) {
   .ds-guide {
     display: block;
   }

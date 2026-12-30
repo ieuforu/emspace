@@ -1,26 +1,11 @@
 import { createMemo, createSignal, For, onCleanup, Show } from 'solid-js'
 import type { ComponentName } from './directory'
 import { properties } from './props'
-import { additions } from './additions'
-import { inputs } from './inputs'
-import { displays } from './display'
-import { feedback } from './feedback'
-import { overlays } from './overlays'
-import { actions, navigation } from './controls'
+import { demos } from './demos'
 import type { Demo, Example } from './spec'
 import './catalog.css'
 
 export { catalog } from './directory'
-
-const demos: Record<ComponentName, Demo> = {
-  ...actions,
-  ...additions,
-  ...inputs,
-  ...displays,
-  ...feedback,
-  ...overlays,
-  ...navigation,
-}
 
 function Settings(def: Demo, current: Example) {
   return (
@@ -53,6 +38,7 @@ function Settings(def: Demo, current: Example) {
               ) : (
                 <span class="cat-picker">
                   <select
+                    data-picker=""
                     value={String(current.read()[key])}
                     onChange={(event) => current.set(key, event.currentTarget.value)}
                   >

@@ -4,6 +4,7 @@ import { paths, Router } from './router'
 import { Command, Icon } from 'emspace'
 import { options, sections } from './studio/links'
 import { createStudio, Studio, useStudio } from './studio/theme'
+import { trackPickerFocus } from './studio/pickerFocus'
 import 'emspace/styles.css'
 import 'emspace/page-scrim.css'
 import './App.css'
@@ -161,6 +162,7 @@ function Header() {
 
 function Shell(props: ParentProps) {
   const state = createStudio()
+  onSettled(trackPickerFocus)
   return (
     <Studio value={state}>
       <div

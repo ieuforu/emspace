@@ -208,7 +208,11 @@ export function Foundations() {
           <div class="fd-tools">
             <label>
               Copy as{' '}
-              <select value={format()} onChange={(e) => setFormat(e.currentTarget.value)}>
+              <select
+                data-picker=""
+                value={format()}
+                onChange={(e) => setFormat(e.currentTarget.value)}
+              >
                 <For each={formats}>{(name) => <option value={name}>{name}</option>}</For>
               </select>
             </label>
@@ -344,6 +348,7 @@ export function Foundations() {
             <label>
               Preset
               <select
+                data-picker=""
                 aria-label="Radius preset"
                 value={theme().radius}
                 onChange={(e) => {
@@ -397,6 +402,7 @@ export function Foundations() {
             <label>
               Icon size{' '}
               <select
+                data-picker=""
                 value={String(size())}
                 onChange={(e) => setSize(Number(e.currentTarget.value))}
               >

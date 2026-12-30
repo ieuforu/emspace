@@ -8,6 +8,12 @@
 
 [品牌素材与使用说明](docs/brand/README.md) · [页面截图](#实际页面截图)
 
+## 用 Agent 搭页面
+
+[Emspace Skill](skills/emspace/SKILL.md) 帮助 Agent 选择组件、组合表单、处理主题和验证交互。仓库内的项目入口位于 `.agents/skills/emspace`。例如可以输入「用 $emspace 做一个可搜索成员的权限设置页，支持键盘和窄屏」。
+
+在其他 Solid 2 项目中使用时，从 [Agents](http://127.0.0.1:3000/agents) 下载 ZIP，或安装本仓库依赖并运行 `pnpm build:skill` 生成 `dist/emspace-skill.zip`。将 ZIP 解压到目标项目的 `.agents/skills/`（Codex）或 `.claude/skills/`（Claude Code）。压缩包内的组件参考和 TSX 示例来自当前组件目录，可以离线查阅。目标项目仍需单独接入 `emspace`。
+
 ## 本地运行
 
 仓库使用 pnpm workspace。文档站在 [apps/docs](apps/docs)，组件、主题和类型在 [packages/ui](packages/ui)。两个独立的[接入示例](examples)放在工作区外，只通过安装包使用组件。
@@ -29,10 +35,14 @@ pnpm dev
 | [Tokens](http://127.0.0.1:3000/tokens)                  | 并排查看明暗配色，复制 CSS、JS 引用或实际颜色值，调整圆角，导出主题 JSON。           |
 | [Typography](http://127.0.0.1:3000/typography)          | 分别试排中文、英文和混排正文，查看实际列宽、复制 JSX，比较等宽与比例数字。           |
 | [Motion](http://127.0.0.1:3000/motion)                  | 操作按钮、复选框和开关，对比 7 个时长、3 条缓动曲线和 3 组弹簧，支持慢放和中途反向。 |
+| [Agents](http://127.0.0.1:3000/agents) | 下载 Skill，复制安装路径和提示词，对比两版邀请表单的焦点与换行。 |
+| [Craft](http://127.0.0.1:3000/craft)                    | 对比图标与文字对齐、按钮按压和加载、混排换行、拖动吸附等交互细节。                   |
 | [Patterns](http://127.0.0.1:3000/patterns)              | 创建和编辑笔记、按主题筛选、运行命令、下载源码。另有邮箱校验、通知设置和删除恢复。   |
 | [Playground](http://127.0.0.1:3000/playground)          | 在 5 组控件之间切换，保留当前页的输入。                                              |
 | [Examples](http://127.0.0.1:3000/examples)              | 比较五种产品主题，查看组件用法，复制或下载四个独立示例。                             |
 | [Projects](http://127.0.0.1:3000/projects)              | 筛选、排序、新建、编辑和删除项目。刷新后保留本地数据。                               |
+
+先在真实组件里验证，再把前后对照留在 [Craft](apps/docs/src/examples/Craft.tsx)。可试用[按压幅度](http://127.0.0.1:3000/craft#cr-press)、[加载状态](http://127.0.0.1:3000/craft#cr-loading)、[混排换行](http://127.0.0.1:3000/craft#cr-type)和[拖动吸附](http://127.0.0.1:3000/craft#cr-drag)。例如在 [Menu direction](http://127.0.0.1:3000/craft#cr-menu) 打开 Magnify motion，分别从两边的 Move to 打开 Projects，观察子菜单从哪一侧移入。
 
 可以直接试用 [日期选择](http://127.0.0.1:3000/ui?component=DatePicker)、[多级菜单](http://127.0.0.1:3000/ui?component=Menu)、[右键菜单](http://127.0.0.1:3000/ui?component=ContextMenu)、[搜索多选](http://127.0.0.1:3000/ui?component=MultiSelect)、[自适应分栏](http://127.0.0.1:3000/ui?component=Resizable) 和 [标签页](http://127.0.0.1:3000/ui?component=Tabs)。把日期的 Period 切到 Q1 2024，打开日历后按 PageDown，可以检查从 1 月 31 日到闰日的焦点移动。在 Tabs 打开 Disable shared，按左右方向键可跳过禁用项。
 

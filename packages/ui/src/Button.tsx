@@ -1,9 +1,30 @@
 import * as stylex from '@stylexjs/stylex'
 import { omit } from 'solid-js'
 import { control, feedback, type UIProps } from './base'
-import { color, shadow } from './tokens.stylex'
+import { Spinner } from './Spinner'
+import { color, shadow, motion } from './tokens.stylex'
 
 const styles = stylex.create({
+  progress: { position: 'relative' },
+  loading: {
+    cursor: 'progress',
+    '--ui-press-scale': '1',
+  },
+  content: {
+    display: 'inline-flex',
+    alignItems: 'inherit',
+    justifyContent: 'inherit',
+    gap: 'inherit',
+    minWidth: 0,
+  },
+  fade: {
+    transitionProperty: 'opacity',
+    transitionDuration: motion.feedback,
+    transitionTimingFunction: motion.ease,
+  },
+  hidden: { opacity: 0, pointerEvents: 'none' },
+  spinner: { position: 'absolute', inset: 0, margin: 'auto', pointerEvents: 'none' },
+  idle: { animationPlayState: 'paused', opacity: 0 },
   secondary: {
     backgroundColor: {
       default: color.panel,
@@ -46,6 +67,8 @@ const tones = { primary: control.primary, secondary: styles.secondary, ghost: st
 export type ButtonProps = UIProps<'button'> & {
   tone?: keyof typeof tones
   size?: 'sm' | 'md' | 'lg'
+  /** Keep the label in the layout and prevent repeated activation while an action is pending. */
+  loading?: boolean
 }
 
 // Headless triggers own their DOM refs and events. Give them the same treatment as Button.
@@ -70,19 +93,59 @@ export function buttonAttrs(
 }
 
 export function Button(props: ButtonProps) {
-  const rest = omit(props, 'tone', 'size', 'type', 'xstyle', 'children')
+  const rest = omit(
+    props,
+    'tone',
+    'size',
+    'type',
+    'xstyle',
+    'children',
+    'loading',
+    'aria-busy',
+    'aria-disabled',
+    'onClick',
+  )
   return (
     <button
       {...rest}
       type={props.type ?? 'button'}
+      aria-busy={props.loading ? 'true' : props['aria-busy']}
+      aria-disabled={props.loading ? 'true' : props['aria-disabled']}
+      onClick={(event) => {
+        // Keep keyboard focus during the request, including for submit buttons.
+        if (props.loading) {
+          event.preventDefault()
+          event.stopPropagation()
+          return
+        }
+        const click = props.onClick
+        if (typeof click === 'function') click(event)
+        else if (click) click[0](click[1], event)
+      }}
       {...buttonAttrs(
         props.tone ?? 'primary',
         props.size,
-        props.xstyle,
+        [
+          props.loading !== undefined && styles.progress,
+          props.loading && styles.loading,
+          props.xstyle,
+        ],
         props['aria-pressed'] === 'true',
       )}
     >
-      {props.children}
+      {props.loading === undefined ? (
+        props.children
+      ) : (
+        <>
+          <span {...stylex.attrs(styles.content, styles.fade, props.loading && styles.hidden)}>
+            {props.children}
+          </span>
+          <Spinner
+            size={props.size === 'sm' ? 16 : props.size === 'lg' ? 20 : 18}
+            xstyle={[styles.spinner, styles.fade, !props.loading && styles.idle]}
+          />
+        </>
+      )}
     </button>
   )
 }

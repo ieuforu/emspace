@@ -41,8 +41,8 @@ export function SourceFiles(props: { files: SourceFile[]; name: string; label: s
         <Button tone="secondary" onClick={() => copy(file().source)}>
           <Icon name="copy" size={16} /> Copy code
         </Button>
-        <Button onClick={download} disabled={state() === 'busy'}>
-          {state() === 'busy' ? 'Packing…' : 'Download ZIP'}
+        <Button onClick={download} loading={state() === 'busy'}>
+          Download ZIP
         </Button>
       </div>
       <Show when={state() === 'error'}>

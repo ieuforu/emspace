@@ -8,11 +8,13 @@ import { shadow, color, motion, radius, space } from './tokens.stylex'
 const styles = stylex.create({
   dialog: {
     boxSizing: 'border-box',
-    width: 'min(26rem, calc(100% - 2rem))',
-    maxHeight: 'calc(100dvh - 2rem)',
+    // On small screens, let enlarged text use the space instead of scaling both gutters.
+    width: 'min(26rem, 100% - min(2rem, 32px))',
+    maxWidth: '100%',
+    maxHeight: 'calc(100dvh - min(2rem, 32px))',
     overflow: 'auto',
     overscrollBehavior: 'contain',
-    padding: { default: space.xl, '@media (max-width:26rem)': space.lg },
+    padding: { default: space.xl, '@media (max-width:26rem)': 'min(1rem, 16px)' },
     color: color.text,
     backgroundColor: color.panel,
     backdropFilter: 'var(--ui-blur)',
@@ -59,8 +61,8 @@ const styles = stylex.create({
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: space.sm,
-    marginBottom: space.lg,
+    gap: 'min(0.5rem, 8px)',
+    marginBottom: 'min(1rem, 16px)',
   },
   title: { overflowWrap: 'anywhere' },
   close: {

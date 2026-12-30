@@ -42,6 +42,46 @@ test('Button submits only when requested and respects disabled', () => {
   expect(submit).toHaveBeenCalledOnce()
 })
 
+test('Loading keeps focus, name and original children while blocking repeat submits', () => {
+  const [busy, setBusy] = createSignal(false)
+  const click = vi.fn()
+  const submit = vi.fn()
+  const { getByRole } = render(() => (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault()
+        submit()
+      }}
+    >
+      <Button type="submit" loading={busy()} onClick={click}>
+        Save draft
+      </Button>
+    </form>
+  ))
+  const button = getByRole('button', { name: 'Save draft' })
+  const label = button.firstElementChild
+  button.focus()
+  setBusy(true)
+  flush()
+  expect(button).toHaveFocus()
+  expect(button).toHaveAttribute('aria-busy', 'true')
+  expect(button).toHaveAttribute('aria-disabled', 'true')
+  expect(button).not.toHaveAttribute('loading')
+  expect(getByRole('button', { name: 'Save draft' })).toBe(button)
+  expect(button.firstElementChild).toBe(label)
+  button.click()
+  expect(click).not.toHaveBeenCalled()
+  expect(submit).not.toHaveBeenCalled()
+  setBusy(false)
+  flush()
+  expect(button).not.toHaveAttribute('aria-busy')
+  expect(button).not.toHaveAttribute('aria-disabled')
+  expect(button.firstElementChild).toBe(label)
+  button.click()
+  expect(click).toHaveBeenCalledOnce()
+  expect(submit).toHaveBeenCalledOnce()
+})
+
 test('Input forwards its ref, label, native props and reactive value', () => {
   const [name, setName] = createSignal('')
   let field: HTMLInputElement | undefined

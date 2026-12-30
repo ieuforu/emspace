@@ -25,6 +25,19 @@ const styles = stylex.create({
     outlineOffset: 2,
     transitionProperty: 'accent-color, opacity',
     transitionDuration: motion.feedback,
+    // Scale the native thumb only. Its travel, hit area and values stay native.
+    '@media (prefers-reduced-motion: no-preference)': {
+      '::-webkit-slider-thumb': {
+        transitionProperty: 'scale',
+        transitionDuration: motion.move,
+        transitionTimingFunction: motion.spring,
+      },
+      ':enabled:active::-webkit-slider-thumb': {
+        scale: '1.16',
+        transitionDuration: motion.press,
+        transitionTimingFunction: motion.ease,
+      },
+    },
   },
 })
 export type SliderProps = Omit<UIProps<'input'>, 'type' | 'children' | 'value'> & { value?: number }

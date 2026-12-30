@@ -78,6 +78,8 @@ Tokens 页面可复制 CSS 变量、JS 引用或指定明暗模式下的颜色�
 
 把 `lang` 标在实际的语言区域。中、日、韩文字使用自然字距，三个大标题档的行高为字号的 1.25 倍。嵌套的 `lang="en"` 可恢复英文标题字距。需要连续阅读时用 `data-ui-prose`，它只为容器及其直接子标题、段落和列表建立排版节奏。正文默认字号为 1rem。
 
+`Text` 和 `data-ui-prose` 在中、日、韩文区域使用严格换行，并在浏览器支持时调整中西文间距和行首标点。代码样式保留原有间距。用 `<span data-ui-keep="">38 km</span>` 让数字与单位一起换行，复制时文字不变。只包住能在一行内放下的短语。
+
 | 语言             | 最大行长 | 行高 |
 | ---------------- | -------- | ---- |
 | 中文、日文、韩文 | 38ic     | 1.75 |
@@ -141,7 +143,9 @@ export function Profile() {
     <Card tone="raised" pad>
       <form style={{ display: 'grid', gap: '0.75rem' }}>
         <div>
-          <Badge tone="accent">Profile</Badge>
+          <Badge tone="accent" align="text">
+            Profile
+          </Badge>
         </div>
         <Field label="Display name" description="Visible to your team." required>
           {(attrs) => <Input {...attrs} name="name" autocomplete="name" />}
@@ -153,15 +157,18 @@ export function Profile() {
 }
 ```
 
-- `Button` 默认 `type="button"`，提交时显式指定 `submit` 并放在表单内。可选 `primary / secondary / ghost` 和 `sm / md / lg`。
+- `Button` 默认 `type="button"`，提交时显式指定 `submit` 并放在表单内。可选 `primary / secondary / ghost` 和 `sm / md / lg`。三种尺寸按下时分别缩至 97%、97.5% 和 98%，默认密度下高度都减少约 0.9px。
+- 请求期间用 `<Button loading={saving()}>保存更改</Button>`。保持原来的文字和图标，组件会在原位淡入加载指示器，保留焦点、可访问名称和布局尺寸，同时设置 `aria-busy` 和 `aria-disabled` 并阻止重复激活。`IconButton` 同样支持 `loading`。请求成功或失败后应清除加载状态，表单有其他提交入口时还需在提交处理函数中防重。
 - `Input` 负责单行输入，标签和错误提示由使用方组合。使用 `aria-invalid="true"` 触发错误样式，用 `aria-describedby` 关联提示。
 - `Card` 默认 `inset`，可选 `raised`。用 `pad` 开启内边距。
 - `Text` 与 `Badge` 渲染为 span，标题、标签等语义由外层 HTML 提供。
+- `Badge` 默认按外框对齐，适合一排标签。放在文字列开头时，用 `align="text"` 让底色向行首伸出，标签文字与上下文对齐。请给这一侧留出至少一个标签内边距，避免裁切。通过 `--ui-badge-padding` 同步调整水平内边距和伸出距离，默认为 0.5rem。可在 [Craft](http://localhost:3000/craft#cr-badge) 对比中英文。
 - 原生元素封装保留对应的事件、ref 和可访问性属性。父元素可使用 `data-scheme="dark"`。如果项目已配置 StyleX，可以通过 `xstyle` 追加覆盖样式，支持数组与条件样式。
 
 ## 表单
 
 - `Checkbox`、`Radio`、`Switch` 都使用原生 input。用 label 提供名称，用相同的 `name` 组合单选项。绑定 `checked` 时通过 `onChange` 同步信号。
+- `Switch` 的表单值立即生效。连续切换时，滑块从当前位置和速度转向新目标。启用减少动态效果时直接到位。在 [Craft](http://localhost:3000/craft#cr-reversal) 点击 Play reversal，可对照两个滑块的实际轨迹。
 - `Select` 接收原生 option 和 optgroup，`Textarea` 默认四行，可纵向调整高度。两者与 `Input` 共用焦点和错误样式。
 
 ## 交互
@@ -172,6 +179,8 @@ export function Profile() {
 - `Menu` 接收触发按钮的 `label` 和 `items`，每项包含 `label`、`onSelect` 和可选的 `disabled`。用 `{ group, items }` 分组，用 `{ label, items }` 创建子菜单。`shortcut` 指定当前菜单中的单字符快捷键，只在焦点所在的菜单层级生效。上下键移动，右方向键打开子菜单，左键或 Esc 返回上一级，Enter 执行。
 - [ContextMenu](src/Menu.tsx) 与 `Menu` 共用 `label` 和 `items`。将目标内容放进子元素，右击、长按、聚焦后按 Shift+F10 或点旁边的更多按钮都可打开。传 `disabled` 或所有操作都不可用时禁止打开。
 - `Tooltip` 在悬停或键盘聚焦时显示补充说明，按 Esc 隐藏。把回调提供的 id 绑定到触发元素的 `aria-describedby`。触屏用户需要的关键信息应直接可见。
+- 单行相邻按钮可以用 `<div data-ui-button-row="">` 包裹，直接放入按钮或用 `Tooltip` 包裹的按钮。用 `--ui-row-gap` 调整间距（默认 0.5rem）。左右按钮各接收一半空隙内的点击，首尾不会向外扩展。按下时保留固定的点击范围。不要用它串联无关操作或覆盖按钮的 `::before`。在 [Craft](http://localhost:3000/craft) 打开 Show hit areas 可查看边界。
+- 从 `emspace` 导入 `TooltipGroup` 包住一组相邻的 `Tooltip`，不会生成额外的 DOM 元素。首次悬停等待 300 毫秒。提示出现后，离开当前项的 300 毫秒内移入同组另一项会立即切换。离开更久、点击或按 Esc 后恢复初始等待。键盘聚焦始终直接显示。在 [Craft](http://localhost:3000/craft) 比较两种行为，在 [Tooltip 示例](http://localhost:3000/ui?component=Tooltip) 复制分组代码。
 
 ```tsx
 <Tooltip text="Restore the original name">
@@ -189,7 +198,7 @@ export function Profile() {
 
 `Dialog`、`Drawer`、`Popover`、`Combobox` 和 `Toast` 共用 [overlay.ts](src/overlay.ts)。打开时挂载内容，关闭时立即停用交互，等待透明度和变换过渡都结束再卸载。退场中重新打开会取消卸载。开启减少动态效果后直接关闭。
 
-`Menu`、`ContextMenu`、`MultiSelect` 和 `DatePicker` 使用 UI SDK 管理弹出层、键盘导航与焦点。外观和进退场样式使用本地 [StyleX 规则](src/base.ts)。窄屏时子菜单沿纵向展开。
+`Menu`、`ContextMenu`、`MultiSelect` 和 `DatePicker` 使用 UI SDK 管理弹出层、键盘导航与焦点。外观和进退场样式使用本地 [StyleX 规则](src/base.ts)。窄屏时子菜单沿纵向展开。Menu 和 ContextMenu 根据定位后的 `data-side` 从触发项一侧移入，关闭时原路返回。可在 [Craft](http://localhost:3000/craft#cr-menu) 放慢并比较菜单方向。
 
 保持 `<Dialog open={open()} ...>` 本身挂载，让组件内部处理退场。需要跨次打开保留的草稿应放在父组件里。
 
@@ -212,7 +221,7 @@ export function Profile() {
 - `Spinner` 单独使用时提供 `label`，旁边有加载文字时省略。`Skeleton` 支持 `round`，在外层内容区标注 `aria-busy`。
 - `Alert` 有 info、success、warning 和 danger 四种颜色。默认是静态说明，动态通知可用 `role="status"`，紧急错误可用 `role="alert"`。
 - 在页面组件内调用 `const toaster = createToaster()`，保持 `<Toast toaster={toaster} />` 挂载。调用 `toaster.show('Saved')` 显示最新一条消息，默认 4 秒后消失，悬停、聚焦或页面切到后台时暂停计时。恢复后从剩余时长继续。第二个参数传 0 可保留至手动关闭。
-- `Slider` 使用原生 range，读 `event.currentTarget.valueAsNumber`。`Progress` 要求 `label` 和数值 `value`，默认范围 0 到 100。可传正数 `max`，包括小数。使用 `aria-valuetext` 可以提供带单位的进度描述，例如「已上传 24 个文件中的 15 个」。
+- `Slider` 使用原生 range，读 `event.currentTarget.valueAsNumber`。抓取时滑块放大，松手后回弹，值仍遵循原生步进。可用 `list` 关联 `datalist` 设置常用刻度，刻度的吸附行为由浏览器决定。`Progress` 要求 `label` 和数值 `value`，默认范围 0 到 100。可传正数 `max`，包括小数。使用 `aria-valuetext` 可以提供带单位的进度描述，例如「已上传 24 个文件中的 15 个」。
 - `Table` 使用原生表格，传 `label`、`rows` 和 `columns`。列用唯一的 `label`、`cell(row)` 和可选的 `compare(a,b)` 定义，排序不会改动上游数组。金额或数量列可设 `numeric: true`，列标题和数值会按末端对齐，排序箭头留在标题前方。表格默认使用 `figures="tabular"`，传 `figures="proportional"` 可将数值列切换为比例数字。比较原始值，再在 `cell` 中做格式化。可用 `empty` 替换空状态。表格需要横向滚动时，Tab 可以停在外层滚动区域，用方向键查看其余列。
 
 ## 选择和浮层
@@ -223,7 +232,7 @@ export function Profile() {
 - `Popover` 的 `label` 命名按钮和面板。传入 `trigger` 自定义按钮内容，子元素也可用 `(close) => ...` 主动关闭。Esc 返回触发按钮，焦点移出或点击外部关闭。将触发按钮设为禁用也会关闭面板，重新启用时保持关闭。
 - `Drawer` 与 `Dialog` 的受控接口相同，复用原生模态框和退场逻辑。
 - [Command](src/Command.tsx) 保留原生 Dialog 和 StyleX 主题。首次打开时按需加载 [UI SDK 的命令列表](src/CommandContent.tsx)，加载期间可先输入。每项的 `value` 需要唯一，按 `label` 和 `hint` 的组合文本搜索。↑ / ↓ 循环高亮，Enter 执行，空结果时不会执行。Esc 先清空搜索词，搜索框为空时关闭。选择后先调用 `onClose()`，再调用 `onSelect(value)`。页面负责注册和清理快捷键，Projects 优先响应 ⌘K 或 Ctrl+K，笔记区使用 ⌘/ 或 Ctrl+/。
-- [Resizable](src/Resizable.tsx) 接收 `first` 和 `second` 两块内容，`label` 为分隔条命名。默认左右排列，设 `orientation="vertical"` 改为上下排列。设置 `orientation="auto"` 后，组件可用宽度小于 14rem 时改为上下排列，放宽后恢复左右排列。两块各至少占 20%，第一块初始占 40%。用 `minSize` 和 `defaultSize` 调整百分比，`onSizeChange` 返回第一块的百分比。可拖动或聚焦后按方向键调整，按住 Shift 加大步长。开启 `collapsible` 后用 Enter 折叠或还原第一块。
+- [Resizable](src/Resizable.tsx) 接收 `first` 和 `second` 两块内容，`label` 为分隔条命名。默认左右排列，设 `orientation="vertical"` 改为上下排列。设置 `orientation="auto"` 后，组件可用宽度小于 14rem 时改为上下排列，放宽后恢复左右排列。两块各至少占 20%，第一块初始占 40%。用 `minSize` 和 `defaultSize` 调整百分比，`onSizeChange` 返回第一块的百分比。可拖动或聚焦后按方向键调整，按住 Shift 加大步长。开启 `collapsible` 后用 Enter 折叠或还原第一块。可选的 `snapToCenter` 默认关闭。开启后，拖到中线附近时会高亮分隔条，松手后两栏等宽。拖动期间按 Esc 取消，方向键仍可精细调整。
 
 ## UI SDK 依赖
 

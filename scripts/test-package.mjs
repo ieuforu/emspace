@@ -7,6 +7,7 @@ import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { chromium } from 'playwright'
 import { preview } from 'vite'
+import { readCatalog } from './read-catalog.mjs'
 
 const root = resolve(import.meta.dirname, '..')
 const temp = await mkdtemp(join(tmpdir(), 'emspace-consumer-'))
@@ -111,21 +112,22 @@ async function checkSnippets(browser, dir) {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
   page.setDefaultTimeout(8000)
   try {
-    await page.goto(server.resolvedUrls.local[0] + 'ui')
-    const directory = page.getByRole('combobox', { name: 'Choose component' })
-    await directory.waitFor()
-    const names = await directory.locator('option').allTextContents()
-    assert.equal(names.length, 36)
-    for (const name of names) {
-      assert.match(name, /^[A-Z]\w*$/)
-      await directory.selectOption(name)
-      await page.getByRole('heading', { name, exact: true }).first().waitFor()
-      const source = await page.locator('.cat-code code').textContent()
-      assert.ok(source.includes('<' + name) && source.includes('emspace/styles.css'), name)
+    const { unzipSync, strFromU8 } = createRequire(join(root, 'apps/docs/package.json'))('fflate')
+    const skill = unzipSync(await readFile(join(root, 'apps/docs/dist/client/emspace-skill.zip')))
+    let count = 0
+    for await (const { name, source, usage, keyboard } of readCatalog(
+      page,
+      server.resolvedUrls.local[0],
+    )) {
+      const entry = strFromU8(skill['emspace/references/components/' + name + '.md'])
+      assert.ok(entry.includes(source) && entry.includes(usage), name)
+      if (keyboard) assert.ok(entry.includes(keyboard), name)
       await writeFile(join(dir, 'src', name + '.tsx'), source)
+      count++
     }
+    assert.equal(count, 36)
     pnpm(dir, 'run', 'typecheck')
-    console.log(names.length, 'catalog snippets passed')
+    console.log(count, 'catalog snippets passed')
     await checkExampleDownloads(page, server.resolvedUrls.local[0], dir)
   } finally {
     await page.close()

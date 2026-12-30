@@ -47,3 +47,18 @@ test('reset restores both local example state and settings', () => {
   expect(getByRole('button', { name: 'Follow' })).toBeEnabled()
   expect(container.querySelector('.cat-code code')?.textContent).toBe(original)
 })
+
+test('changing the example input type never reveals a previous password', () => {
+  const { getByRole, getByLabelText } = render(() => <Specimen name="Input" />)
+  const type = getByRole('combobox', { name: 'Type' })
+  fireEvent.change(type, { target: { value: 'password' } })
+  flush()
+  const password = getByLabelText('Password')
+  fireEvent.input(password, { target: { value: 'example' } })
+  getByRole('switch', { name: 'Invalid' }).click()
+  flush()
+  expect(getByLabelText('Password')).toHaveValue('example')
+  fireEvent.change(type, { target: { value: 'text' } })
+  flush()
+  expect(getByLabelText('Full name')).toHaveValue('')
+})

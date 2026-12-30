@@ -10,8 +10,10 @@ export const sections = [
   { label: 'Tokens', value: paths.tokens() },
   { label: 'Typography', value: paths.typography() },
   { label: 'Motion', value: paths.motion() },
+  { label: 'Craft', value: paths.craft() },
   { label: 'Patterns', value: paths.patterns() },
   { label: 'Examples', value: paths.examples() },
+  { label: 'Agents', value: paths.agents() },
 ]
 export const options = [
   ...sections,

@@ -12,6 +12,7 @@ import {
   Popover,
   Text,
   Tooltip,
+  TooltipGroup,
 } from 'emspace'
 import { demo, example, flag, tones } from './spec'
 
@@ -26,7 +27,7 @@ const modalKeys =
 
 export const overlays = {
   Command: demo(
-    { title: ['Quick actions', 'Change view'], placeholder: ['Search commands…', 'Find a view…'] },
+    { title: ['Quick actions', 'Change view'], placeholder: ['Search…', 'Find a view…'] },
     (p) => {
       const [open, setOpen] = createSignal(false)
       const [view, setView] = createSignal('List')
@@ -306,38 +307,67 @@ function save(event: SubmitEvent) {
     { text: ['Keep in favorites', 'Pin for quick access'], tone: tones },
     (p) => {
       const [saved, setSaved] = createSignal(false)
+      const [done, setDone] = createSignal(false)
       return (
-        <Tooltip text={saved() ? 'Remove from favorites' : p().text}>
-          {(id) => (
-            <IconButton
-              label="Favorite"
-              icon={saved() ? 'check' : 'star'}
-              tone={p().tone}
-              aria-pressed={saved() ? 'true' : 'false'}
-              aria-describedby={id}
-              onClick={() => setSaved((v) => !v)}
-            />
-          )}
-        </Tooltip>
+        <div data-ui-button-row="" style={{ '--ui-row-gap': '10px' }}>
+          <TooltipGroup>
+            <Tooltip text={saved() ? 'Remove from favorites' : p().text}>
+              {(id) => (
+                <IconButton
+                  label="Favorite"
+                  icon="star"
+                  tone={saved() ? 'secondary' : p().tone}
+                  aria-pressed={saved() ? 'true' : 'false'}
+                  aria-describedby={id}
+                  onClick={() => setSaved((v) => !v)}
+                />
+              )}
+            </Tooltip>
+            <Tooltip text={done() ? 'Reopen task' : 'Finish task'}>
+              {(id) => (
+                <IconButton
+                  label="Complete"
+                  icon={done() ? 'success' : 'check'}
+                  tone={p().tone}
+                  aria-pressed={done() ? 'true' : 'false'}
+                  aria-describedby={id}
+                  onClick={() => setDone((v) => !v)}
+                />
+              )}
+            </Tooltip>
+          </TooltipGroup>
+        </div>
       )
     },
     (p) =>
       example(
-        `<Tooltip text={saved() ? "Remove from favorites" : "${p.text}"}>
-  {id => (
-    <IconButton
-      label="Favorite"
-      icon={saved() ? "check" : "star"}
-      tone="${p.tone}"
-      aria-pressed={saved() ? "true" : "false"}
-      aria-describedby={id}
-      onClick={() => setSaved(v => !v)}
-    />
-  )}
-</Tooltip>`,
-        'const [saved, setSaved] = createSignal(false)',
+        `<div data-ui-button-row="" style={{ "--ui-row-gap": "10px" }}>
+  <TooltipGroup>
+    <Tooltip text={saved() ? "Remove from favorites" : "${p.text}"}>
+      {id => (
+        <IconButton
+          label="Favorite" icon="star" tone={saved() ? "secondary" : "${p.tone}"}
+          aria-pressed={saved() ? "true" : "false"}
+          aria-describedby={id}
+          onClick={() => setSaved(v => !v)}
+        />
+      )}
+    </Tooltip>
+    <Tooltip text={done() ? "Reopen task" : "Finish task"}>
+      {id => (
+        <IconButton
+          label="Complete" icon={done() ? "success" : "check"} tone="${p.tone}"
+          aria-pressed={done() ? "true" : "false"}
+          aria-describedby={id}
+          onClick={() => setDone(v => !v)}
+        />
+      )}
+    </Tooltip>
+  </TooltipGroup>
+</div>`,
+        'const [saved, setSaved] = createSignal(false)\nconst [done, setDone] = createSignal(false)',
       ),
-    'Pass the id from the render function to aria-describedby. The hint supplements the trigger’s accessible name. Keep essential instructions visible for touch users.',
+    'Pass the id to aria-describedby. TooltipGroup shares the first hover delay. In a single row, data-ui-button-row splits the gap between adjacent buttons. Keep essential instructions visible for touch users.',
     'Focus the trigger with Tab to reveal the hint. Escape hides it without moving focus.',
   ),
 }

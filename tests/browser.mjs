@@ -7,6 +7,8 @@ import { fileURLToPath } from 'node:url'
 import { chromium, firefox, webkit } from 'playwright'
 import { preview } from 'vite'
 import { checkCatalog, checkTouchCatalog } from './catalog.mjs'
+import { checkAgents } from './agents.mjs'
+import { checkCraft } from './craft.mjs'
 import { checkSdk } from './sdk.mjs'
 import { checkPageScrim } from './page-scrim.mjs'
 import { checkMotion, checkProgressDirection, checkDrawerDirection } from './motion.mjs'
@@ -271,6 +273,20 @@ async function verify(browser) {
       const command = role('combobox', 'Quick actions')
       await command.waitFor()
       assert.equal(await command.inputValue(), '')
+      await page.evaluate(() => {
+        document.documentElement.style.fontSize = '200%'
+      })
+      try {
+        const lines = await page.locator('.cat-stage dialog').evaluate((dialog) =>
+          ['h2', '[role=option] span'].map((selector) => {
+            const el = dialog.querySelector(selector)
+            return Math.round(el.offsetHeight / parseFloat(getComputedStyle(el).lineHeight))
+          }),
+        )
+        assert.deepEqual(lines, [2, 1], 'Command should keep words intact with enlarged text')
+      } finally {
+        await page.evaluate(() => document.documentElement.style.removeProperty('font-size'))
+      }
       await fitsPage()
       await press('ArrowDown')
       await press('Enter')
@@ -287,10 +303,10 @@ async function verify(browser) {
   const rtlShift = await toggle.evaluate(async (el) => {
     el.dir = 'rtl'
     try {
-      const shift = () => getComputedStyle(el, '::before').transform
+      const shift = () => getComputedStyle(el, '::before').translate
       shift()
       await Promise.allSettled(el.getAnimations({ subtree: true }).map((a) => a.finished))
-      return new DOMMatrix(shift()).m41
+      return parseFloat(shift())
     } finally {
       el.removeAttribute('dir')
     }
@@ -523,6 +539,18 @@ async function verify(browser) {
     () => getComputedStyle(document.querySelector('[data-end]')).transitionDuration === '0s',
   )
   await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await role('link', 'Craft').click()
+  await checkCraft(page)
+  await audit()
+  await page.setViewportSize({ width: 320, height: 720 })
+  await fitsPage()
+  await fitsLargeType()
+  await page.setViewportSize({ width: 1200, height: 820 })
+  await checkAgents(page)
+  await fitsPage()
+  await fitsLargeType()
+  await page.setViewportSize({ width: 1200, height: 820 })
+  await audit()
   await role('link', 'Patterns').click()
   const noteSearch = role('searchbox', 'Search notes')
   await noteSearch.fill('nonexistent')
@@ -608,6 +636,17 @@ async function verify(browser) {
     await tab(name).click()
     await audit()
     if (name === 'Forms') {
+      const audience = page.getByRole('combobox', { name: 'Audience' })
+      await audience.selectOption('Everyone')
+      const status = page.locator('[role=tabpanel] span').filter({ hasText: /^Everyone$/ })
+      const start = await status.evaluate((badge) => {
+        const text = document.createRange()
+        text.selectNodeContents(badge)
+        return text.getBoundingClientRect().left
+      })
+      const offset = start - (await audience.boundingBox()).x
+      assert.ok(Math.abs(offset) < 0.1, 'Audience badge text is offset by ' + offset)
+      await audience.selectOption('Team')
       const handle = page.getByLabel('Handle')
       assert.equal(await handle.getAttribute('aria-invalid'), 'true')
       await handle.fill('studio-north')

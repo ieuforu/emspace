@@ -52,14 +52,8 @@
   color: var(--ds-ink);
   background: var(--ds-soft);
 }
-.cat-specimen
-  :is(
-    .cat-action,
-    .cat-setting select,
-    .cat-setting input,
-    .cat-palette button,
-    pre
-  ):focus-visible {
+.cat-picker select:focus,
+.cat-specimen :is(.cat-action, .cat-setting input, .cat-palette button, pre):focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }
@@ -83,7 +77,8 @@
   letter-spacing: normal;
   overflow-wrap: anywhere;
 }
-.cat-stage > * {
+/* Top-layer panels size against their anchor and the viewport. */
+.cat-stage > :where(:not([popover], dialog)) {
   min-width: 0;
   max-width: 100%;
 }
