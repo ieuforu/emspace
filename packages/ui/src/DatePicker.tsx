@@ -8,6 +8,7 @@ import { color, shadow } from './tokens.stylex'
 const styles = stylex.create({
   trigger: {
     justifyContent: 'space-between',
+    borderRadius: 'var(--ui-field-radius)',
     fontWeight: 400,
     letterSpacing: 'normal',
     textAlign: 'start',
@@ -63,7 +64,7 @@ export function DatePicker(props: DatePickerProps) {
   const caption = () => (
     <>
       {text()}
-      <Icon name="calendar" size={17} />
+      <Icon name="calendar" size={16} xstyle={styles.placeholder} />
     </>
   )
   async function launch(button: HTMLButtonElement) {

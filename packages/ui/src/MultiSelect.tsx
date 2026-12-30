@@ -82,8 +82,14 @@ const styles = stylex.create({
     color: 'inherit',
     backgroundColor: { default: 'transparent', ':enabled:hover': color.surface },
   },
-  content: { width: 'var(--anchor-width)', borderRadius: radius.md, padding: 0 },
-  list: { maxHeight: 'min(16rem, var(--available-height, 45dvh))', margin: 0 },
+  chevron: { color: color.muted },
+  content: { width: 'var(--anchor-width)', borderRadius: radius.md },
+  list: {
+    maxHeight: `calc(min(16rem, var(--available-height, 45dvh)) - 2 * ${space.xs})`,
+    overflowY: 'auto',
+    overscrollBehavior: 'contain',
+    margin: 0,
+  },
   option: { ':is([data-disabled])': { opacity: 0.5, cursor: 'not-allowed' } },
   hint: { marginInlineStart: 'auto' },
 })
@@ -93,6 +99,9 @@ export type MultiSelectProps = {
   value: readonly string[]
   onValueChange: (values: string[]) => void
   placeholder?: string
+  empty?: string
+  triggerLabel?: string
+  removeLabel?: (label: string) => string
   disabled?: boolean
   maxSelected?: number
   name?: string
@@ -125,7 +134,7 @@ export function MultiSelect(props: MultiSelectProps) {
             <ComboboxChip value={key} {...stylex.attrs(styles.chip)}>
               {label(key)}
               <ComboboxChipRemove
-                aria-label={'Remove ' + label(key)}
+                aria-label={props.removeLabel?.(label(key)) ?? 'Remove ' + label(key)}
                 {...stylex.attrs(control.focus, styles.icon)}
               >
                 <Icon name="close" size={14} />
@@ -143,22 +152,22 @@ export function MultiSelect(props: MultiSelectProps) {
             {...stylex.attrs(styles.input)}
           />
           <ComboboxTrigger
-            aria-label={'Show ' + props.label}
+            aria-label={props.triggerLabel ?? 'Show ' + props.label}
             {...stylex.attrs(control.focus, styles.icon)}
           >
-            <Icon name="chevronDown" size={16} />
+            <Icon name="chevronDown" size={16} xstyle={styles.chevron} />
           </ComboboxTrigger>
         </div>
       </ComboboxChips>
       <ComboboxContent
         align="start"
         sideOffset={6}
-        {...stylex.attrs(popover.surface, popover.popup, styles.content)}
+        {...stylex.attrs(popover.surface, popover.popup, search.options, styles.content)}
       >
         <ComboboxEmpty>
-          <div {...stylex.attrs(search.empty)}>No results</div>
+          <div {...stylex.attrs(search.option, search.emptyRow)}>{props.empty ?? 'No results'}</div>
         </ComboboxEmpty>
-        <ComboboxList aria-label={props.label} {...stylex.attrs(search.options, styles.list)}>
+        <ComboboxList aria-label={props.label} {...stylex.attrs(styles.list)}>
           <For each={props.options}>
             {(item) => (
               <ComboboxItem

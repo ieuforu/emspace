@@ -30,6 +30,8 @@ export const search = stylex.create({
     color: color.accent,
     '@media (forced-colors: active)': { outline: '2px solid Highlight', outlineOffset: -2 },
   },
+  // Pair with option so losing the last match keeps its inset and minimum height.
+  emptyRow: { color: color.muted, cursor: 'default', userSelect: 'text' },
   empty: { color: color.muted, padding: space.md },
   hint: {
     display: 'inline-flex',

@@ -232,7 +232,11 @@ ${['daily', 'weekly', 'never']
     'Use the platform’s picker shortcuts or type the first letters of an option.',
   ),
   Combobox: demo(
-    { placeholder: ['Find a teammate…', 'Search by role…'], disabled: false },
+    {
+      placeholder: ['Find a teammate…', 'Search by role…'],
+      empty: ['No results', 'No teammates found'],
+      disabled: false,
+    },
     (p) => {
       const [person, setPerson] = createSignal('')
       return (
@@ -243,6 +247,7 @@ ${['daily', 'weekly', 'never']
                 {...control}
                 label="Assignee"
                 placeholder={p().placeholder}
+                empty={p().empty}
                 options={people}
                 value={person()}
                 onValueChange={setPerson}
@@ -257,13 +262,14 @@ ${['daily', 'weekly', 'never']
         `<Combobox
   label="Assignee"
   placeholder="${p.placeholder}"${flag('disabled', p.disabled)}
+  empty="${p.empty}"
   options={people}
   value={person()}
   onValueChange={setPerson}
 />`,
         peopleCode + "\nconst [person, setPerson] = createSignal('')",
       ),
-    'Each option has a value, a visible label and an optional searchable hint. Try typing “design”. Store the selected value from onValueChange, which fires only when a choice is committed.',
+    'Each option has a value, a visible label and an optional searchable hint. Try typing “design”. Store the selected value from onValueChange, which fires only when a choice is committed. Set empty to change the message shown and announced when nothing matches.',
     'Up and Down move through matches. Enter selects a result. Escape cancels the search.',
   ),
   DatePicker: demo(

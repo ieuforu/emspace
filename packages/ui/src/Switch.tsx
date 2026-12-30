@@ -18,7 +18,14 @@ const styles = stylex.create({
     boxShadow: shadow.well,
     borderWidth: 0,
     borderRadius: radius.full,
-    backgroundColor: { default: color.edge, ':checked': color.accent },
+    backgroundColor: {
+      default: color.edge,
+      ':checked': color.accent,
+      '@media (hover: hover)': {
+        ':enabled:hover:not(:checked)': color.muted,
+        ':enabled:hover:checked': color.hover,
+      },
+    },
     forcedColorAdjust: 'none',
     '@media (forced-colors: active)': {
       backgroundColor: { default: 'CanvasText', ':checked': 'Highlight' },

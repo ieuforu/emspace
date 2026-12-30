@@ -120,11 +120,15 @@ function Invitation(props: { guided: boolean }) {
           label="加入团队"
           disabled={pending()}
           detail={
-            props.guided
-              ? '选填 · ' + selected().length + ' / 2'
-              : selected().length === 2
-                ? '已选 2 个，可移除后更换'
-                : '选填，最多选 2 个'
+            props.guided ? (
+              <span role="status">
+                {selected().length === 2 ? '移除后可更换' : '选填'} · {selected().length} / 2
+              </span>
+            ) : selected().length === 2 ? (
+              '已选 2 个，可移除后更换'
+            ) : (
+              '选填，最多选 2 个'
+            )
           }
         >
           {(attrs) => (
@@ -136,11 +140,12 @@ function Invitation(props: { guided: boolean }) {
               value={selected()}
               onValueChange={setSelected}
               maxSelected={2}
+              empty="没有匹配的团队"
+              triggerLabel="切换团队列表"
+              removeLabel={(team) => '移除' + team + '团队'}
               placeholder={
                 props.guided
-                  ? selected().length === 2
-                    ? '已达上限'
-                    : '搜索团队，最多选两个'
+                  ? ['搜索团队', '再选一个', '已达上限'][selected().length]
                   : selected().length
                     ? ''
                     : '搜索或选择团队'

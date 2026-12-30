@@ -5,6 +5,7 @@ import { Spinner } from './Spinner'
 import { color, shadow, motion } from './tokens.stylex'
 
 const styles = stylex.create({
+  action: { borderRadius: 'var(--ui-action-radius)' },
   progress: { position: 'relative' },
   loading: {
     cursor: 'progress',
@@ -29,7 +30,7 @@ const styles = stylex.create({
     backgroundColor: {
       default: color.panel,
       '@media (hover: hover)': { ':enabled:hover': color.surface },
-      ':enabled:active': color.surface,
+      ':enabled:active': color.tint,
     },
     color: color.text,
     backdropFilter: 'var(--ui-blur)',
@@ -41,7 +42,7 @@ const styles = stylex.create({
   selected: {
     backgroundColor: color.tint,
     color: { default: color.accent, '@media (hover: hover)': { ':enabled:hover': color.hover } },
-    boxShadow: shadow.well,
+    boxShadow: 'inset 0 0 0 1px ' + color.stroke + ', ' + shadow.well,
   },
   pressedContrast: {
     '@media (forced-colors: active)': {
@@ -55,8 +56,11 @@ const styles = stylex.create({
   ghost: {
     backgroundColor: {
       default: 'transparent',
-      '@media (hover: hover)': { ':enabled:hover': color.surface },
-      ':enabled:active': color.surface,
+      // A translucent hover remains visible on inset surfaces, too.
+      '@media (hover: hover)': {
+        ':enabled:hover': 'color-mix(in oklab, var(--ui-text) 6%, transparent)',
+      },
+      ':enabled:active': color.tint,
     },
     color: color.text,
   },
@@ -84,6 +88,7 @@ export function buttonAttrs(
     control.focus,
     feedback.press,
     tones[tone],
+    styles.action,
     pressed && tone !== 'primary' && styles.selected,
     pressed && styles.pressedContrast,
     size === 'sm' && control.sm,

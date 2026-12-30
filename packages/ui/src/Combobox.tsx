@@ -34,6 +34,7 @@ export type ComboboxProps = {
   value?: string
   onValueChange: (value: string) => void
   placeholder?: string
+  empty?: string
   disabled?: boolean
   name?: string
   id?: string
@@ -129,9 +130,9 @@ export function Combobox(props: ComboboxProps) {
             role="option"
             aria-disabled="true"
             aria-selected="false"
-            {...stylex.attrs(search.empty)}
+            {...stylex.attrs(search.option, search.emptyRow)}
           >
-            No results
+            {props.empty ?? 'No results'}
           </div>
         }
       >
@@ -200,7 +201,7 @@ export function Combobox(props: ComboboxProps) {
         />
         <Icon name="chevronDown" size={16} xstyle={styles.arrow} />
         <span aria-live="polite" {...stylex.attrs(styles.status)}>
-          {expanded() && results().length === 0 ? 'No matching options' : ''}
+          {expanded() && results().length === 0 ? (props.empty ?? 'No matching options') : ''}
         </span>
         {props.name ? (
           <input

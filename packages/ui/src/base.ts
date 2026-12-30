@@ -117,7 +117,7 @@ export const typography = stylex.create({
   label: {
     fontFamily: font.family,
     fontSize: font.sm,
-    fontWeight: font.strong,
+    fontWeight: font.medium,
     lineHeight: 1.38462,
     letterSpacing: 'var(--ui-script-tracking, -0.005em)',
   },
@@ -136,14 +136,14 @@ export const feedback = stylex.create({
     transitionTimingFunction: motion.ease,
   },
   press: {
-    transitionProperty: 'background-color, color, box-shadow, opacity, transform',
+    transitionProperty: 'transform, box-shadow, opacity, background-color, color',
     // Paint settles first. Only the transform springs back on release.
     transitionDuration: {
-      default: `${motion.feedback}, ${motion.feedback}, ${motion.feedback}, ${motion.feedback}, ${motion.move}`,
+      default: `${motion.move}, ${motion.feedback}, ${motion.feedback}, ${motion.feedback}, ${motion.feedback}`,
       ':active': motion.press,
     },
     transitionTimingFunction: {
-      default: `${motion.ease}, ${motion.ease}, ${motion.ease}, ${motion.ease}, ${motion.spring}`,
+      default: `${motion.spring}, ${motion.ease}, ${motion.ease}, ${motion.ease}, ${motion.ease}`,
       ':active': motion.ease,
     },
     // Scale the distance from rest, so a scale of 1 still disables every press.
@@ -182,11 +182,11 @@ export const control = stylex.create({
     gap: space.icon,
     textAlign: 'center',
     paddingBlock: space.xs,
-    paddingInline: space.control,
+    paddingInline: 'calc(var(--ui-control-padding) + 0.125rem)',
     touchAction: 'manipulation',
     overflowWrap: 'anywhere',
     borderWidth: 0,
-    fontWeight: font.strong,
+    fontWeight: font.medium,
     userSelect: 'none',
     WebkitUserSelect: 'none',
     textDecoration: 'none',
@@ -203,23 +203,26 @@ export const control = stylex.create({
     fontSize: 'max(0.75rem, var(--ui-control-size) - 0.0625rem)',
     paddingBlock: space.hair,
     paddingInline: 'max(0.5rem, var(--ui-control-padding) - 0.25rem)',
-    borderRadius: radius.sm,
   },
   lg: {
     '--ui-press-factor': '0.8',
     minHeight: height.lg,
     paddingInline: 'calc(var(--ui-control-padding) + 0.25rem)',
     fontSize: 'calc(var(--ui-control-size) + 0.0625rem)',
-    borderRadius: radius.md,
   },
   primary: {
+    // The disabled label and fill swap polarity. Cross-fading them loses contrast.
+    transitionProperty: 'transform, box-shadow, opacity',
     backgroundColor: {
       default: color.accent,
+      ':disabled': 'color-mix(in oklab, var(--ui-text) 8%, var(--ui-raised))',
       '@media (hover: hover)': { ':hover:not(:disabled)': color.hover },
       ':active:not(:disabled)': color.hover,
     },
-    color: color.onAccent,
+    color: { default: color.onAccent, ':disabled': color.disabled },
+    opacity: { ':disabled': 1 },
     boxShadow: {
+      ':disabled': 'none',
       default: shadow.bevel + ', ' + shadow.rest,
       ':active:not(:disabled)': shadow.well,
     },
@@ -275,18 +278,19 @@ export const field = stylex.create({
     fontSize: { default: '1rem', '@media (pointer: fine)': font.control },
   },
   base: {
+    borderRadius: 'var(--ui-field-radius)',
     borderWidth: 0,
     borderStyle: 'none',
     '--field-ring': { default: color.accent, ':is([aria-invalid="true"])': color.danger },
+    '--field-stroke': { default: color.stroke, ':is([aria-invalid="true"])': color.danger },
     // An inset stroke keeps input, select and textarea text on the same grid.
     boxShadow: {
-      default: 'inset 0 0 0 1px ' + color.stroke + ', ' + shadow.well,
+      default: 'inset 0 0 0 1px var(--field-stroke), ' + shadow.well,
       '@media (hover:hover)': {
         ':hover:not(:focus-within):not(:disabled):not([data-disabled]):not([aria-invalid="true"])':
           'inset 0 0 0 1px ' + color.edge + ', ' + shadow.well,
       },
-      ':is([aria-invalid="true"]):not(:focus-within)': 'inset 0 0 0 1px ' + color.danger,
-      ':focus-within':
+      ':focus-within:not([data-pointer-picker])':
         'inset 0 0 0 1px var(--field-ring), 0 0 0 3px color-mix(in oklab, var(--field-ring) 18%, transparent)',
     },
     // System colors suppress shadows. Retain a real outline for that case.
@@ -347,7 +351,7 @@ export const choice = stylex.create({
       borderColor: {
         default: color.edge,
         ':checked': color.accent,
-        ':not(:disabled):hover': color.accent,
+        '@media (hover: hover)': { ':not(:disabled):hover': color.accent },
       },
       boxShadow: { default: shadow.well, ':checked': shadow.bevel },
       '::before': {
@@ -371,8 +375,8 @@ export const choice = stylex.create({
   },
   checkbox: {
     '@media (forced-colors: none)': {
-      borderRadius: 'min(var(--ui-radius-xs), 0.375rem)',
-      '::before': { clipPath: 'polygon(6% 50%, 17% 38%, 40% 61%, 83% 15%, 95% 26%, 40% 85%)' },
+      borderRadius: 'min(var(--ui-radius-xs) * 1.375, 0.4375rem)',
+      '::before': { clipPath: 'polygon(3% 48%, 14% 37%, 39% 62%, 85% 15%, 97% 27%, 39% 86%)' },
       ':indeterminate': {
         backgroundColor: color.accent,
         borderColor: color.accent,
@@ -388,7 +392,7 @@ export const choice = stylex.create({
   radio: {
     '@media (forced-colors: none)': {
       borderRadius: radius.full,
-      '::before': { width: '50%', height: '50%', borderRadius: radius.full },
+      '::before': { width: '56.25%', height: '56.25%', borderRadius: radius.full },
     },
   },
 })
