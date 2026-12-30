@@ -75,7 +75,7 @@ export const properties = {
     disabled,
     required,
   ],
-  Checkbox: choice,
+  Checkbox: [...choice, ['indeterminate', 'boolean', 'false']],
   Radio: [['value', 'string'], ...choice],
   Switch: choice,
   Select: [
@@ -131,6 +131,8 @@ export const properties = {
     selectValue,
     ['min', 'string'],
     ['max', 'string'],
+    name,
+    ['triggerShowIcon', 'boolean', 'true'],
     ['placeholder', 'string', "'Select date'"],
     disabled,
   ],
@@ -177,6 +179,13 @@ export const properties = {
   Card: [
     ['tone', "'inset' | 'raised'", "'inset'"],
     ['pad', 'boolean', 'false'],
+  ],
+  CodeBlock: [
+    ['children', 'string', 'Required'],
+    ['language', 'string'],
+    ['title', 'string'],
+    ['wrap', 'boolean', 'false'],
+    ['copyable', 'boolean', 'true'],
   ],
   Icon: [
     ['name', 'IconName', 'Required'],

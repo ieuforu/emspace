@@ -12,7 +12,7 @@ pnpm add ./emspace-0.1.0-alpha.1.tgz
 
 宿主提供 `solid-js` 和 `@solidjs/web`（均为 `^2.0.0`）。在 Vite 应用中照常使用 `@solidjs/vite-plugin`，TypeScript 设置 `jsx: "preserve"`、`jsxImportSource: "@solidjs/web"`、`moduleResolution: "bundler"`。使用预构建组件无需配置 StyleX 插件或单独安装 UI SDK。
 
-在 Emspace 仓库根目录运行 `pnpm dev` 后，在 [组件目录](http://localhost:3000/ui) 试用 37 个组件。在 [设计变量](http://localhost:3000/tokens) 试排中英文、比较明暗配色、复制颜色值或导出当前主题。在 [排版](http://localhost:3000/typography) 对照中英文正文、数字列和控件中心线。也可以打开 [动效](http://localhost:3000/motion)、[组合示例](http://localhost:3000/patterns) 和 [项目管理](http://localhost:3000/projects) 检查真实内容、交互和窄屏排版。
+在 Emspace 仓库根目录运行 `pnpm dev` 后，在 [组件目录](http://localhost:3000/ui) 试用 38 个组件。在 [设计变量](http://localhost:3000/tokens) 试排中英文、比较明暗配色、复制颜色值或导出当前主题。在 [排版](http://localhost:3000/typography) 对照中英文正文、数字列和控件中心线。也可以打开 [动效](http://localhost:3000/motion)、[组合示例](http://localhost:3000/patterns) 和 [项目管理](http://localhost:3000/projects) 检查真实内容、交互和窄屏排版。
 
 ## 从主题开始
 
@@ -191,6 +191,7 @@ export function Profile() {
 ## 表单
 
 - `Checkbox`、`Radio`、`Switch` 都使用原生 input。用 label 提供名称，用相同的 `name` 组合单选项。绑定 `checked` 时通过 `onChange` 同步信号。
+- 全选框用 `checked={all}` 表示全部选中，用 `indeterminate={some && !all}` 表示部分选中。两者都从子项推导。半选只改变显示和读屏状态，表单提交仍由 `checked` 决定。
 - `Switch` 的表单值立即生效。连续切换时，滑块从当前位置和速度转向新目标。启用减少动态效果时直接到位。在 [Craft](http://localhost:3000/craft#cr-reversal) 点击 Play reversal，可对照两个滑块的实际轨迹。
 - `Select` 接收原生 option 和 optgroup，`Textarea` 默认四行，可纵向调整高度。点击 `Select` 或其标签时保留原生焦点，Tab 导航或用键盘选择时显示焦点环。强制颜色模式始终保留焦点轮廓。`Textarea` 和 `Input` 在编辑期间持续显示焦点。
 
@@ -245,6 +246,7 @@ export function Profile() {
 - `Alert` 用 `tone` 区分 neutral、info、success、warning 和 danger。默认浅底，可传 `variant="outline"`。用 `indicator={false}` 隐藏图标。把按钮放入 `actions`，空间不足时自动移到正文下方，长说明可设 `actionsPlacement="bottom"`。默认是静态说明，动态通知可用 `role="status"`，紧急错误可用 `role="alert"`。
 - 在页面组件内调用 `const toaster = createToaster()`，保持 `<Toast toaster={toaster} />` 挂载。调用 `toaster.show('Saved')` 显示最新一条消息，默认 4 秒后消失，悬停、聚焦或页面切到后台时暂停计时。恢复后从剩余时长继续。第二个参数传 0 可保留至手动关闭。
 - `Slider` 使用原生 range，读 `event.currentTarget.valueAsNumber`。抓取时滑块放大，松手后回弹，值仍遵循原生步进。可用 `list` 关联 `datalist` 设置常用刻度，刻度的吸附行为由浏览器决定。`Progress` 要求 `label` 和数值 `value`，默认范围 0 到 100。可传正数 `max`，包括小数。使用 `aria-valuetext` 可以提供带单位的进度描述，例如「已上传 24 个文件中的 15 个」。
+- [CodeBlock](src/CodeBlock.tsx) 接收原始字符串，例如 `<CodeBlock title="main.ts" language="ts">{source}</CodeBlock>`。指定语言后按需加载高亮，不支持的语言保留原文。长行默认横向滚动，传 `wrap` 自动换行。复制失败时选中原文，方便手动复制。用 `copyable={false}` 隐藏复制按钮。
 - `Table` 使用原生表格，传 `label`、`rows` 和 `columns`。列用唯一的 `label`、`cell(row)` 和可选的 `compare(a,b)` 定义，排序不会改动上游数组。金额或数量列可设 `numeric: true`，列标题和数值会按末端对齐，排序箭头留在标题前方。表格默认使用 `figures="tabular"`，传 `figures="proportional"` 可将数值列切换为比例数字。比较原始值，再在 `cell` 中做格式化。可用 `empty` 替换空状态。表格需要横向滚动时，Tab 可以停在外层滚动区域，用方向键查看其余列。
 
 ## 选择和浮层
@@ -252,7 +254,7 @@ export function Profile() {
 - 简单表单使用原生 `Select`。可搜索的单选用 `Combobox`，传 `label`、`options`、`value` 和 `onValueChange`。每项包括唯一的 value、label 和可选的 hint。方向键导航，Enter 确认，Esc 放弃搜索。传 `name` 时表单提交选中值。
 - [MultiSelect](src/MultiSelect.tsx) 使用与 `Combobox` 相同的选项结构。传入唯一值组成的 `value` 数组，在 `onValueChange` 里接收更新后的数组。输入可搜索，Enter 切换选择，输入为空时 Backspace 移除最后一项。达到 `maxSelected` 后仍可移除。传 `name` 后用 `FormData.getAll(name)` 读取多个同名字段。
 - 两种搜索框都可用 `placeholder` 和 `empty` 设置本地语言的占位提示与无结果提示。`MultiSelect` 还可传 `triggerLabel="切换团队列表"` 和 `removeLabel={team => '移除' + team + '团队'}`。回调收到的是选项的显示名称。
-- [DatePicker](src/DatePicker.tsx) 首次打开时加载 [日历](src/DatePickerCalendar.tsx)，加载期间按 Esc 取消打开。表单值使用 YYYY-MM-DD 字符串，可传 `min`、`max` 和 `name`。清除返回空串。方向键移动一天或一周，Home / End 移到周首或周末，PageUp / PageDown 切换月份，加 Shift 切换年份。当前日历以周日为首列，月份为英文。
+- [DatePicker](src/DatePicker.tsx) 首次打开时加载 [日历](src/DatePickerCalendar.tsx)，加载期间按 Esc 取消打开。表单值使用 YYYY-MM-DD 字符串，可传 `min`、`max` 和 `name`。无效或超出范围的日期显示为空，最小值大于最大值时禁用。可用 `triggerShowIcon={false}` 隐藏图标。清除返回空串。方向键移动一天或一周，Home / End 移到周首或周末，PageUp / PageDown 切换月份，加 Shift 切换年份。当前日历以周日为首列，月份为英文。
 - `Popover` 的 `label` 命名按钮和面板。传入 `trigger` 自定义按钮内容，子元素也可用 `(close) => ...` 主动关闭。Esc 返回触发按钮，焦点移出或点击外部关闭。将触发按钮设为禁用也会关闭面板，重新启用时保持关闭。
 - `Drawer` 与 `Dialog` 的受控接口相同，复用原生模态框和退场逻辑。
 - [Command](src/Command.tsx) 保留原生 Dialog 和 StyleX 主题。首次打开时按需加载 [UI SDK 的命令列表](src/CommandContent.tsx)，加载期间可先输入。每项的 `value` 需要唯一，按 `label` 和 `hint` 的组合文本搜索。↑ / ↓ 循环高亮，Enter 执行，空结果时不会执行。Esc 先清空搜索词，搜索框为空时关闭。选择后先调用 `onClose()`，再调用 `onSelect(value)`。页面负责注册和清理快捷键，Projects 优先响应 ⌘K 或 Ctrl+K，笔记区使用 ⌘/ 或 Ctrl+/。

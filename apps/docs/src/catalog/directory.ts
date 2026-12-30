@@ -88,6 +88,11 @@ export const catalog = [
     description: 'Group related content on an inset or raised surface.',
   },
   {
+    name: 'CodeBlock',
+    group: 'Display',
+    description: 'Show a code snippet with syntax highlighting and a copy action.',
+  },
+  {
     name: 'Icon',
     group: 'Display',
     description: 'Add a familiar symbol that shares the surrounding text color.',

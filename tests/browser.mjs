@@ -324,7 +324,7 @@ async function verify(browser) {
   await page.setViewportSize({ width: 320, height: 680 })
   const directory = role('combobox', 'Choose component')
   const components = await directory.locator('option').allTextContents()
-  assert.equal(components.length, 37)
+  assert.equal(components.length, 38)
   for (const component of components) {
     await directory.selectOption(component)
     await role('heading', component).first().waitFor()

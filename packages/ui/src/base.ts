@@ -352,15 +352,8 @@ export const choice = stylex.create({
       boxSizing: 'border-box',
       display: 'inline-grid',
       placeItems: 'center',
-      backgroundColor: { default: color.panel, ':checked': color.accent },
       borderStyle: 'solid',
       borderWidth: '1px',
-      borderColor: {
-        default: color.edge,
-        ':checked': color.accent,
-        '@media (hover: hover)': { ':not(:disabled):hover': color.accent },
-      },
-      boxShadow: { default: shadow.well, ':checked': shadow.bevel },
       '::before': {
         content: '""',
         width: '75%',
@@ -383,12 +376,25 @@ export const choice = stylex.create({
   checkbox: {
     '@media (forced-colors: none)': {
       borderRadius: 'min(var(--ui-radius-xs) * 1.375, 0.4375rem)',
-      '::before': { clipPath: 'polygon(3% 48%, 14% 37%, 39% 62%, 85% 15%, 97% 27%, 39% 86%)' },
-      ':indeterminate': {
-        backgroundColor: color.accent,
-        borderColor: color.accent,
-        boxShadow: shadow.bevel,
+      // Only the mark moves. Keep the hit area and keyboard outline still.
+      '--check-fill': {
+        default: color.accent,
+        '@media (hover: hover)': { ':enabled:hover:not(:active)': color.hover },
+        ':enabled:active': color.active,
       },
+      '--check-edge': {
+        default: color.edge,
+        '@media (hover: hover)': { ':enabled:hover:not(:checked,:indeterminate)': color.accent },
+        ':is(:checked,:indeterminate)': 'var(--check-fill)',
+      },
+      borderColor: { default: 'var(--check-edge)', ':is([aria-invalid="true"])': color.danger },
+      backgroundColor: {
+        default: color.panel,
+        ':enabled:active:not(:checked,:indeterminate)': color.surface,
+        ':is(:checked,:indeterminate)': 'var(--check-fill)',
+      },
+      boxShadow: { default: shadow.well, ':is(:checked,:indeterminate)': shadow.bevel },
+      '::before': { clipPath: 'polygon(3% 48%, 14% 37%, 39% 62%, 85% 15%, 97% 27%, 39% 86%)' },
       ':indeterminate::before': {
         opacity: 1,
         transform: 'none',
@@ -398,6 +404,13 @@ export const choice = stylex.create({
   },
   radio: {
     '@media (forced-colors: none)': {
+      backgroundColor: { default: color.panel, ':checked': color.accent },
+      borderColor: {
+        default: color.edge,
+        ':checked': color.accent,
+        '@media (hover: hover)': { ':not(:disabled):hover': color.accent },
+      },
+      boxShadow: { default: shadow.well, ':checked': shadow.bevel },
       borderRadius: radius.full,
       '::before': { width: '56.25%', height: '56.25%', borderRadius: radius.full },
     },

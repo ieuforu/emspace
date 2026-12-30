@@ -139,6 +139,53 @@ export async function checkCatalog(page, name, visiblePanel) {
     await stage.locator('label').click({ position: { x: 45, y: 14 } })
     assert.equal(await target.isChecked(), original)
   }
+  if (name === 'Checkbox') {
+    const target = stage.locator('input')
+    const state = settings.getByRole('combobox', { name: 'State' })
+    await state.selectOption('mixed')
+    await stage.locator('input:indeterminate').waitFor()
+    await target.press('Space')
+    assert.equal(await state.inputValue(), 'checked')
+    assert.deepEqual(await target.evaluate((el) => [el.indeterminate, el.checked]), [false, true])
+    await toggle('Disabled')
+    assert.ok(await target.isDisabled())
+  }
+  if (name === 'CodeBlock') {
+    const block = stage.locator('pre')
+    await block.locator('[data-token=keyword]').first().waitFor()
+    const source = await block.textContent()
+    assert.ok(source.includes('Math.floor'))
+    assert.ok(await block.evaluate((el) => el.scrollWidth > el.clientWidth))
+    await toggle('Wrap')
+    assert.ok(await block.evaluate((el) => el.scrollWidth <= el.clientWidth))
+    assert.equal(await block.textContent(), source)
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: {
+          writeText: async (text) => {
+            window.copied = text
+          },
+        },
+      })
+    })
+    await button('Copy code').press('Enter')
+    await stage.getByText('Copied', { exact: true }).waitFor()
+    assert.equal(await page.evaluate(() => window.copied), source)
+    await page.evaluate(() => {
+      navigator.clipboard.writeText = async () => {
+        throw new Error('Denied')
+      }
+    })
+    await button('Copy code').press('Enter')
+    await stage.getByText('Selected', { exact: true }).waitFor()
+    assert.equal(await page.evaluate(() => getSelection().toString()), source)
+    await page.evaluate(() => Reflect.deleteProperty(navigator, 'clipboard'))
+    await settings.getByRole('combobox', { name: 'Language' }).selectOption('python')
+    await block.getByText('def', { exact: true }).waitFor()
+    await toggle('Copyable')
+    assert.equal(await button('Copy code').count(), 0)
+  }
   if (name === 'Radio') {
     await role('radio', 'Daily').press('ArrowDown')
     assert.ok(await role('radio', 'Weekly').isChecked())

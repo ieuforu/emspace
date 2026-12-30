@@ -31,6 +31,7 @@ for (const ssr of [false, true]) {
       },
       rolldownOptions: {
         external: [
+          /^refractor($|\/)/,
           /^solid-js($|\/)/,
           /^@(solidjs|stylexjs)\//,
           ssr ? /^@ui-sdk\/core/ : /^@ui-sdk\//,

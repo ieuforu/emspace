@@ -33,15 +33,10 @@ const peopleCode = `const people = [
 ${people.map((o) => `  { value: "${o.value}", label: "${o.label}", hint: "${o.hint}" },`).join('\n')}
 ]`
 
-const choiceCode = (
-  control: 'Checkbox' | 'Switch',
-  label: string,
-  checked: boolean,
-  disabled: boolean,
-) =>
+const switchCode = (label: string, checked: boolean, disabled: boolean) =>
   example(
     `<label>
-  <${control}
+  <Switch
     checked={checked()}${flag('disabled', disabled)}
     onChange={event => setChecked(event.currentTarget.checked)}
   />
@@ -104,19 +99,31 @@ export const inputs = {
     'Enter inserts a new line. Tab leaves the field.',
   ),
   Checkbox: demo(
-    { checked: true, disabled: false },
+    { state: ['checked', 'unchecked', 'mixed'], disabled: false },
     (p, set) => (
       <label class="cat-row">
         <Checkbox
-          checked={p().checked}
+          checked={p().state === 'checked'}
+          indeterminate={p().state === 'mixed'}
           disabled={p().disabled}
-          onChange={(e) => set('checked', e.currentTarget.checked)}
+          onChange={(e) => set('state', e.currentTarget.checked ? 'checked' : 'unchecked')}
         />
         Include annotations
       </label>
     ),
-    (p) => choiceCode('Checkbox', 'Include annotations', p.checked, p.disabled),
-    'Wrap the input and its caption in one label to make the whole row clickable. Read checked on change. An unchecked checkbox contributes no value to a native form submission.',
+    (p) =>
+      example(
+        `<label>
+  <Checkbox
+    checked={state() === "checked"}
+    indeterminate={state() === "mixed"}${flag('disabled', p.disabled)}
+    onChange={event => setState(event.currentTarget.checked ? "checked" : "unchecked")}
+  />
+  Include annotations
+</label>`,
+        `const [state, setState] = createSignal("${p.state}")`,
+      ),
+    'Wrap the control and its caption in a label. Set indeterminate when only some items are selected. The next activation clears the mixed state. Only checked controls contribute their value to the form.',
     toggleKeys,
   ),
   Radio: demo(
@@ -191,7 +198,7 @@ ${['daily', 'weekly', 'never']
         Sync over Wi-Fi
       </label>
     ),
-    (p) => choiceCode('Switch', 'Sync over Wi-Fi', p.checked, p.disabled),
+    (p) => switchCode('Sync over Wi-Fi', p.checked, p.disabled),
     'Keep the setting name the same in both states. Bind checked to the current preference and apply changes as soon as onChange fires.',
     toggleKeys,
   ),
@@ -276,6 +283,7 @@ ${['daily', 'weekly', 'never']
     {
       placeholder: ['Select date', 'Choose a deadline'],
       period: ['Any date', 'Q1 2024'],
+      triggerShowIcon: true,
       disabled: false,
     },
     (p) => {
@@ -289,6 +297,7 @@ ${['daily', 'weekly', 'never']
                 {...control}
                 label="Due date"
                 name="due"
+                triggerShowIcon={p().triggerShowIcon}
                 min={limited() ? '2024-01-01' : undefined}
                 max={limited() ? '2024-03-31' : undefined}
                 placeholder={p().placeholder}
@@ -304,14 +313,14 @@ ${['daily', 'weekly', 'never']
       example(
         `<DatePicker
   label="Due date"
-  name="due"${p.period === 'Q1 2024' ? ' min="2024-01-01" max="2024-03-31"' : ''}
+  name="due"${p.triggerShowIcon ? '' : ' triggerShowIcon={false}'}${p.period === 'Q1 2024' ? ' min="2024-01-01" max="2024-03-31"' : ''}
   placeholder="${p.placeholder}"${flag('disabled', p.disabled)}
   value={date()}
   onValueChange={setDate}
 />`,
         `const [date, setDate] = createSignal('${p.period === 'Q1 2024' ? '2024-01-31' : ''}')`,
       ),
-    'Use YYYY-MM-DD strings for value, min and max. Clearing the date returns an empty string. Add name to include the date in a form submission.',
+    'Use YYYY-MM-DD strings for value, min and max. Hide the calendar icon with triggerShowIcon={false} when the label already makes the purpose clear. Clearing the date returns an empty string. Add name to include the date in a form submission.',
     'Arrow keys move by day or week. Enter chooses a day and Escape closes the calendar.',
   ),
   Slider: demo(

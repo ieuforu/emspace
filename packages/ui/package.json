@@ -58,7 +58,8 @@
   "dependencies": {
     "@stylexjs/stylex": "0.19.2",
     "@ui-sdk/core": "0.1.0-beta.26",
-    "@ui-sdk/solid": "0.1.0-beta.26"
+    "@ui-sdk/solid": "0.1.0-beta.26",
+    "refractor": "^5.0.0"
   },
   "devDependencies": {
     "@solidjs/testing-library": "^1.0.0-rc.2",

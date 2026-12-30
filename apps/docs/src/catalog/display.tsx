@@ -3,6 +3,7 @@ import {
   Avatar,
   Badge,
   Card,
+  CodeBlock,
   Icon,
   Separator,
   Table,
@@ -29,6 +30,22 @@ const badgeIcons = {
   accent: 'star',
   neutral: 'edit',
 } as const
+const samples = {
+  typescript: [
+    'duration.ts',
+    'export function duration(minutes: number) {\n  const hours = Math.floor(minutes / 60)\n  return `${hours}h ${minutes % 60}m`\n}',
+  ],
+  python: [
+    'duration.py',
+    'def duration(minutes):\n    hours, rest = divmod(minutes, 60)\n    return f"{hours}h {rest}m"',
+  ],
+  json: ['trip.json', '{\n  "route": "North Pier to Donggang",\n  "minutes": 75\n}'],
+  bash: ['terminal', 'pnpm create lve coastal-guide --no-install'],
+  text: [
+    'notes.txt',
+    'North Pier → Donggang · 06:18 – 07:33\nKeep your ticket until you leave the station.',
+  ],
+}
 const files = [
   { name: 'Cover.png', size: 428 },
   { name: 'Logo.svg', size: 16 },
@@ -149,6 +166,35 @@ export const displays = {
 </Card>`),
     'Use pad for a self-contained block. Omit it for edge-to-edge images and tables. A Card renders a div, so add an actual link or button for any action.',
   ),
+  CodeBlock: demo(
+    {
+      language: ['typescript', 'python', 'json', 'bash', 'text'],
+      title: true,
+      wrap: false,
+      copyable: true,
+    },
+    (p) => (
+      <div class="cat-wide">
+        <CodeBlock
+          language={p().language}
+          title={p().title ? samples[p().language][0] : undefined}
+          wrap={p().wrap}
+          copyable={p().copyable}
+        >
+          {samples[p().language][1]}
+        </CodeBlock>
+      </div>
+    ),
+    (p) =>
+      example(
+        `<CodeBlock language="${p.language}"${p.title ? ` title="${samples[p.language][0]}"` : ''}${flag('wrap', p.wrap)}${p.copyable ? '' : ' copyable={false}'}>
+  {source}
+</CodeBlock>`,
+        `const source = ${JSON.stringify(samples[p.language][1])}`,
+      ),
+    'Pass the original source string. Use title for a filename and wrap for long lines. Unrecognized languages stay plain. Copy preserves whitespace even when lines wrap. If the clipboard is unavailable, the original text is selected for manual copying.',
+    'Use Tab to reach the copy button. When the code overflows, focus the code region and scroll with the arrow keys.',
+  ),
   Icon: demo(
     {
       name: ['star', ...iconNames.filter((name) => name !== 'star')],
@@ -252,10 +298,7 @@ export const displays = {
 />`,
         p.empty
           ? 'const files: { name: string; size: number }[] = []'
-          : `const badgeIcons = {
-  success: 'check', warning: 'warning', danger: 'danger', info: 'info', accent: 'star', neutral: 'edit',
-} as const
-const files = [
+          : `const files = [
 ${files.map((row) => `  { name: "${row.name}", size: ${row.size} },`).join('\n')}
 ]`,
       ),

@@ -1,5 +1,6 @@
 import * as stylex from '@stylexjs/stylex'
-import { createSignal, Show } from 'solid-js'
+import { isISODate } from '@ui-sdk/core/date'
+import { createMemo, createSignal, Show } from 'solid-js'
 import { Icon } from './Icon'
 import { buttonAttrs } from './Button'
 import { field } from './base'
@@ -38,6 +39,7 @@ export type DatePickerProps = {
   'aria-describedby'?: string
   disabled?: boolean
   placeholder?: string
+  triggerShowIcon?: boolean
   xstyle?: stylex.StyleXStyles
 }
 
@@ -46,8 +48,23 @@ export function DatePicker(props: DatePickerProps) {
   const [calendar, setCalendar] = createSignal<typeof import('./DatePickerCalendar')>()
   const [busy, setBusy] = createSignal(false)
   const [failed, setFailed] = createSignal(false)
+  // Validate before formatting. Date alone would roll February 30 into March.
+  const min = createMemo(() => (isISODate(props.min) ? props.min : undefined))
+  const max = createMemo(() => (isISODate(props.max) ? props.max : undefined))
+  const disabled = () => {
+    const start = min()
+    const end = max()
+    return props.disabled || !!(start && end && start > end)
+  }
+  const value = createMemo(() => {
+    const date = props.value
+    const start = min()
+    const end = max()
+    if (!isISODate(date) || (start && date < start) || (end && date > end)) return ''
+    return date
+  })
   const text = () =>
-    props.value ? full.format(new Date(props.value)) : (props.placeholder ?? 'Select date')
+    value() ? full.format(new Date(value())) : (props.placeholder ?? 'Select date')
   const label = () => props.label + ', ' + text()
   const trigger = () => ({
     id: props.id,
@@ -57,14 +74,16 @@ export function DatePicker(props: DatePickerProps) {
     ...buttonAttrs('secondary', 'md', [
       field.sizing,
       styles.trigger,
-      !props.value && styles.placeholder,
+      !value() && styles.placeholder,
       props.xstyle,
     ]),
   })
   const caption = () => (
     <>
       {text()}
-      <Icon name="calendar" size={16} xstyle={styles.placeholder} />
+      {props.triggerShowIcon !== false && (
+        <Icon name="calendar" size={16} xstyle={styles.placeholder} />
+      )}
     </>
   )
   async function launch(button: HTMLButtonElement) {
@@ -91,7 +110,7 @@ export function DatePicker(props: DatePickerProps) {
           <button
             type="button"
             {...trigger()}
-            disabled={props.disabled}
+            disabled={disabled()}
             aria-haspopup="dialog"
             aria-expanded="false"
             aria-busy={busy() ? 'true' : undefined}
@@ -110,17 +129,22 @@ export function DatePicker(props: DatePickerProps) {
       >
         {(module) => {
           const Calendar = module.Calendar
-          return <Calendar {...props} trigger={trigger()} caption={caption()} />
+          return (
+            <Calendar
+              {...props}
+              min={min()}
+              max={max()}
+              disabled={disabled()}
+              value={value()}
+              trigger={trigger()}
+              caption={caption()}
+            />
+          )
         }}
       </Show>
       {failed() ? <span role="alert">Calendar unavailable. Try again.</span> : null}
       {props.name ? (
-        <input
-          type="hidden"
-          name={props.name}
-          value={props.value ?? ''}
-          disabled={props.disabled}
-        />
+        <input type="hidden" name={props.name} value={value()} disabled={disabled()} />
       ) : null}
     </>
   )

@@ -14,6 +14,13 @@ export async function checkSdk(page, name, audit, visiblePanel) {
     const trigger = stage.getByRole('button', { name: /^Due date,/ })
     const due = stage.locator('input[name="due"]')
     const calendar = stage.getByRole('dialog')
+    const showIcon = page
+      .locator('.cat-settings')
+      .getByRole('switch', { name: 'Trigger show icon' })
+    await trigger.locator('[data-icon=calendar]').waitFor()
+    await showIcon.click()
+    assert.equal(await trigger.locator('svg').count(), 0)
+    await showIcon.click()
     // A cold dev server must already have the panel styles before the lazy
     // calendar module triggers a StyleX update.
     const styles = Promise.withResolvers()
@@ -48,6 +55,31 @@ export async function checkSdk(page, name, audit, visiblePanel) {
     await key('Enter')
     await waitClosed()
     assert.equal(await due.inputValue(), '2024-02-29')
+    const viewport = page.viewportSize()
+    await page.setViewportSize({ width: 320, height: 680 })
+    const fontSize = await page.evaluate(() => {
+      const root = document.documentElement
+      const previous = root.style.fontSize
+      root.style.fontSize = '200%'
+      return previous
+    })
+    await trigger.click()
+    await visiblePanel(calendar)
+    await stage.locator('[data-date="2024-02-29"]:focus').waitFor()
+    await page.waitForFunction(() => {
+      const day = document.activeElement
+      const panel = day.closest('[role=dialog]')
+      if (!panel) return false
+      const { top, bottom } = day.getBoundingClientRect()
+      const bounds = panel.getBoundingClientRect()
+      return top >= bounds.top && bottom <= bounds.bottom && panel.scrollWidth <= panel.clientWidth
+    })
+    await key('Escape')
+    await waitClosed()
+    await page.evaluate((size) => {
+      document.documentElement.style.fontSize = size
+    }, fontSize)
+    await page.setViewportSize(viewport)
     await toggleDisabled()
     assert.equal(await trigger.isDisabled(), true)
     assert.equal(await due.isDisabled(), true)
