@@ -1,4 +1,5 @@
 import { createMemo, createSignal, For, onSettled } from 'solid-js'
+import { useLocation, useNavigate } from '@solidjs/router'
 import { paths } from '../router'
 import { createClipboard } from '../studio/theme'
 import {
@@ -365,14 +366,102 @@ function Alignment() {
   )
 }
 
+function RichText() {
+  const { copy, Feedback } = createClipboard()
+  const [styled, setStyled] = createSignal(true)
+  let article!: HTMLElement
+  return (
+    <div class="ty-layout">
+      <div class="ty-sheet ty-rich">
+        <article ref={article} lang="zh-CN" data-ui-prose={styled() ? '' : undefined}>
+          <h2>东港慢车指南</h2>
+          <p>
+            从北码头到东港，<strong>Local 03</strong>{' '}
+            每天只开一班。清晨出发，赶得上码头的早市。想看海，订票时记得选 <code>12A</code>。
+          </p>
+          <blockquote>过了第三个隧道，先看左边。晴天能看见白色的灯塔。</blockquote>
+          <h3>沿途停靠</h3>
+          <div role="region" tabindex="0" aria-label="沿途停靠">
+            <table data-ui-keep="">
+              <thead>
+                <tr>
+                  <th scope="col">车站</th>
+                  <th scope="col">时间</th>
+                  <th scope="col">里程</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>北码头</td>
+                  <td>06:18</td>
+                  <td>0 km</td>
+                </tr>
+                <tr>
+                  <td>白沙湾</td>
+                  <td>07:02</td>
+                  <td>21 km</td>
+                </tr>
+                <tr>
+                  <td>东港</td>
+                  <td>07:48</td>
+                  <td>38 km</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>出发前</h3>
+          <ol>
+            <li>把车票存到手机上。沿途有几段没有信号。</li>
+            <li>带一件薄外套，海边的风比站台上大。</li>
+          </ol>
+          <hr />
+          <h3>保存行程</h3>
+          <p>
+            在行程簿中按 <kbd>/</kbd> 搜索车次，按 <kbd>Enter</kbd>{' '}
+            <span data-ui-keep="">保存。</span>
+          </p>
+          <pre role="region" tabindex="0" aria-label="行程代码">
+            <code>{'train = "Local 03"\nseat = "12A"\ndeparture = "06:18"'}</code>
+          </pre>
+        </article>
+      </div>
+      <div class="ty-tools">
+        <label class="ty-check">
+          Prose styles
+          <Switch checked={styled()} onChange={(event) => setStyled(event.currentTarget.checked)} />
+        </label>
+        <p>
+          Compare the same HTML with and without <code>data-ui-prose</code>. Use it on a reading
+          column or the output of your Markdown renderer.
+        </p>
+        <div class="ty-actions">
+          <Button tone="secondary" onClick={() => copy(article.outerHTML)}>
+            <Icon name="copy" size={16} /> Copy HTML
+          </Button>
+        </div>
+        <Feedback />
+      </div>
+    </div>
+  )
+}
+
 export function Typography() {
+  const location = useLocation()
+  const navigate = useNavigate()
   return (
     <div class="ty">
       <Tabs
         label="Typography examples"
+        value={typeof location.query.view === 'string' ? location.query.view : 'reading'}
+        onValueChange={(view) =>
+          navigate(paths.typography() + (view === 'reading' ? '' : '?view=' + view), {
+            scroll: false,
+          })
+        }
         lazy
         items={[
           { value: 'reading', label: 'Reading', panel: Reading },
+          { value: 'rich', label: 'Rich text', panel: RichText },
           { value: 'numbers', label: 'Numbers', panel: Numbers },
           { value: 'alignment', label: 'Alignment', panel: Alignment },
         ]}
