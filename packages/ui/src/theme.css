@@ -5,8 +5,8 @@
  */
 @layer solid-theme {
   :root {
-    --ui-paper: #fcfcfb;
-    --ui-graphite: #20211f;
+    --ui-paper: #fafafa;
+    --ui-graphite: #1c1c1c;
     --ui-scrim-light: #10110f 31%;
     --ui-scrim-dark: #000 56%;
     --ui-shadow-knob: 0 1px 2px rgb(0 0 0 / 18%), 0 0 0 0.5px rgb(0 0 0 / 8%);
@@ -16,28 +16,33 @@
     --ui-font-serif: 'Iowan Old Style', Charter, Georgia, 'Songti SC', 'Noto Serif CJK SC', serif;
     --ui-font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   }
-  :root,
-  [data-scheme='light'] {
+  :root {
+    color-scheme: light dark;
+  }
+  /* data-scheme remains an alias for existing consumers. */
+  [data-scheme='light']:where(:not([data-theme])),
+  [data-theme='light'] {
     color-scheme: light;
   }
-  [data-scheme='dark'] {
+  [data-scheme='dark']:where(:not([data-theme])),
+  [data-theme='dark'] {
     color-scheme: dark;
   }
-  :where([data-scheme]) {
+  :where([data-scheme], [data-theme]) {
     color: var(--ui-text);
   }
   /* CSS downleveling can otherwise freeze each custom property to the
      declaring ancestor's scheme instead of the consuming element's. */
   @supports (color: light-dark(white, black)) {
     :root {
-      --ui-bg: light-dark(var(--ui-paper), #161715);
-      --ui-surface: light-dark(#f2f2ef, #2a2c29);
-      --ui-raised: light-dark(#fff, var(--ui-graphite));
-      --ui-text: light-dark(var(--ui-graphite), #f4f5f0);
-      --ui-muted: light-dark(#63665f, #b3b6ad);
-      --ui-disabled: light-dark(#73766e, #9b9e95);
-      --ui-line: light-dark(#e4e5df, #393b36);
-      --ui-edge: light-dark(#898c84, #909487);
+      --ui-bg: light-dark(var(--ui-paper), #161616);
+      --ui-surface: light-dark(#f5f5f5, #2b2b2b);
+      --ui-raised: light-dark(#fff, #222);
+      --ui-text: light-dark(var(--ui-graphite), #f5f5f5);
+      --ui-muted: light-dark(#686868, #b4b4b4);
+      --ui-disabled: light-dark(#767676, #9d9d9d);
+      --ui-line: light-dark(#e6e6e6, #3b3b3b);
+      --ui-edge: light-dark(#888, #949494);
 
       --ui-info: light-dark(oklch(44% 0.12 250), oklch(81% 0.09 250));
       --ui-info-tint: light-dark(oklch(96% 0.021 250), oklch(29% 0.045 250));
@@ -48,7 +53,7 @@
       --ui-danger: light-dark(oklch(46% 0.177 24), oklch(80% 0.117 23));
       --ui-danger-tint: light-dark(oklch(96% 0.027 24), oklch(29% 0.059 24));
 
-      --ui-stroke: light-dark(rgb(32 33 31 / 20%), rgb(255 255 248 / 22%));
+      --ui-stroke: light-dark(#00000026, #fff3);
       --ui-scrim: light-dark(
         color-mix(in srgb, var(--ui-scrim-light), transparent),
         color-mix(in srgb, var(--ui-scrim-dark), transparent)
@@ -59,10 +64,10 @@
     }
     :root,
     [data-accent='ink'] {
-      --ui-accent: light-dark(var(--ui-graphite), #efefe9);
-      --ui-hover: light-dark(#383a36, #ffffff);
-      --ui-tint: light-dark(#eaece6, #343630);
-      --ui-on-accent: light-dark(#fff, #171815);
+      --ui-accent: light-dark(var(--ui-graphite), #f5f5f5);
+      --ui-hover: light-dark(#363636, #fff);
+      --ui-tint: light-dark(#ededed, #363636);
+      --ui-on-accent: light-dark(#fff, #161616);
     }
     [data-accent='blue'] {
       --ui-accent: light-dark(oklch(48% 0.188 257), oklch(78% 0.115 253));

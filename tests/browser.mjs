@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { chromium, firefox, webkit } from 'playwright'
 import { preview } from 'vite'
 import { checkCatalog, checkTouchCatalog } from './catalog.mjs'
+import { checkTheme } from './theme.mjs'
 import { checkAgents } from './agents.mjs'
 import { checkCraft } from './craft.mjs'
 import { checkSdk } from './sdk.mjs'
@@ -55,6 +56,7 @@ try {
     const browser = await launch(engine)
     try {
       console.log(engine.name(), browser.version())
+      await checkTheme(browser, root)
       await verify(browser)
       if (engine === webkit) {
         await checkTouchCatalog(browser, root)

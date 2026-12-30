@@ -7,7 +7,7 @@ function App() {
   const [dark, setDark] = createSignal(false)
   return (
     <main
-      data-scheme={dark() ? 'dark' : 'light'}
+      data-theme={dark() ? 'dark' : 'light'}
       data-accent="jade"
       style={{
         display: 'grid',

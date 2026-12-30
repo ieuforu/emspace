@@ -9,6 +9,11 @@ export default function Document(props: ParentProps) {
     <html lang="en">
       <head>
         <meta charset="utf-8" />
+        <meta name="color-scheme" content="light dark" />
+        <script>{`try {
+          const scheme = JSON.parse(localStorage.getItem('solid-ui:studio:1') || '{}').scheme
+          if (scheme === 'light' || scheme === 'dark') document.documentElement.dataset.theme = scheme
+        } catch {}`}</script>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="description" content={description} />
         <meta property="og:type" content="website" />

@@ -31,7 +31,7 @@ const schemes = ['light', 'dark'] as const
 // Read actual painted values. Custom properties can still contain light-dark()
 // and var() expressions even after getComputedStyle resolves their dependencies.
 function readPalette(palette: HTMLElement, scheme: (typeof schemes)[number]) {
-  const swatches = palette.querySelectorAll('[data-scheme="' + scheme + '"]')
+  const swatches = palette.querySelectorAll('[data-theme="' + scheme + '"]')
   return Object.fromEntries(
     pairs.map(([name], i) => [name, getComputedStyle(swatches[i]).backgroundColor]),
   )
@@ -40,7 +40,7 @@ function readPalette(palette: HTMLElement, scheme: (typeof schemes)[number]) {
 function readSurfaces(root: HTMLElement, scheme: (typeof schemes)[number]) {
   const probe = document.createElement('div')
   probe.hidden = true
-  probe.dataset.scheme = scheme
+  probe.dataset.theme = scheme
   const { panel, stroke, scrim } = cssTokens.color
   Object.assign(probe.style, { backgroundColor: panel, borderColor: stroke, color: scrim })
   root.append(probe)
@@ -59,7 +59,7 @@ function Comparison() {
     <section aria-label="Compare color schemes" class="fd-compare">
       <For each={schemes}>
         {(scheme) => (
-          <div class="fd-swatch" data-scheme={scheme}>
+          <div class="fd-swatch" data-theme={scheme}>
             <div class="fd-brow">
               <Icon name={scheme === 'light' ? 'sun' : 'moon'} size={16} />
               {scheme}
@@ -239,9 +239,7 @@ export function Foundations() {
                 >
                   <span class="fd-pair" aria-hidden="true">
                     <For each={schemes}>
-                      {(scheme) => (
-                        <span data-scheme={scheme} style={{ 'background-color': css }} />
-                      )}
+                      {(scheme) => <span data-theme={scheme} style={{ 'background-color': css }} />}
                     </For>
                   </span>
                   <strong>

@@ -2,7 +2,7 @@
 
 两个示例都安装本地生成的 `emspace.tgz`，只从 `emspace` 和 `emspace/styles.css` 导入。无需配置 StyleX 或单独安装 UI SDK。
 
-- [vite-solid](vite-solid/src/main.tsx) 使用默认 Solid 插件。点击 Button，可观察到局部区域随 `data-scheme` 在浅色和深色之间切换。
+- [vite-solid](vite-solid/src/main.tsx) 使用默认 Solid 插件。点击 Button，可观察到局部区域随 `data-theme` 在浅色和深色之间切换。
 - [solid-start](solid-start/src/App.tsx) 使用 Solid 2 的 [Start 配置](solid-start/vite.config.ts)，同时开启 `start` 和 `ssr`。首屏由服务端输出。点击 Switch workspace，输入 `Stu` 后按 Enter，标题会从 Personal 变为 Studio。
 
 ## 手动运行

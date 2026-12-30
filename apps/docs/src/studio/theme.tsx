@@ -1,4 +1,13 @@
-import { createContext, createSignal, For, onCleanup, useContext, type ParentProps } from 'solid-js'
+import {
+  createContext,
+  createMemo,
+  createSignal,
+  For,
+  onCleanup,
+  onSettled,
+  useContext,
+  type ParentProps,
+} from 'solid-js'
 import { createToaster, Dialog, Icon, Textarea, Toast, type ThemeOptions } from 'emspace'
 
 const dimensions = {
@@ -17,9 +26,11 @@ const labels = {
   material: 'Material',
 }
 type Dimension = keyof typeof dimensions
-type Config = Required<ThemeOptions>
+type Scheme = NonNullable<ThemeOptions['scheme']>
+type Preference = Scheme | 'system'
+type Config = Omit<Required<ThemeOptions>, 'scheme'> & { scheme: Preference }
 const defaults: Config = {
-  scheme: 'light',
+  scheme: 'system',
   accent: 'ink',
   density: 'default',
   material: 'subtle',
@@ -33,7 +44,7 @@ function loadConfig(): Config {
   try {
     const saved = JSON.parse(localStorage.getItem(key) || '{}')
     const result = { ...defaults }
-    if (saved.scheme === 'dark') result.scheme = 'dark'
+    if (saved.scheme === 'dark' || saved.scheme === 'light') result.scheme = saved.scheme
     for (const name of keys) {
       const match = dimensions[name].find((value) => value === saved[name])
       if (match) Object.assign(result, { [name]: match })
@@ -45,7 +56,14 @@ function loadConfig(): Config {
 }
 
 export function createStudio() {
-  const [theme, setTheme] = createSignal<Config>(loadConfig())
+  const media =
+    typeof window === 'undefined' ? undefined : window.matchMedia('(prefers-color-scheme: dark)')
+  const system = (): Scheme => (media?.matches ? 'dark' : 'light')
+  const initial = loadConfig()
+  const [config, setConfig] = createSignal(initial)
+  const resolve = (value: Preference) => (value === 'system' ? system() : value)
+  const [scheme, setScheme] = createSignal(resolve(initial.scheme))
+  const theme = createMemo(() => ({ ...config(), scheme: scheme() }))
   // During a polarity change, interpolating both ink and paper passes
   // through gray on gray. Suppress paint transitions for the first frame.
   const [swapping, setSwapping] = createSignal(false)
@@ -53,27 +71,51 @@ export function createStudio() {
   onCleanup(() => {
     if (frame) cancelAnimationFrame(frame)
   })
-  function update(patch: ThemeOptions) {
-    if (patch.scheme && patch.scheme !== theme().scheme) {
+  function apply(next: Config) {
+    const resolved = resolve(next.scheme)
+    if (resolved !== scheme()) {
       setSwapping(true)
       cancelAnimationFrame(frame)
       frame = requestAnimationFrame(() => {
-        frame = requestAnimationFrame(() => {
-          setSwapping(false)
-        })
+        frame = requestAnimationFrame(() => setSwapping(false))
       })
     }
-    setTheme((prev) => {
-      const next = { ...prev, ...patch }
-      try {
-        localStorage.setItem(key, JSON.stringify(next))
-      } catch {
-        /* Session only in private mode. */
-      }
-      return next
-    })
+    const root = document.documentElement
+    if (next.scheme === 'system') root.removeAttribute('data-theme')
+    else root.dataset.theme = next.scheme
+    setConfig(next)
+    setScheme(resolved)
   }
-  return { theme, update, swapping }
+
+  onSettled(() => {
+    const syncSystem = () => {
+      if (config().scheme === 'system') apply(config())
+    }
+    const syncStorage = (event: StorageEvent) => {
+      if (event.key === key || event.key === null) apply(loadConfig())
+    }
+    media?.addEventListener('change', syncSystem)
+    window.addEventListener('storage', syncStorage)
+    return () => {
+      media?.removeEventListener('change', syncSystem)
+      window.removeEventListener('storage', syncStorage)
+    }
+  })
+
+  function update(patch: Partial<Config>) {
+    const next = { ...config(), ...patch }
+    apply(next)
+    try {
+      localStorage.setItem(key, JSON.stringify(next))
+    } catch {
+      /* Session only in private mode. */
+    }
+  }
+  function toggleTheme() {
+    const next = scheme() === 'dark' ? 'light' : 'dark'
+    update({ scheme: next === system() ? 'system' : next })
+  }
+  return { theme, update, swapping, toggleTheme, preference: () => config().scheme }
 }
 export const Studio = createContext<ReturnType<typeof createStudio>>()
 export function useStudio() {
@@ -153,13 +195,13 @@ export function createClipboard() {
 }
 
 export function Customize() {
-  const { theme, update } = useStudio()
+  const { theme, preference, update } = useStudio()
   const { Feedback, copy } = createClipboard()
   const [open, setOpen] = createSignal(false)
   const snippet = () =>
     '<div\n' +
     (['scheme', ...keys] as const)
-      .map((name) => '  data-' + name + '="' + theme()[name] + '"')
+      .map((name) => '  data-' + (name === 'scheme' ? 'theme' : name) + '="' + theme()[name] + '"')
       .join('\n') +
     '\n>\n  {props.children}\n</div>'
   return (
@@ -192,6 +234,18 @@ export function Customize() {
       {open() ? (
         <section class="ds-inspector" aria-label="Preview theme">
           <div class="ds-settings">
+            <label>
+              Appearance
+              <select
+                data-picker=""
+                value={preference()}
+                onChange={(e) => update({ scheme: e.currentTarget.value as Preference })}
+              >
+                <option value="system">System</option>
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+              </select>
+            </label>
             <For each={keys.filter((key) => key !== 'accent')}>
               {(name) => (
                 <label>
@@ -214,7 +268,7 @@ export function Customize() {
               type="button"
               class="ds-text-button"
               aria-label="Reset theme"
-              onClick={() => update({ ...defaults, scheme: theme().scheme })}
+              onClick={() => update({ ...defaults, scheme: preference() })}
             >
               Reset
             </button>

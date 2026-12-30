@@ -143,7 +143,7 @@ async function checkButton(page, url) {
   const light = await color()
   await button.click()
   await page.getByRole('button', { name: 'Use light mode' }).waitFor()
-  assert.notEqual(await color(), light, 'Theme colors should follow data-scheme')
+  assert.notEqual(await color(), light, 'Theme colors should follow data-theme')
 }
 
 async function checkCommand(page, url, dev) {

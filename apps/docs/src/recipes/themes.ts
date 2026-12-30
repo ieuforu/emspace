@@ -1,17 +1,19 @@
 import type { ThemeOptions } from 'emspace'
 
-type Scope = { [K in keyof ThemeOptions as `data-${K}`]?: ThemeOptions[K] }
+type Scope = {
+  [K in keyof ThemeOptions as K extends 'scheme' ? 'data-theme' : `data-${K}`]?: ThemeOptions[K]
+}
 
 // Each product only sets the axes it owns. Metrics and Projects inherit the site's scheme.
 export const themes = {
   journal: {
-    'data-scheme': 'light',
+    'data-theme': 'light',
     'data-material': 'flat',
     'data-font': 'serif',
     'data-radius': 'sharp',
   },
   audio: {
-    'data-scheme': 'dark',
+    'data-theme': 'dark',
     'data-accent': 'ember',
     'data-material': 'tactile',
     'data-radius': 'default',
@@ -24,7 +26,7 @@ export const themes = {
     'data-material': 'flat',
   },
   store: {
-    'data-scheme': 'light',
+    'data-theme': 'light',
     'data-font': 'sans',
     'data-radius': 'round',
     'data-material': 'flat',

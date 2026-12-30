@@ -10,7 +10,7 @@ import 'emspace/page-scrim.css'
 import './App.css'
 
 function Header() {
-  const { theme, update } = useStudio()
+  const { theme, toggleTheme } = useStudio()
   const location = useLocation()
   const navigate = useNavigate()
   const [search, setSearch] = createSignal(false)
@@ -151,7 +151,7 @@ function Header() {
             type="button"
             class="ds-mode"
             aria-label={dark() ? 'Light mode' : 'Dark mode'}
-            onClick={() => update({ scheme: dark() ? 'light' : 'dark' })}
+            onClick={toggleTheme}
           >
             <Icon name={dark() ? 'sun' : 'moon'} size={19} />
           </button>
@@ -204,7 +204,7 @@ function Shell(props: ParentProps) {
     <Studio value={state}>
       <div
         class="ds-site"
-        data-scheme={state.theme().scheme}
+        data-dark={state.theme().scheme === 'dark' ? '' : undefined}
         data-swapping={state.swapping() ? '' : undefined}
       >
         <Header />

@@ -6,9 +6,6 @@ html {
   background: var(--ui-bg);
   -webkit-text-size-adjust: 100%;
 }
-html:has(.ds-site[data-scheme='dark']) {
-  color-scheme: dark;
-}
 body {
   margin: 0;
 }
@@ -70,10 +67,10 @@ body {
 .ds-brand .ds-wordmark {
   margin-top: 3px;
 }
-.ds-site[data-scheme='dark'] .ds-wordmark {
+.ds-site[data-dark] .ds-wordmark {
   filter: brightness(0) invert(0.965);
 }
-.ds-site[data-scheme='dark'] .ds-mark {
+.ds-site[data-dark] .ds-mark {
   filter: brightness(1.65) contrast(0.78);
 }
 .ds-links {

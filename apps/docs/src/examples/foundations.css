@@ -121,8 +121,8 @@
   flex: 1;
   transition: flex-grow var(--ui-move) ease-out;
 }
-.fd-palette[data-format='Light value'] [data-scheme='dark'],
-.fd-palette[data-format='Dark value'] [data-scheme='light'] {
+.fd-palette[data-format='Light value'] [data-theme='dark'],
+.fd-palette[data-format='Dark value'] [data-theme='light'] {
   flex-grow: 0;
 }
 .fd-chip strong {
