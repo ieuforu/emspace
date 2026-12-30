@@ -290,14 +290,6 @@ body {
   max-width: 55ch;
   text-wrap: pretty;
 }
-.ds-kicker {
-  font-size: 13px;
-  letter-spacing: -0.01em;
-  font-weight: 480;
-  white-space: pre-wrap;
-  color: var(--ds-muted);
-  margin-bottom: 14px;
-}
 .ds-controls {
   display: contents;
 }
@@ -423,20 +415,39 @@ body {
   margin: 0 10px 8px;
 }
 .ds-list a.ds-to-playground {
-  background: var(--ds-soft);
   color: var(--ds-ink);
-  font-size: 13px;
+  font-size: 14px;
 }
 .ds-list a.ds-to-playground:hover {
-  background: var(--ds-line);
+  background: var(--ds-soft);
 }
 .ds-guide .ds-doc {
   width: 100%;
   padding-top: 42px;
   min-width: 0;
 }
+.ds-guide .ds-heading h1 {
+  font-size: clamp(30px, 3vw, 36px);
+  line-height: 1.18;
+  overflow-wrap: anywhere;
+}
+.ds-guide .ds-heading p {
+  margin-top: 8px;
+  max-width: 56ch;
+}
+.ds-guide .ds-doc .ds-bar {
+  margin-bottom: 28px;
+}
 .ds-guide .ds-controls > .ds-inline {
-  margin-top: 32px;
+  margin-top: 3px;
+}
+.ds-guide .ds-color span {
+  width: 14px;
+  height: 14px;
+}
+.ds-guide .ds-controls > .ds-inline .ds-button {
+  box-shadow: none;
+  border-color: var(--ds-line);
 }
 .ds-site :where(select[data-picker]):focus,
 .ds-site
@@ -480,9 +491,6 @@ body {
 @media (max-width: 1240px) {
   .ds-guide {
     grid-template-columns: 158px minmax(0, 1fr);
-  }
-  .ds-guide .ds-controls > .ds-inline {
-    margin-top: 0;
   }
 }
 @media (max-width: 960px) {

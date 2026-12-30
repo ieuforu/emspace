@@ -79,6 +79,7 @@ const styles = stylex.create({
   end: { transform: 'translateX(200%)' },
   choice: {
     position: 'relative',
+    borderRadius: radius.sm,
     paddingInline: 0,
     color: color.muted,
     backgroundColor: 'transparent',

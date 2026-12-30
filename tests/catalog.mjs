@@ -13,6 +13,13 @@ export async function checkCatalog(page, name, visiblePanel) {
     stage.locator('dialog, [popover]:popover-open').first().waitFor({ state: 'hidden' })
   const key = (k) => page.keyboard.press(k)
   const issues = await stage.evaluate(async (el) => {
+    // Check settled colors, including the tab panel's initial fade.
+    await Promise.allSettled(
+      el
+        .getAnimations({ subtree: true })
+        .filter((animation) => animation.effect.getTiming().iterations !== Infinity)
+        .map((animation) => animation.finished),
+    )
     const result = await window.axe.run(el)
     return result.violations.map((rule) => [rule.id, rule.nodes.map((n) => n.target)])
   })
@@ -115,7 +122,28 @@ export async function checkCatalog(page, name, visiblePanel) {
     assert.ok(await role('radio', 'Weekly').isChecked())
   }
   if (name === 'Select') {
-    await role('combobox', 'Access level').selectOption('editor')
+    const select = role('combobox', 'Access level')
+    const ring = () =>
+      select.evaluate(async (el) => {
+        await Promise.allSettled(el.getAnimations().map((animation) => animation.finished))
+        return getComputedStyle(el).boxShadow.includes('0px 0px 0px 3px')
+      })
+    await select.click()
+    await key('Escape')
+    await focused(select)
+    assert.equal(await ring(), false)
+    await key('Tab')
+    await key('Shift+Tab')
+    await focused(select)
+    assert.equal(await ring(), true)
+    await stage.locator('label').click()
+    await key('Escape')
+    await focused(select)
+    assert.equal(await ring(), false)
+    await key('ArrowDown')
+    assert.equal(await ring(), true)
+    await key('Escape')
+    await select.selectOption('editor')
     assert.equal(await settings.locator('select').inputValue(), 'editor')
   }
   if (name === 'Slider') {
@@ -134,8 +162,22 @@ export async function checkCatalog(page, name, visiblePanel) {
     await key('Enter')
     await closed()
     assert.equal(await input.inputValue(), 'Riku Tanaka')
+    await input.fill('Riku')
+    const panel = stage.getByRole('listbox')
+    await visiblePanel(panel)
+    const height = (await panel.boundingBox()).height
     await input.fill('xyz')
-    await stage.getByText('No results').waitFor()
+    await panel.getByRole('option', { name: 'No results' }).waitFor()
+    assert.equal((await panel.boundingBox()).height, height)
+    await key('Escape')
+    await closed()
+    await settings.getByRole('combobox', { name: 'Empty' }).selectOption('No teammates found')
+    await input.fill('xyz')
+    await stage.getByRole('option', { name: 'No teammates found' }).waitFor()
+    assert.equal(
+      await stage.locator('[aria-live=polite]').filter({ hasText: 'No teammates found' }).count(),
+      1,
+    )
     await key('Escape')
     await closed()
     await focused(input)
@@ -283,8 +325,31 @@ export async function checkCatalog(page, name, visiblePanel) {
   }
   if (name === 'Tabs') {
     const viewport = page.viewportSize()
-    await page.setViewportSize({ ...viewport, width: 960 })
     const list = stage.getByRole('tablist')
+    await list.evaluate((el) => {
+      el.parentElement.style.width = '180px'
+    })
+    let previous
+    for (const width of [320, 375, 1280]) {
+      await page.setViewportSize({ ...viewport, width })
+      const dimensions = await list.evaluate((el) => {
+        const tab = el.querySelector('[role=tab]')
+        const style = getComputedStyle(tab)
+        return [
+          el.clientWidth,
+          el.scrollWidth,
+          style.fontSize,
+          style.paddingInline,
+          tab.offsetHeight,
+        ]
+      })
+      assert.equal(dimensions[0], 180)
+      assert.equal(dimensions[1], 180)
+      if (previous) assert.deepEqual(dimensions, previous)
+      previous = dimensions
+    }
+    await list.evaluate((el) => el.parentElement.style.removeProperty('width'))
+    await page.setViewportSize({ ...viewport, width: 960 })
     await list.scrollIntoViewIfNeeded()
     for (const dir of ['rtl', 'ltr']) {
       await list.evaluate((el, dir) => (el.dir = dir), dir)

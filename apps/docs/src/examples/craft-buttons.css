@@ -11,11 +11,8 @@
   position: absolute;
   inset: 0;
   border: 1px dashed var(--cr-guide);
-  border-radius: var(--ui-radius);
+  border-radius: var(--ui-action-radius);
   pointer-events: none;
-}
-.cr-rest:last-child::before {
-  border-radius: calc(var(--ui-radius) + 0.25rem);
 }
 .cr-press figure:first-child button {
   --ui-press-factor: 1;

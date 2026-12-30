@@ -224,8 +224,38 @@ async function verify(browser) {
   await button('Follow').waitFor()
   await button('Follow').click()
   assert.equal(await button('Following').getAttribute('aria-pressed'), 'true')
+  // Capture the copy request without writing to the system clipboard.
+  const captureClipboard = () =>
+    page.evaluate(() =>
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: {
+          writeText: async (value) => {
+            window.copied = value
+          },
+        },
+      }),
+    )
+  await captureClipboard()
+  const source = page.locator('.cat-code')
+  assert.ok(await source.isHidden())
+  await button('Copy code').click()
+  assert.equal(await page.evaluate(() => window.copied), await source.textContent())
+  assert.ok(await source.isHidden())
+  await button('Code').press('Enter')
+  await source.waitFor()
+  await audit()
   await role('combobox', 'Tone').selectOption('ghost')
   assert.match(await page.locator('.cat-code code').textContent(), /tone="ghost"/)
+  await button('Code').click()
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = async () => {
+      throw new Error('Clipboard unavailable')
+    }
+  })
+  await button('Copy code').click()
+  await source.waitFor()
+  assert.equal(await page.evaluate(() => getSelection().toString()), await source.textContent())
   await button('Reset').click()
   await button('Follow').waitFor()
   await button('Use jade').click()
@@ -367,6 +397,14 @@ async function verify(browser) {
   assert.notEqual(tokens.colors.accent, tokens.palettes.dark.accent)
   assert.notEqual(tokens.surfaces.light.panel, tokens.surfaces.dark.panel)
   assert.notEqual(tokens.surfaces.light.scrim, tokens.surfaces.dark.scrim)
+  assert.deepEqual(tokens.breakpoints, {
+    xs: 380,
+    sm: 576,
+    md: 768,
+    lg: 1024,
+    xl: 1280,
+    '2xl': 1536,
+  })
   assert.equal(tokens.cssTokens.color.accent, 'var(--ui-accent)')
   assert.equal(tokens.cssTokens.space.md, '0.75rem')
   assert.equal(tokens.resolved.radius.sm, '20px')
@@ -397,17 +435,7 @@ async function verify(browser) {
   assert.equal(await hero.locator('span').evaluate((el) => getComputedStyle(el).lineHeight), '80px')
   await page.getByLabel('Type specimen').fill('Atlantic')
   await hero.getByText('64 / 68 px', { exact: true }).waitFor()
-  // Capture the copy request without writing to the system clipboard.
-  await page.evaluate(() =>
-    Object.defineProperty(navigator, 'clipboard', {
-      configurable: true,
-      value: {
-        writeText: async (value) => {
-          window.copied = value
-        },
-      },
-    }),
-  )
+  await captureClipboard()
   await button('Customize').click()
   await button('Copy theme').click()
   assert.match(await page.evaluate(() => window.copied), /data-density="default"/)
@@ -427,6 +455,8 @@ async function verify(browser) {
     await button('Copy color.accent').click()
     assert.equal(await page.evaluate(() => window.copied), expected)
   }
+  await button('Copy md media query').click()
+  assert.equal(await page.evaluate(() => window.copied), '@media (min-width: 768px)')
   await button('Copy radius.sm').click()
   assert.equal(await page.evaluate(() => window.copied), 'var(--ui-radius)')
   await button('Copy spacing md · 0.75rem').click()
@@ -493,10 +523,26 @@ async function verify(browser) {
   await button('Reset').click()
   assert.notEqual(await sample.inputValue(), draft)
   assert.equal(await length.inputValue(), '38')
+  await tab('Rich text').click()
+  const rich = page.locator('.ty-rich article')
+  await rich.waitFor()
+  assert.equal(new URL(page.url()).searchParams.get('view'), 'rich')
+  await fitsLargeType()
+  await audit()
+  await role('switch', 'Prose styles').click()
+  assert.equal(await rich.getAttribute('data-ui-prose'), null)
+  await fitsLargeType()
+  await role('switch', 'Prose styles').click()
+  await button('Copy HTML').click()
+  const markup = await page.evaluate(() => window.copied)
+  assert.ok(markup.includes('data-ui-prose') && markup.includes('<blockquote>'))
+  assert.ok(!markup.includes('ty-column'))
+  await button('Dismiss notification').click()
+  await closed()
   await tab('Numbers').click()
   await fitsLargeType()
   await button('Amount').click()
-  const firstRow = page.locator('.ty tbody tr').first()
+  const firstRow = role('tabpanel', 'Numbers').locator('tbody tr').first()
   assert.match(await firstRow.textContent(), /Refund/)
   assert.match(
     await firstRow

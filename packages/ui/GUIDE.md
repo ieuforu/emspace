@@ -16,6 +16,8 @@ pnpm add ./emspace-0.1.0-alpha.1.tgz
 
 ## 从主题开始
 
+根元素省略 `data-theme` 时跟随系统，设置 `light` 或 `dark` 可固定外观。旧的 `data-scheme` 仍可用，同一元素上优先使用 `data-theme`。应用负责保存用户偏好。
+
 在应用入口引入一次 `emspace/styles.css`，其中已包含主题变量和全部组件样式。主题色和阴影需要浏览器原生支持 CSS `light-dark()`。按场景把需要改变的属性放在祖先上，其他维度会继承。原生 dialog 和 popover 进入顶层后依然使用所在区域的主题。嵌套区域需要自己指定画布背景，组件不会自动绘制整块页面。
 
 ```tsx
@@ -24,7 +26,7 @@ import { Button, Text } from 'emspace'
 
 export function ReadingView() {
   return (
-    <article data-font="serif" data-scheme="light" style={{ background: 'var(--ui-bg)' }}>
+    <article data-font="serif" data-theme="light" style={{ background: 'var(--ui-bg)' }}>
       <h1>
         <Text variant="title">City notebooks · 城市手记</Text>
       </h1>
@@ -38,12 +40,21 @@ export function ReadingView() {
 
 | 维度            | 默认值  | 其他值                     |
 | --------------- | ------- | -------------------------- |
-| `data-scheme`   | light   | dark                       |
+| `data-theme`    | 跟随系统 | light、dark                |
 | `data-accent`   | ink     | blue、jade、ember          |
 | `data-density`  | default | compact、comfortable       |
 | `data-material` | subtle  | flat、tactile、translucent |
 | `data-radius`   | default | sharp、round               |
 | `data-font`     | sans    | serif、mono                |
+
+## 响应式布局
+
+页面默认使用窄屏布局。在 `/tokens#breakpoints` 可以复制视口查询。六档最小宽度为 xs 380、sm 576、md 768、lg 1024、xl 1280、2xl 1536，单位为 CSS px。组件库导出 `breakpoints` 数值表与 `breakpointQuery('md')`，后者返回 `(min-width: 768px)`。
+
+布局优先使用 CSS。复用卡片或工具栏时，在有可用宽度的父元素上设置 `container-type: inline-size`，再用 `@container` 调整子元素。用 `(pointer: coarse)` 增大触控目标。可在 `/craft#cr-responsive` 对照卡片在侧栏和宽屏中的表现。
+
+交互行为确实依赖视口时，在 Solid 组件初始化时调用 `const wide = createBreakpoint('md')`，在响应式作用域或事件处理器中读取 `wide()`。服务端和首次水合返回 false，挂载后监听媒体查询，组件销毁时自动清理。
+
 
 ## 设计变量
 
@@ -76,7 +87,7 @@ Tokens 页面可复制 CSS 变量、JS 引用或指定明暗模式下的颜色�
 
 ## 正文和数字
 
-把 `lang` 标在实际的语言区域。中、日、韩文字使用自然字距，三个大标题档的行高为字号的 1.25 倍。嵌套的 `lang="en"` 可恢复英文标题字距。需要连续阅读时用 `data-ui-prose`，它只为容器及其直接子标题、段落和列表建立排版节奏。正文默认字号为 1rem。
+把 `lang` 标在实际的语言区域。中、日、韩文字使用自然字距，三个大标题档的行高为字号的 1.25 倍。嵌套的 `lang="en"` 可恢复英文标题字距。需要连续阅读时用 `data-ui-prose`，正文默认字号为 1rem。标题、段落、列表、引用、代码和表格共享排版规则。Markdown 请先渲染成可信的 HTML，Emspace 只提供样式。宽表格可放进带名称和 `tabindex="0"` 的 `role="region"` 容器，方便键盘横向滚动。见[富文本示例](http://localhost:3000/typography?view=rich)。
 
 `Text` 和 `data-ui-prose` 在中、日、韩文区域使用严格换行，并在浏览器支持时调整中西文间距和行首标点。代码样式保留原有间距。用 `<span data-ui-keep="">38 km</span>` 让数字与单位一起换行，复制时文字不变。只包住能在一行内放下的短语。
 
@@ -157,19 +168,19 @@ export function Profile() {
 }
 ```
 
-- `Button` 默认 `type="button"`，提交时显式指定 `submit` 并放在表单内。可选 `primary / secondary / ghost` 和 `sm / md / lg`。三种尺寸按下时分别缩至 97%、97.5% 和 98%，默认密度下高度都减少约 0.9px。
+- `Button` 默认 `type="button"`，提交时显式指定 `submit` 并放在表单内。可选 `primary / secondary / ghost` 和 `sm / md / lg`。默认主题的独立按钮采用胶囊形，输入框圆角为 12px。可在外层用 `--ui-action-radius` 和 `--ui-field-radius` 分别调整。三种尺寸按下时分别缩至 97%、97.5% 和 98%，默认密度下高度都减少约 0.9px。
 - 请求期间用 `<Button loading={saving()}>保存更改</Button>`。保持原来的文字和图标，组件会在原位淡入加载指示器，保留焦点、可访问名称和布局尺寸，同时设置 `aria-busy` 和 `aria-disabled` 并阻止重复激活。`IconButton` 同样支持 `loading`。请求成功或失败后应清除加载状态，表单有其他提交入口时还需在提交处理函数中防重。
 - `Input` 负责单行输入，标签和错误提示由使用方组合。使用 `aria-invalid="true"` 触发错误样式，用 `aria-describedby` 关联提示。
 - `Card` 默认 `inset`，可选 `raised`。用 `pad` 开启内边距。
 - `Text` 与 `Badge` 渲染为 span，标题、标签等语义由外层 HTML 提供。
 - `Badge` 默认按外框对齐，适合一排标签。放在文字列开头时，用 `align="text"` 让底色向行首伸出，标签文字与上下文对齐。请给这一侧留出至少一个标签内边距，避免裁切。通过 `--ui-badge-padding` 同步调整水平内边距和伸出距离，默认为 0.5rem。可在 [Craft](http://localhost:3000/craft#cr-badge) 对比中英文。
-- 原生元素封装保留对应的事件、ref 和可访问性属性。父元素可使用 `data-scheme="dark"`。如果项目已配置 StyleX，可以通过 `xstyle` 追加覆盖样式，支持数组与条件样式。
+- 原生元素封装保留对应的事件、ref 和可访问性属性。父元素可使用 `data-theme="dark"`。如果项目已配置 StyleX，可以通过 `xstyle` 追加覆盖样式，支持数组与条件样式。
 
 ## 表单
 
 - `Checkbox`、`Radio`、`Switch` 都使用原生 input。用 label 提供名称，用相同的 `name` 组合单选项。绑定 `checked` 时通过 `onChange` 同步信号。
 - `Switch` 的表单值立即生效。连续切换时，滑块从当前位置和速度转向新目标。启用减少动态效果时直接到位。在 [Craft](http://localhost:3000/craft#cr-reversal) 点击 Play reversal，可对照两个滑块的实际轨迹。
-- `Select` 接收原生 option 和 optgroup，`Textarea` 默认四行，可纵向调整高度。两者与 `Input` 共用焦点和错误样式。
+- `Select` 接收原生 option 和 optgroup，`Textarea` 默认四行，可纵向调整高度。点击 `Select` 或其标签时保留原生焦点，Tab 导航或用键盘选择时显示焦点环。强制颜色模式始终保留焦点轮廓。`Textarea` 和 `Input` 在编辑期间持续显示焦点。
 
 ## 交互
 
@@ -228,6 +239,7 @@ export function Profile() {
 
 - 简单表单使用原生 `Select`。可搜索的单选用 `Combobox`，传 `label`、`options`、`value` 和 `onValueChange`。每项包括唯一的 value、label 和可选的 hint。方向键导航，Enter 确认，Esc 放弃搜索。传 `name` 时表单提交选中值。
 - [MultiSelect](src/MultiSelect.tsx) 使用与 `Combobox` 相同的选项结构。传入唯一值组成的 `value` 数组，在 `onValueChange` 里接收更新后的数组。输入可搜索，Enter 切换选择，输入为空时 Backspace 移除最后一项。达到 `maxSelected` 后仍可移除。传 `name` 后用 `FormData.getAll(name)` 读取多个同名字段。
+- 两种搜索框都可用 `placeholder` 和 `empty` 设置本地语言的占位提示与无结果提示。`MultiSelect` 还可传 `triggerLabel="切换团队列表"` 和 `removeLabel={team => '移除' + team + '团队'}`。回调收到的是选项的显示名称。
 - [DatePicker](src/DatePicker.tsx) 首次打开时加载 [日历](src/DatePickerCalendar.tsx)，加载期间按 Esc 取消打开。表单值使用 YYYY-MM-DD 字符串，可传 `min`、`max` 和 `name`。清除返回空串。方向键移动一天或一周，Home / End 移到周首或周末，PageUp / PageDown 切换月份，加 Shift 切换年份。当前日历以周日为首列，月份为英文。
 - `Popover` 的 `label` 命名按钮和面板。传入 `trigger` 自定义按钮内容，子元素也可用 `(close) => ...` 主动关闭。Esc 返回触发按钮，焦点移出或点击外部关闭。将触发按钮设为禁用也会关闭面板，重新启用时保持关闭。
 - `Drawer` 与 `Dialog` 的受控接口相同，复用原生模态框和退场逻辑。

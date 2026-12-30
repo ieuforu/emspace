@@ -77,11 +77,7 @@ export default function Components() {
           Playground <Icon name="arrowRight" size={14} />
         </a>
       </nav>
-      <Page
-        title={current().name}
-        category={'Components  /  ' + current().group}
-        description={current().description}
-      >
+      <Page title={current().name} description={current().description}>
         <Specimen name={current().name} />
       </Page>
     </div>

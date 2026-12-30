@@ -1,4 +1,6 @@
-import { createMemo, createSignal, For, onCleanup, Show } from 'solid-js'
+import type { JSX } from '@solidjs/web'
+import { createMemo, createSignal, createUniqueId, For, onCleanup, Show, flush } from 'solid-js'
+import { Icon } from 'emspace'
 import type { ComponentName } from './directory'
 import { properties } from './props'
 import { demos } from './demos'
@@ -57,7 +59,14 @@ function Settings(def: Demo, current: Example) {
   )
 }
 
-function Code(props: { source: string }) {
+function ExamplePanel(props: {
+  source: string
+  reset: () => void
+  settings: JSX.Element
+  children: JSX.Element
+}) {
+  const id = createUniqueId()
+  const [open, setOpen] = createSignal(false)
   const [feedback, setFeedback] = createSignal<{ source: string; message: string }>()
   const status = () => {
     const result = feedback()
@@ -74,7 +83,11 @@ function Code(props: { source: string }) {
       setFeedback({ source, message: 'Copied' })
     } catch {
       const selection = window.getSelection()
-      if (selection && code) {
+      if (selection && code?.isConnected) {
+        if (!open()) {
+          setOpen(true)
+          flush()
+        }
         selection.selectAllChildren(code)
         setFeedback({ source, message: 'Selected' })
       } else setFeedback({ source, message: 'Select code to copy' })
@@ -88,24 +101,46 @@ function Code(props: { source: string }) {
     ),
   )
   return (
-    <div class="cat-code">
-      <div class="cat-bar">
-        <span>Example.tsx</span>
-        <button type="button" class="cat-action" onClick={copy} aria-live="polite">
-          <svg width="15" height="15" viewBox="0 0 20 20" aria-hidden="true">
-            {status() === 'Copied' ? (
-              <path d="m4 10 4 4 8-8" />
-            ) : (
-              <>
-                <rect x="7" y="7" width="10" height="10" rx="2" />
-                <path d="M12.5 4V3.5a1 1 0 0 0-1-1h-7a2 2 0 0 0-2 2v7a1 1 0 0 0 1 1H4" />
-              </>
-            )}
-          </svg>
-          {status()}
-        </button>
+    <div class="cat-live">
+      <div class="cat-stage">{props.children}</div>
+      <div class="cat-toolbar">
+        {props.settings}
+        <div class="cat-actions">
+          <button
+            type="button"
+            class="cat-action"
+            aria-label="Reset"
+            title="Reset preview"
+            onClick={() => props.reset()}
+          >
+            <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M4 8a6.3 6.3 0 1 1 .5 5.5M3.8 3.5V8h4.5" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="cat-action"
+            aria-label="Copy code"
+            title="Copy code"
+            onClick={copy}
+          >
+            <Icon name={status() === 'Copied' ? 'check' : 'copy'} size={16} />
+            <span class="cat-copy-status" role="status">
+              {status() === 'Copy' ? '' : status()}
+            </span>
+          </button>
+          <button
+            type="button"
+            class="cat-action"
+            aria-controls={id}
+            aria-expanded={open() ? 'true' : 'false'}
+            onClick={() => setOpen((v) => !v)}
+          >
+            Code <Icon name="chevronDown" size={14} />
+          </button>
+        </div>
       </div>
-      <pre tabindex="0" aria-label="Example code">
+      <pre class="cat-code" id={id} hidden={!open()} tabindex="0" aria-label="Example code">
         <code
           ref={(node) => {
             code = node
@@ -143,22 +178,13 @@ function mount(name: ComponentName) {
         {() => {
           const current = def.create()
           return (
-            <>
-              <div class="cat-live">
-                <div class="cat-bar">
-                  <span>Preview</span>
-                  <button type="button" class="cat-action" onClick={() => update((n) => n + 1)}>
-                    <svg width="15" height="15" viewBox="0 0 20 20" aria-hidden="true">
-                      <path d="M4 8a6.3 6.3 0 1 1 .5 5.5M3.8 3.5V8h4.5" />
-                    </svg>
-                    Reset
-                  </button>
-                </div>
-                <div class="cat-stage">{current.view}</div>
-                {Settings(def, current)}
-              </div>
-              <Code source={current.code()} />
-            </>
+            <ExamplePanel
+              settings={Settings(def, current)}
+              reset={() => update((n) => n + 1)}
+              source={current.code()}
+            >
+              {current.view}
+            </ExamplePanel>
           )
         }}
       </For>
@@ -167,7 +193,16 @@ function mount(name: ComponentName) {
         <p>{def.usage}</p>
         <Show when={def.keyboard}>
           <h2>Keyboard</h2>
-          <p>{def.keyboard}</p>
+          <p>
+            <For
+              keyed={false}
+              each={def.keyboard?.split(
+                /\b(Enter|Space|Tab|Shift|Escape|Backspace|Delete|Home|End|ArrowDown|ArrowUp)\b/,
+              )}
+            >
+              {(part, i) => (i % 2 ? <kbd>{part()}</kbd> : <>{part()}</>)}
+            </For>
+          </p>
         </Show>
       </div>
       <div class="cat-reference">

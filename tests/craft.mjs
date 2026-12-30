@@ -159,6 +159,8 @@ export async function checkCraft(page) {
   assert.deepEqual(await widths(), idle)
   assert.ok(await saves.last().evaluate((el) => el.matches(':focus')))
 
+  await checkResponsive(page)
+  await checkControlSurfaces(page)
   await checkCraftType(page)
   await checkCraftDrag(page)
 
@@ -184,6 +186,18 @@ export async function checkCraft(page) {
     await page.locator('.cr-wrap').getByRole('button', { name: 'Remove Writing' }).count(),
     2,
   )
+
+  const menuHeights = () =>
+    page
+      .locator('.cr-result > div')
+      .evaluateAll((panels) => panels.map((panel) => panel.getBoundingClientRect().height))
+  const empty = await menuHeights()
+  await toggle('No matches')
+  const match = await menuHeights()
+  assert.equal(match[0], match[1])
+  assert.ok(empty[0] > match[0])
+  assert.equal(empty[1], match[1])
+  await toggle('No matches')
 
   const grouped = page.locator('.cr-timing figure').last()
   const button = (name) => grouped.getByRole('button', { name })
@@ -273,4 +287,94 @@ export async function checkCraft(page) {
     14,
   )
   await page.emulateMedia({ reducedMotion: 'no-preference' })
+}
+
+export async function checkControlSurfaces(page) {
+  const form = page.getByRole('form', { name: 'Email digest' })
+  const input = form.getByLabel('Send to')
+  const frequency = form.getByLabel('Frequency')
+  const replies = form.getByLabel('Include replies')
+  const save = form.getByRole('button', { name: 'Save changes' })
+  const reset = form.getByRole('button', { name: 'Reset' })
+  const geometry = () =>
+    form
+      .locator('input, select, button')
+      .evaluateAll((nodes) =>
+        nodes.map((el) => [el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight]),
+      )
+  const before = await geometry()
+  const radii = (preset) =>
+    form.evaluate((node, value) => {
+      node.dataset.radius = value
+      const sizes = Array.from(node.querySelectorAll('input[type=email], select, button'), (el) =>
+        parseFloat(getComputedStyle(el).borderTopLeftRadius),
+      )
+      delete node.dataset.radius
+      return sizes
+    }, preset)
+  assert.deepEqual(await radii('default'), [12, 12, 999, 999])
+  assert.deepEqual(await radii('sharp'), [2, 2, 2, 2])
+  assert.deepEqual(await radii('round'), [20, 20, 999, 999])
+  assert.deepEqual(await geometry(), before)
+  const saveColors = () =>
+    save.evaluate((el) => {
+      const style = getComputedStyle(el)
+      return [style.color, style.backgroundColor]
+    })
+  const disabled = await saveColors()
+  assert.ok(await save.isDisabled())
+  await replies.press('Space')
+  assert.ok(await save.isEnabled())
+  assert.notDeepEqual(await saveColors(), disabled)
+  assert.deepEqual(await geometry(), before)
+  await page.getByRole('switch', { name: 'Tactile material' }).click()
+  assert.deepEqual(await geometry(), before)
+  await frequency.selectOption({ label: 'Daily' })
+  await input.fill('mai')
+  await save.click()
+  assert.ok(await input.evaluate((el) => el.matches(':focus:invalid')))
+  assert.equal(await input.getAttribute('aria-invalid'), 'true')
+  await input.fill('mai@example.org')
+  await input.press('Enter')
+  await form.getByText('Saved', { exact: true }).waitFor()
+  assert.deepEqual(await saveColors(), disabled)
+  assert.ok(await save.isDisabled())
+  await replies.click()
+  await frequency.selectOption({ label: 'Monthly' })
+  await reset.click()
+  assert.equal(await frequency.inputValue(), 'Daily')
+  assert.equal(await replies.isChecked(), false)
+  assert.ok(await save.isDisabled())
+  await page.getByRole('switch', { name: 'Tactile material' }).click()
+}
+
+async function checkResponsive(page) {
+  const study = page.locator('[aria-labelledby="cr-responsive"]')
+  const slider = study.getByRole('slider', { name: 'Card width' })
+  const save = study.getByRole('button', { name: 'Save print' })
+  const palette = study.getByRole('tab', { name: 'Palette' })
+  await save.click()
+  await palette.click()
+  await slider.press('End')
+  await study.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+  const box = await study.locator('.cr-grip').boundingBox()
+  const x = box.x + box.width / 2
+  const y = box.y + box.height / 2
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x - 215, y, { steps: 8 })
+  await page.mouse.up()
+  await page.waitForFunction(() => document.querySelector('.cr-sheet').offsetWidth <= 220)
+  assert.equal(await save.locator('span').isVisible(), false)
+  assert.equal(await palette.getAttribute('aria-selected'), 'true')
+  assert.equal(await save.getAttribute('aria-pressed'), 'true')
+  await slider.press('Home')
+  assert.equal(await slider.inputValue(), '180')
+  const print = study.getByRole('button', { name: 'Enlarge Coastal light' })
+  await print.click()
+  await page.getByRole('dialog', { name: 'Coastal light' }).waitFor()
+  await page.keyboard.press('Escape')
+  await page.getByRole('dialog', { name: 'Coastal light' }).waitFor({ state: 'detached' })
+  await slider.press('End')
+  assert.ok(await save.locator('span').isVisible())
 }

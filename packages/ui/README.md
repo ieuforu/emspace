@@ -23,6 +23,8 @@ export function PrintButton() {
 
 ## 从主题开始
 
+根元素省略 `data-theme` 时跟随系统，设置 `light` 或 `dark` 可固定外观。旧的 `data-scheme` 仍可用，同一元素上优先使用 `data-theme`。应用负责保存用户偏好。
+
 在应用入口引入一次 `emspace/styles.css`，其中已包含主题变量和全部组件样式。主题色和阴影需要浏览器原生支持 CSS `light-dark()`。按场景把需要改变的属性放在祖先上，其他维度会继承。原生 dialog 和 popover 进入顶层后依然使用所在区域的主题。嵌套区域需要自己指定画布背景，组件不会自动绘制整块页面。
 
 ```tsx
@@ -33,7 +35,7 @@ export function ReadingView() {
   return (
     <article
       data-font="serif"
-      data-scheme="light"
+      data-theme="light"
       style={{ background: cssTokens.color.page, padding: cssTokens.space.lg }}
     >
       <h1>
@@ -49,7 +51,7 @@ export function ReadingView() {
 
 | 维度            | 默认值  | 其他值                     |
 | --------------- | ------- | -------------------------- |
-| `data-scheme`   | light   | dark                       |
+| `data-theme`    | 跟随系统 | light、dark                |
 | `data-accent`   | ink     | blue、jade、ember          |
 | `data-density`  | default | compact、comfortable       |
 | `data-material` | subtle  | flat、tactile、translucent |
@@ -57,6 +59,14 @@ export function ReadingView() {
 | `data-font`     | sans    | serif、mono                |
 
 `cssTokens` 提供 `color`、`space`、`radius`、`shadow` 和 `motion` 五组 CSS 表达式。例如 `cssTokens.color.accent` 返回 `var(--ui-accent)`，颜色随元素所在区域的主题变化。
+
+## 响应式布局
+
+页面默认使用窄屏布局。在 `/tokens#breakpoints` 可以复制视口查询。六档最小宽度为 xs 380、sm 576、md 768、lg 1024、xl 1280、2xl 1536，单位为 CSS px。组件库导出 `breakpoints` 数值表与 `breakpointQuery('md')`，后者返回 `(min-width: 768px)`。
+
+布局优先使用 CSS。复用卡片或工具栏时，在有可用宽度的父元素上设置 `container-type: inline-size`，再用 `@container` 调整子元素。用 `(pointer: coarse)` 增大触控目标。可在 `/craft#cr-responsive` 对照卡片在侧栏和宽屏中的表现。
+
+交互行为确实依赖视口时，在 Solid 组件初始化时调用 `const wide = createBreakpoint('md')`，在响应式作用域或事件处理器中读取 `wide()`。服务端和首次水合返回 false，挂载后监听媒体查询，组件销毁时自动清理。
 
 ## 可选样式与交互依赖
 

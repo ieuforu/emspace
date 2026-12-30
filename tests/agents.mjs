@@ -29,13 +29,34 @@ export async function checkAgents(page) {
   await send(b).click()
   assert.equal(await email(b).getAttribute('aria-invalid'), 'true')
   const team = b.getByRole('combobox', { name: '加入团队' })
-  for (const name of ['设计', '产品']) {
+  await b.getByRole('button', { name: '切换团队列表' }).waitFor()
+  await team.fill('设计')
+  const panel = b.locator('[data-slot="combobox-content"]')
+  await b.getByRole('option', { name: '设计' }).waitFor()
+  const height = (await panel.boundingBox()).height
+  await team.fill('摄影')
+  await b.getByRole('status').filter({ hasText: '没有匹配的团队' }).waitFor()
+  assert.equal((await panel.boundingBox()).height, height)
+  await team.press('Enter')
+  assert.equal(await team.inputValue(), '摄影')
+  assert.ok(await team.evaluate((el) => el.matches(':focus')))
+  const add = async (name) => {
     await team.fill(name)
     await b.getByRole('option', { name }).waitFor()
     await team.press('Enter')
     await team.press('Escape')
   }
-  await b.getByText('选填 · 2 / 2').waitFor()
+  await add('设计')
+  assert.equal(await team.getAttribute('placeholder'), '再选一个')
+  await b.getByRole('button', { name: '移除设计团队' }).click()
+  assert.ok(await team.evaluate((el) => el.matches(':focus')))
+  await add('设计')
+  await add('产品')
+  await b.getByText('移除后可更换 · 2 / 2').waitFor()
+  assert.equal(await team.getAttribute('placeholder'), '已达上限')
+  await team.fill('工程')
+  assert.equal(await b.getByRole('option', { name: '工程' }).getAttribute('aria-disabled'), 'true')
+  await team.press('Escape')
   const address = 'sample@example.com'
   for (const sample of [a, b]) {
     await email(sample).fill(address)

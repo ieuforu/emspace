@@ -45,7 +45,7 @@ export const additions = {
 const topics = ["Design", "Product", "Research", "Writing", "Engineering"]
   .map(label => ({ label, value: label.toLowerCase() }))`,
       ),
-    'Pass an array of unique values. The limit blocks new selections and still allows removal. A form submits each selected value under the same name.',
+    'Pass an array of unique values. The limit blocks new selections and still allows removal. A form submits each selected value under the same name. Localize the search hint, empty message and button names with placeholder, empty, triggerLabel and removeLabel. The callback receives the visible option label.',
     'Type to filter. Use the arrows and Enter to toggle a result, or Backspace in the empty input to remove a tag.',
   ),
   ContextMenu: demo(
