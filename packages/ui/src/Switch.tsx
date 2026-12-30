@@ -1,8 +1,9 @@
 import * as stylex from '@stylexjs/stylex'
+import { createChoiceRef } from './pickerFocus'
 import { createEffect, omit, onSettled } from 'solid-js'
 import { springStep } from './spring'
 import { control, choice, feedback, type ChoiceProps } from './base'
-import { shadow, color, motion, radius, space } from './tokens.stylex'
+import { shadow, color, motion, radius } from './tokens.stylex'
 
 const styles = stylex.create({
   track: {
@@ -10,20 +11,26 @@ const styles = stylex.create({
     display: 'inline-grid',
     boxSizing: 'border-box',
     alignItems: 'center',
-    // A 2px inset and 14px travel at either pointer size.
-    '--switch-shift': { default: '0.875rem', ':dir(rtl)': '-0.875rem' },
-    width: { default: '2.25rem', '@media (pointer: coarse)': '2.375rem' },
-    height: { default: '1.375rem', '@media (pointer: coarse)': '1.5rem' },
-    padding: space.hair,
-    boxShadow: shadow.well,
+    // A 3px inset leaves exactly one thumb width of travel.
+    '--switch-thumb': '0.8125rem',
+    '--switch-shift': {
+      default: 'var(--switch-thumb)',
+      ':dir(rtl)': 'calc(-1 * var(--switch-thumb))',
+    },
+    width: '2rem',
+    height: '1.1875rem',
+    padding: '0.1875rem',
+    boxShadow: {
+      default: shadow.well,
+      ':is([aria-invalid="true"])': 'inset 0 0 0 1px ' + color.danger,
+    },
     borderWidth: 0,
     borderRadius: radius.full,
     backgroundColor: {
-      default: color.edge,
-      ':checked': color.accent,
-      '@media (hover: hover)': {
-        ':enabled:hover:not(:checked)': color.muted,
-        ':enabled:hover:checked': color.hover,
+      default: 'light-dark(#dfdfdf, #414141)',
+      ':checked': 'var(--ui-switch-checked, var(--ui-accent))',
+      '@media (hover: hover) and (pointer: fine)': {
+        ':enabled:hover:not(:checked)': 'light-dark(#cdcdcd, #4f4f4f)',
       },
     },
     forcedColorAdjust: 'none',
@@ -32,11 +39,11 @@ const styles = stylex.create({
     },
     '::before': {
       content: '""',
-      width: { default: '1.125rem', '@media (pointer: coarse)': '1.25rem' },
-      height: { default: '1.125rem', '@media (pointer: coarse)': '1.25rem' },
+      width: 'var(--switch-thumb)',
+      height: 'var(--switch-thumb)',
       borderRadius: radius.full,
       backgroundColor: {
-        default: color.raised,
+        default: '#fff',
         '@media (forced-colors: active)': 'Canvas',
       },
       boxShadow: shadow.thumb,
@@ -57,10 +64,7 @@ const styles = stylex.create({
     },
     ':checked::before': {
       '--switch-end': '1',
-      backgroundColor: {
-        default: color.onAccent,
-        '@media (forced-colors: active)': 'HighlightText',
-      },
+      '@media (forced-colors: active)': { backgroundColor: 'HighlightText' },
     },
   },
 })
@@ -68,6 +72,7 @@ const styles = stylex.create({
 export type SwitchProps = ChoiceProps
 
 export function Switch(props: SwitchProps) {
+  const bindChoice = createChoiceRef()
   const rest = omit(props, 'xstyle', 'ref')
   let input!: HTMLInputElement
   let frame: number | undefined
@@ -126,7 +131,8 @@ export function Switch(props: SwitchProps) {
   return (
     <input
       {...rest}
-      ref={[bind, props.ref]}
+      ref={[bind, bindChoice, props.ref]}
+      data-ui-choice=""
       type="checkbox"
       role="switch"
       {...stylex.attrs(control.focus, choice.base, feedback.paint, styles.track, props.xstyle)}

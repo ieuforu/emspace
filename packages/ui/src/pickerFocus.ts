@@ -1,7 +1,9 @@
-// Chromium and WebKit match :focus-visible on pointer clicks on native selects.
+import { onSettled } from 'solid-js'
+
+// A pointer click can retain :focus-visible after using the keyboard on the same control.
 // Track the clicked picker across the blur/refocus caused by clicking its label.
 export function trackPickerFocus(doc: Document, selector: string) {
-  let picker: HTMLSelectElement | undefined
+  let picker: Element | undefined
   function clear() {
     picker?.removeAttribute('data-pointer-picker')
     picker = undefined
@@ -10,7 +12,7 @@ export function trackPickerFocus(doc: Document, selector: string) {
     if (event.button !== 0 || !(event.target instanceof Element)) return
     clear()
     const control = event.target.closest('label')?.control ?? event.target
-    if (control instanceof HTMLSelectElement && control.matches(selector)) {
+    if (control.matches(selector)) {
       picker = control
       picker.setAttribute('data-pointer-picker', '')
     }
@@ -27,13 +29,13 @@ export function trackPickerFocus(doc: Document, selector: string) {
   }
 }
 
-// A form can contain many selects. Share one pair of listeners per document.
+// Share one pair of listeners per document across select, radio, checkbox, switch and range.
 const trackers = new WeakMap<Document, { count: number; dispose: () => void }>()
 
 export function trackSelectFocus(doc: Document) {
   const tracker = trackers.get(doc) ?? {
     count: 0,
-    dispose: trackPickerFocus(doc, '[data-ui-select]'),
+    dispose: trackPickerFocus(doc, '[data-ui-select], [data-ui-choice]'),
   }
   trackers.set(doc, tracker)
   tracker.count++
@@ -42,5 +44,13 @@ export function trackSelectFocus(doc: Document) {
       tracker.dispose()
       trackers.delete(doc)
     }
+  }
+}
+
+export function createChoiceRef() {
+  let input: HTMLInputElement
+  onSettled(() => trackSelectFocus(input.ownerDocument))
+  return (node: HTMLInputElement) => {
+    input = node
   }
 }

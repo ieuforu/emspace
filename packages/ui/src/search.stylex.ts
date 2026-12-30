@@ -4,7 +4,8 @@ import { color, font, height, radius, space } from './tokens.stylex'
 export const search = stylex.create({
   options: {
     boxSizing: 'border-box',
-    padding: space.xs,
+    padding: space.icon,
+    scrollPaddingBlock: space.icon,
     overflowY: 'auto',
     overscrollBehavior: 'contain',
     fontFamily: font.family,
@@ -20,7 +21,7 @@ export const search = stylex.create({
     paddingInline: space.fieldInset,
     paddingBlock: space.xs,
     boxSizing: 'border-box',
-    borderRadius: radius.sm,
+    borderRadius: `max(0px, ${radius.md} - ${space.icon})`,
     cursor: 'pointer',
     userSelect: 'none',
     overflowWrap: 'anywhere',
@@ -52,7 +53,7 @@ export const search = stylex.create({
   commands: { maxHeight: 'min(18rem, 45dvh)', marginTop: space.sm },
   // Reserve the height of the unfiltered list while the command module arrives.
   loading: (count: number) => ({
-    height: 'calc(' + count + ' * ' + height.md + ' + 2 * ' + space.xs + ')',
+    height: 'calc(' + count + ' * ' + height.md + ' + 2 * ' + space.icon + ')',
   }),
   magnifier: {
     position: 'absolute',

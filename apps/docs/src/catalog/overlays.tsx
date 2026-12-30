@@ -304,14 +304,23 @@ function save(event: SubmitEvent) {
     'Enter or Space opens the panel. Tab to its controls or press Escape to dismiss.',
   ),
   Tooltip: demo(
-    { text: ['Keep in favorites', 'Pin for quick access'], tone: tones },
+    {
+      text: ['Keep in favorites', 'Pin for quick access'],
+      tone: tones,
+      openDelay: { min: 0, max: 1000, start: 300 },
+      disabled: false,
+    },
     (p) => {
       const [saved, setSaved] = createSignal(false)
       const [done, setDone] = createSignal(false)
       return (
         <div data-ui-button-row="" style={{ '--ui-row-gap': '10px' }}>
           <TooltipGroup>
-            <Tooltip text={saved() ? 'Remove from favorites' : p().text}>
+            <Tooltip
+              text={saved() ? 'Remove from favorites' : p().text}
+              openDelay={p().openDelay}
+              disabled={p().disabled}
+            >
               {(id) => (
                 <IconButton
                   label="Favorite"
@@ -323,7 +332,11 @@ function save(event: SubmitEvent) {
                 />
               )}
             </Tooltip>
-            <Tooltip text={done() ? 'Reopen task' : 'Finish task'}>
+            <Tooltip
+              text={done() ? 'Reopen task' : 'Finish task'}
+              openDelay={p().openDelay}
+              disabled={p().disabled}
+            >
               {(id) => (
                 <IconButton
                   label="Complete"
@@ -343,7 +356,7 @@ function save(event: SubmitEvent) {
       example(
         `<div data-ui-button-row="" style={{ "--ui-row-gap": "10px" }}>
   <TooltipGroup>
-    <Tooltip text={saved() ? "Remove from favorites" : "${p.text}"}>
+    <Tooltip text={saved() ? "Remove from favorites" : "${p.text}"} openDelay={${p.openDelay}}${flag('disabled', p.disabled)}>
       {id => (
         <IconButton
           label="Favorite" icon="star" tone={saved() ? "secondary" : "${p.tone}"}
@@ -353,7 +366,7 @@ function save(event: SubmitEvent) {
         />
       )}
     </Tooltip>
-    <Tooltip text={done() ? "Reopen task" : "Finish task"}>
+    <Tooltip text={done() ? "Reopen task" : "Finish task"} openDelay={${p.openDelay}}${flag('disabled', p.disabled)}>
       {id => (
         <IconButton
           label="Complete" icon={done() ? "success" : "check"} tone="${p.tone}"
@@ -367,7 +380,7 @@ function save(event: SubmitEvent) {
 </div>`,
         'const [saved, setSaved] = createSignal(false)\nconst [done, setDone] = createSignal(false)',
       ),
-    'Pass the id to aria-describedby. TooltipGroup shares the first hover delay. In a single row, data-ui-button-row splits the gap between adjacent buttons. Keep essential instructions visible for touch users.',
+    'Pass the id to aria-describedby. Set openDelay in milliseconds for the first hover. TooltipGroup lets the next hint appear immediately. Set disabled to hide hints while keeping the buttons active. Keep essential instructions visible for touch users.',
     'Focus the trigger with Tab to reveal the hint. Escape hides it without moving focus.',
   ),
 }

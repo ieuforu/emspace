@@ -3,13 +3,17 @@ import {
   Checkbox,
   Combobox,
   DatePicker,
+  DateRangePicker,
   Field,
+  Icon,
   Input,
   Label,
   Radio,
+  SegmentedControl,
   Select,
   Slider,
   Switch,
+  TagInput,
   Textarea,
 } from 'emspace'
 import { demo, example, flag } from './spec'
@@ -23,6 +27,26 @@ const inputsByType = {
   number: ['Seats', '12'],
   url: ['Website', 'https://example.com'],
 }
+const inputIcons = {
+  email: 'mail',
+  text: 'edit',
+  password: 'edit',
+  search: 'search',
+  tel: 'edit',
+  number: 'layers',
+  url: 'externalLink',
+} as const
+
+const scales = [
+  { value: 'day', label: 'Day' },
+  { value: 'week', label: 'Week' },
+  { value: 'month', label: 'Month' },
+]
+const shortcuts = [
+  { label: 'January', start: '2024-01-01', end: '2024-01-31' },
+  { label: 'February', start: '2024-02-01', end: '2024-02-29' },
+  { label: 'March', start: '2024-03-01', end: '2024-03-31' },
+]
 const people = [
   { value: 'mei', label: 'Mei Chen', hint: 'Design' },
   { value: 'sam', label: 'Sam Rivers', hint: 'Product' },
@@ -50,6 +74,8 @@ export const inputs = {
   Input: demo(
     {
       type: ['email', 'text', 'password', 'search', 'tel', 'number', 'url'],
+      icon: true,
+      clearable: true,
       invalid: false,
       disabled: false,
     },
@@ -62,40 +88,68 @@ export const inputs = {
         >
           {(control) => (
             <Show when={p().type} keyed>
-              {(type) => <Input {...control} type={type} placeholder={inputsByType[type][1]} />}
+              {(type) => {
+                const [value, setValue] = createSignal('')
+                return (
+                  <Input
+                    {...control}
+                    type={type}
+                    placeholder={inputsByType[type][1]}
+                    startAdornment={
+                      p().icon ? <Icon name={inputIcons[type]} size={16} /> : undefined
+                    }
+                    value={value()}
+                    onInput={(event) => setValue(event.currentTarget.value)}
+                    onClear={p().clearable ? () => setValue('') : undefined}
+                  />
+                )
+              }}
             </Show>
           )}
         </Field>
       </div>
     ),
     (p) =>
-      example(`<Field label="${inputsByType[p.type][0]}"${flag('disabled', p.disabled)}${flag('error="Check the format and try again."', p.invalid)}>
+      example(
+        `<Field label="${inputsByType[p.type][0]}"${flag('disabled', p.disabled)}${flag('error="Check the format and try again."', p.invalid)}>
   {control => (
     <Input
       {...control}
       type="${p.type}"
-      placeholder="${inputsByType[p.type][1]}"
+      placeholder="${inputsByType[p.type][1]}"${p.icon ? `\n      startAdornment={<Icon name="${inputIcons[p.type]}" size={16} />}` : ''}
+      value={value()}
+      onInput={event => setValue(event.currentTarget.value)}${p.clearable ? '\n      onClear={() => setValue("")}' : ''}
     />
   )}
-</Field>`),
-    'Use type to request the appropriate keyboard and native validation. Keep the label visible after typing. A Field connects the error message to the input and sets aria-invalid.',
+</Field>`,
+        'const [value, setValue] = createSignal("")',
+      ),
+    'Use type to request the right keyboard. Keep the field label visible when adding an icon or a suffix. For a clear button, bind value and reset it in onClear. The Field connects validation errors to the input.',
   ),
   Textarea: demo(
-    { rows: { min: 2, max: 7, start: 3 }, disabled: false },
+    { rows: { min: 2, max: 7, start: 3 }, autoResize: true, disabled: false },
     (p) => (
       <div class="cat-wide">
         <Field label="Release notes" disabled={p().disabled}>
-          {(control) => <Textarea {...control} rows={p().rows} placeholder="What changed?" />}
+          {(control) => (
+            <Textarea
+              {...control}
+              rows={p().rows}
+              autoResize={p().autoResize}
+              maxRows={7}
+              placeholder="What changed?"
+            />
+          )}
         </Field>
       </div>
     ),
     (p) =>
       example(`<Field label="Release notes"${flag('disabled', p.disabled)}>
   {control => (
-    <Textarea {...control} rows={${p.rows}} placeholder="What changed?" />
+    <Textarea {...control} rows={${p.rows}}${flag('autoResize maxRows={7}', p.autoResize)} placeholder="What changed?" />
   )}
 </Field>`),
-    'Rows sets the initial height. People can still resize the field vertically. Pass maxlength to enforce a length limit and explain that limit alongside the label.',
+    'Set rows for the initial height. With autoResize, the field grows and shrinks with the text, then scrolls at maxRows. Turn it off to allow manual vertical resizing.',
     'Enter inserts a new line. Tab leaves the field.',
   ),
   Checkbox: demo(
@@ -186,6 +240,41 @@ ${['daily', 'weekly', 'never']
     'Give every option in a group the same name and its own value. Use a fieldset with a legend so the question is announced alongside each option.',
     'Tab enters the group. Arrow keys move the selection.',
   ),
+  SegmentedControl: demo(
+    { block: false, disabled: false },
+    (p) => {
+      const [scale, setScale] = createSignal('week')
+      return (
+        <div class="cat-wide cat-center">
+          <SegmentedControl
+            label="Time scale"
+            name="scale"
+            options={scales}
+            value={scale()}
+            onValueChange={setScale}
+            block={p().block}
+            disabled={p().disabled}
+          />
+        </div>
+      )
+    },
+    (p) =>
+      example(
+        `<SegmentedControl
+  label="Time scale"
+  name="scale"
+  options={scales}
+  value={scale()}
+  onValueChange={setScale}${flag('block', p.block)}${flag('disabled', p.disabled)}
+/>`,
+        `const [scale, setScale] = createSignal("week")
+const scales = [
+${scales.map((item) => `  { value: "${item.value}", label: "${item.label}" },`).join('\n')}
+]`,
+      ),
+    'Use short labels for a single setting with a small number of choices. Set block to share all available space. Use Tabs when each choice opens its own panel.',
+    'Tab focuses the selected option. Arrow keys change the selection.',
+  ),
   Switch: demo(
     { checked: true, disabled: false },
     (p, set) => (
@@ -242,6 +331,7 @@ ${['daily', 'weekly', 'never']
     {
       placeholder: ['Find a teammate…', 'Search by role…'],
       empty: ['No results', 'No teammates found'],
+      clearable: false,
       disabled: false,
     },
     (p) => {
@@ -255,6 +345,7 @@ ${['daily', 'weekly', 'never']
                 label="Assignee"
                 placeholder={p().placeholder}
                 empty={p().empty}
+                clearable={p().clearable}
                 options={people}
                 value={person()}
                 onValueChange={setPerson}
@@ -269,21 +360,64 @@ ${['daily', 'weekly', 'never']
         `<Combobox
   label="Assignee"
   placeholder="${p.placeholder}"${flag('disabled', p.disabled)}
-  empty="${p.empty}"
+  empty="${p.empty}"${flag('clearable', p.clearable)}
   options={people}
   value={person()}
   onValueChange={setPerson}
 />`,
         peopleCode + "\nconst [person, setPerson] = createSignal('')",
       ),
-    'Each option has a value, a visible label and an optional searchable hint. Try typing “design”. Store the selected value from onValueChange, which fires only when a choice is committed. Set empty to change the message shown and announced when nothing matches.',
+    'Each option has a value, a visible label and an optional searchable hint. Try typing “design”. Store the selected value from onValueChange. With clearable, clearing returns an empty string. Set empty to change the message shown and announced when nothing matches.',
     'Up and Down move through matches. Enter selects a result. Escape cancels the search.',
+  ),
+  TagInput: demo(
+    { maxTags: { start: 5, min: 2, max: 10 }, disabled: false },
+    (p) => {
+      const [tags, setTags] = createSignal(['Design', 'Research'])
+      return (
+        <div class="cat-wide">
+          <Field label="Keywords" disabled={p().disabled}>
+            {(control) => (
+              <TagInput
+                {...control}
+                label="Keywords"
+                name="keywords"
+                placeholder="Add keyword…"
+                value={tags()}
+                onValueChange={setTags}
+                maxTags={p().maxTags}
+              />
+            )}
+          </Field>
+        </div>
+      )
+    },
+    (p) =>
+      example(
+        `<Field label="Keywords"${flag('disabled', p.disabled)}>
+  {control => (
+    <TagInput
+      {...control}
+      label="Keywords"
+      name="keywords"
+      placeholder="Add keyword…"
+      value={tags()}
+      onValueChange={setTags}
+      maxTags={${p.maxTags}}
+    />
+  )}
+</Field>`,
+        'const [tags, setTags] = createSignal(["Design", "Research"])',
+      ),
+    'Let people enter their own labels or paste a list separated by commas or new lines. Lowering maxTags preserves existing tags. Use MultiSelect when entries must come from a fixed list.',
+    'Press Enter or comma to add a tag. Backspace in the empty input focuses the previous tag. Press Backspace again to remove it.',
   ),
   DatePicker: demo(
     {
       placeholder: ['Select date', 'Choose a deadline'],
       period: ['Any date', 'Q1 2024'],
       triggerShowIcon: true,
+      clearable: false,
       disabled: false,
     },
     (p) => {
@@ -298,6 +432,7 @@ ${['daily', 'weekly', 'never']
                 label="Due date"
                 name="due"
                 triggerShowIcon={p().triggerShowIcon}
+                clearable={p().clearable}
                 min={limited() ? '2024-01-01' : undefined}
                 max={limited() ? '2024-03-31' : undefined}
                 placeholder={p().placeholder}
@@ -313,18 +448,72 @@ ${['daily', 'weekly', 'never']
       example(
         `<DatePicker
   label="Due date"
-  name="due"${p.triggerShowIcon ? '' : ' triggerShowIcon={false}'}${p.period === 'Q1 2024' ? ' min="2024-01-01" max="2024-03-31"' : ''}
+  name="due"${flag('clearable', p.clearable)}${p.triggerShowIcon ? '' : ' triggerShowIcon={false}'}${p.period === 'Q1 2024' ? ' min="2024-01-01" max="2024-03-31"' : ''}
   placeholder="${p.placeholder}"${flag('disabled', p.disabled)}
   value={date()}
   onValueChange={setDate}
 />`,
         `const [date, setDate] = createSignal('${p.period === 'Q1 2024' ? '2024-01-31' : ''}')`,
       ),
-    'Use YYYY-MM-DD strings for value, min and max. Hide the calendar icon with triggerShowIcon={false} when the label already makes the purpose clear. Clearing the date returns an empty string. Add name to include the date in a form submission.',
+    'The trigger shows MM/DD/YY. Use YYYY-MM-DD strings for value, min, max and form submission. Add clearable to reset the date without opening the calendar. Clearing returns an empty string.',
     'Arrow keys move by day or week. Enter chooses a day and Escape closes the calendar.',
   ),
+  DateRangePicker: demo(
+    { shortcuts: true, clearable: false, disabled: false },
+    (p) => {
+      const [period, setPeriod] = createSignal<{ start: string; end: string } | undefined>({
+        start: '2024-02-26',
+        end: '2024-03-03',
+      })
+      return (
+        <div class="cat-wide">
+          <Field label="Report period" disabled={p().disabled}>
+            {(control) => (
+              <DateRangePicker
+                {...control}
+                label="Report period"
+                name="period"
+                min="2024-01-01"
+                max="2024-03-31"
+                clearable={p().clearable}
+                maxRangeDays={31}
+                shortcuts={p().shortcuts ? shortcuts : undefined}
+                value={period()}
+                onValueChange={setPeriod}
+              />
+            )}
+          </Field>
+        </div>
+      )
+    },
+    (p) =>
+      example(
+        `<DateRangePicker
+  label="Report period"
+  name="period"
+  min="2024-01-01"
+  max="2024-03-31"
+  maxRangeDays={31}${flag('clearable', p.clearable)}${flag('shortcuts={shortcuts}', p.shortcuts)}${flag('disabled', p.disabled)}
+  value={period()}
+  onValueChange={setPeriod}
+/>`,
+        `const [period, setPeriod] = createSignal<{ start: string; end: string } | undefined>({
+  start: "2024-02-26",
+  end: "2024-03-03",
+})${
+          p.shortcuts
+            ? `
+const shortcuts = [
+${shortcuts.map((item) => `  { label: "${item.label}", start: "${item.start}", end: "${item.end}" },`).join('\n')}
+]`
+            : ''
+        }`,
+      ),
+    'Choose two days or select a shortcut. A matching range displays its shortcut name. Both endpoints count toward maxRangeDays. Add clearable to reset the range from the trigger. Clearing returns undefined. Read both YYYY-MM-DD dates in order with FormData.getAll("period").',
+    'Use arrow keys to move. Press Enter to start a range and again to finish. Escape cancels an unfinished selection.',
+  ),
   Slider: demo(
-    { value: { start: 65, min: 0, max: 100 }, disabled: false },
+    { value: { start: 65, min: 0, max: 100 }, marks: false, disabled: false },
     (p, set) => (
       <div class="cat-narrow">
         <Field label="Volume" detail={p().value + '%'} disabled={p().disabled}>
@@ -333,6 +522,7 @@ ${['daily', 'weekly', 'never']
               {...control}
               min={0}
               max={100}
+              marks={p().marks ? [0, 25, 50, 75, 100] : undefined}
               value={p().value}
               aria-valuetext={p().value + '%'}
               onInput={(e) => set('value', e.currentTarget.valueAsNumber)}
@@ -345,14 +535,14 @@ ${['daily', 'weekly', 'never']
       example(
         `<Field label="Volume" detail={value() + "%"}${flag('disabled', p.disabled)}>
   {control => (
-    <Slider {...control} min={0} max={100}
+    <Slider {...control} min={0} max={100}${flag('marks={[0, 25, 50, 75, 100]}', p.marks)}
       value={value()} aria-valuetext={value() + "%"}
       onInput={e => setValue(e.currentTarget.valueAsNumber)} />
   )}
 </Field>`,
         `const [value, setValue] = createSignal(${p.value})`,
       ),
-    'Choose bounds and a step in the displayed unit. Link list to a datalist of common values for native tick marks. Read valueAsNumber on input for live updates. Use change to commit an expensive operation after a drag.',
+    'Choose bounds and a step in the displayed unit. Pass marks for native tick marks or link list to a custom datalist. Read valueAsNumber on input for live updates. Use change to commit an expensive operation after a drag.',
     'Arrow keys adjust by one step. Home and End jump to the limits.',
   ),
   Field: demo(

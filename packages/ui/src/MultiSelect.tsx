@@ -3,6 +3,7 @@ import { For } from 'solid-js'
 import {
   Combobox,
   ComboboxInput,
+  ComboboxClear,
   ComboboxItem,
   ComboboxContent,
   ComboboxEmpty,
@@ -15,6 +16,7 @@ import {
 import { Icon } from './Icon'
 import type { ComboOption } from './Combobox'
 import { control, feedback, field, popover } from './base'
+import { selectControl } from './selectControl.stylex'
 import { search } from './search.stylex'
 import { color, font, radius, space } from './tokens.stylex'
 
@@ -25,22 +27,23 @@ const styles = stylex.create({
     gap: space.xs,
     flexWrap: 'wrap',
     width: '100%',
-    '--chip-target': { default: '1.5rem', '@media (pointer: coarse)': 'max(32px, 1.5rem)' },
     paddingBlock: 'clamp(0.125rem, (var(--ui-control-height) - 1.5rem) / 2, 0.25rem)',
     paddingInlineStart: space.xs,
     // Match the center of the Combobox chevron while retaining the larger touch target.
-    paddingInlineEnd: `max(${space.xs}, ${space.fieldInset} + 8px - var(--chip-target) / 2)`,
+    paddingInlineEnd: `max(${space.xs}, ${space.fieldInset} + 8px - var(--select-target) / 2)`,
     ':is([data-disabled])': { opacity: 0.55 },
   },
   // The trigger and search field wrap together, even between two chip widths.
   entry: {
     display: 'flex',
-    flex: `1 1 calc(5rem + var(--chip-target) + ${space.xs})`,
+    flex: `1 1 calc(5rem + var(--select-target) + ${space.xs})`,
     alignItems: 'center',
     minWidth: 0,
     gap: space.xs,
   },
+  clearable: { flexBasis: `calc(5rem + 2 * (var(--select-target) + ${space.xs}))` },
   input: {
+    textOverflow: { default: 'ellipsis', ':focus': 'clip' },
     flex: 1,
     paddingBlock: 0,
     width: 0,
@@ -57,41 +60,28 @@ const styles = stylex.create({
     '::placeholder': { opacity: 1 },
   },
   chip: {
+    boxSizing: 'border-box',
     display: 'inline-flex',
     alignItems: 'center',
     gap: space.hair,
     maxWidth: '100%',
     paddingInlineStart: space.sm,
-    borderRadius: radius.xs,
+    borderRadius: radius.sm,
     backgroundColor: color.tint,
-    color: color.accent,
+    color: color.text,
     fontSize: font.sm,
     overflowWrap: 'anywhere',
     ':is([data-highlighted],:focus)': { outline: '2px solid ' + color.accent },
   },
-  icon: {
-    display: 'grid',
-    placeItems: 'center',
-    cursor: 'pointer',
-    padding: 0,
-    width: 'var(--chip-target)',
-    height: 'var(--chip-target)',
-    borderRadius: radius.xs,
-    flexShrink: 0,
-    borderWidth: 0,
-    color: 'inherit',
-    backgroundColor: { default: 'transparent', ':enabled:hover': color.surface },
-  },
-  chevron: { color: color.muted },
+  chipIcon: { color: 'inherit' },
   content: { width: 'var(--anchor-width)', borderRadius: radius.md },
   list: {
-    maxHeight: `calc(min(16rem, var(--available-height, 45dvh)) - 2 * ${space.xs})`,
+    maxHeight: `calc(min(16rem, var(--available-height, 45dvh)) - 2 * ${space.icon})`,
     overflowY: 'auto',
     overscrollBehavior: 'contain',
     margin: 0,
   },
   option: { ':is([data-disabled])': { opacity: 0.5, cursor: 'not-allowed' } },
-  hint: { marginInlineStart: 'auto' },
 })
 export type MultiSelectProps = {
   label: string
@@ -101,6 +91,8 @@ export type MultiSelectProps = {
   placeholder?: string
   empty?: string
   triggerLabel?: string
+  clearable?: boolean
+  clearLabel?: string
   removeLabel?: (label: string) => string
   disabled?: boolean
   maxSelected?: number
@@ -127,22 +119,29 @@ export function MultiSelect(props: MultiSelectProps) {
       <ComboboxChips
         data-disabled={props.disabled ? '' : undefined}
         aria-invalid={props['aria-invalid']}
-        {...stylex.attrs(control.base, feedback.paint, field.base, styles.field, props.xstyle)}
+        {...stylex.attrs(
+          control.base,
+          feedback.paint,
+          field.base,
+          selectControl.field,
+          styles.field,
+          props.xstyle,
+        )}
       >
         <For each={props.value}>
           {(key) => (
             <ComboboxChip value={key} {...stylex.attrs(styles.chip)}>
-              {label(key)}
+              <span {...stylex.attrs(selectControl.label)}>{label(key)}</span>
               <ComboboxChipRemove
                 aria-label={props.removeLabel?.(label(key)) ?? 'Remove ' + label(key)}
-                {...stylex.attrs(control.focus, styles.icon)}
+                {...stylex.attrs(control.focus, selectControl.icon, styles.chipIcon)}
               >
                 <Icon name="close" size={14} />
               </ComboboxChipRemove>
             </ComboboxChip>
           )}
         </For>
-        <div {...stylex.attrs(styles.entry)}>
+        <div {...stylex.attrs(styles.entry, props.clearable && styles.clearable)}>
           <ComboboxInput
             id={props.id}
             aria-label={props.label}
@@ -151,17 +150,25 @@ export function MultiSelect(props: MultiSelectProps) {
             placeholder={props.placeholder ?? 'Search…'}
             {...stylex.attrs(styles.input)}
           />
+          {props.clearable && !props.disabled ? (
+            <ComboboxClear
+              aria-label={props.clearLabel ?? 'Clear ' + props.label}
+              {...stylex.attrs(control.focus, selectControl.icon)}
+            >
+              <Icon name="close" size={14} />
+            </ComboboxClear>
+          ) : null}
           <ComboboxTrigger
             aria-label={props.triggerLabel ?? 'Show ' + props.label}
-            {...stylex.attrs(control.focus, styles.icon)}
+            {...stylex.attrs(control.focus, selectControl.icon)}
           >
-            <Icon name="chevronDown" size={16} xstyle={styles.chevron} />
+            <Icon name="chevronsUpDown" size={16} />
           </ComboboxTrigger>
         </div>
       </ComboboxChips>
       <ComboboxContent
         align="start"
-        sideOffset={6}
+        sideOffset={4}
         {...stylex.attrs(popover.surface, popover.popup, search.options, styles.content)}
       >
         <ComboboxEmpty>
@@ -175,15 +182,23 @@ export function MultiSelect(props: MultiSelectProps) {
                 label={item.label}
                 keywords={item.hint ? [item.hint] : undefined}
                 class={(state) =>
-                  stylex.attrs(search.option, styles.option, state.highlighted && search.active)
-                    .class
+                  stylex.attrs(
+                    search.option,
+                    selectControl.option,
+                    styles.option,
+                    state.highlighted && search.active,
+                  ).class
                 }
               >
-                {item.label}
+                <span aria-hidden="true" {...stylex.attrs(selectControl.checkSlot)}>
+                  {props.value.includes(item.value) ? (
+                    <Icon name="check" size={16} weight="bold" xstyle={selectControl.check} />
+                  ) : null}
+                </span>
+                <span {...stylex.attrs(selectControl.label)}>{item.label}</span>
                 {item.hint ? (
-                  <span {...stylex.attrs(search.hint, styles.hint)}>{item.hint}</span>
+                  <span {...stylex.attrs(search.hint, selectControl.hint)}>{item.hint}</span>
                 ) : null}
-                {props.value.includes(item.value) ? <Icon name="check" size={16} /> : null}
               </ComboboxItem>
             )}
           </For>

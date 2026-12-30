@@ -20,21 +20,21 @@ import { control, popover } from './base'
 import { localToday } from './calendar'
 import { color, font, motion, radius, space } from './tokens.stylex'
 
-import { createSignal, onSettled } from 'solid-js'
+import { createSignal, For, onSettled } from 'solid-js'
 import type { JSX } from '@solidjs/web'
-import type { DatePickerProps } from './DatePicker'
+import type { DatePickerMode, DatePickerValue } from '@ui-sdk/core/date-picker'
+import type { DateRangePickerProps } from './DateRangePicker'
 const styles = stylex.create({
   panel: {
-    // Match the popup's 8px collision padding even when the root text doubles.
-    width: 'min(19rem, 100dvw - 16px)',
+    // 7 × 30px dates with a 12px inset. Keep the panel in the viewport at large text sizes.
+    width: 'min(14.625rem, 100dvw - 16px)',
     maxWidth: 'calc(100dvw - 16px)',
-    '--calendar-inset': {
-      default: 'min(0.75rem, 4dvw)',
-      '@media (max-height: 48rem)': 'min(0.5rem, 2.5dvw)',
-    },
-    borderRadius: 'calc(var(--ui-radius) + var(--calendar-inset))',
-    padding: 'var(--calendar-inset)',
+    paddingInline: 'min(0.75rem, 4dvw)',
+    paddingBlock: 'min(0.625rem, 3dvw)',
+    borderRadius: radius.md,
+    '--day-size': 'min(1.875rem, (92dvw - 16px) / 7)',
   },
+  header: { marginInline: '-0.125rem', marginBottom: space.xs },
   row: {
     display: 'flex',
     alignItems: 'center',
@@ -47,27 +47,60 @@ const styles = stylex.create({
   grid: {
     width: '100%',
     tableLayout: 'fixed',
-    borderSpacing: { default: space.xs, '@media (max-height:48rem)': 0 },
+    borderCollapse: 'separate',
+    borderSpacing: '0 0.125rem',
+  },
+  rangeAction: {
+    paddingInline: 'min(0.625rem, 2.5dvw)',
+    fontSize: `min(${font.sm}, 5dvw)`,
+    lineHeight: 1.3,
+    minHeight: 'min(2rem, 10.5dvw)',
+  },
+  middle: {
+    borderRadius: 0,
+    color: color.text,
+    backgroundColor: color.tint,
+    '@media (forced-colors: active)': { textDecorationLine: 'underline' },
+  },
+  rangeStart: {
+    borderStartEndRadius: 0,
+    borderEndEndRadius: 0,
+  },
+  rangeEnd: {
+    borderStartStartRadius: 0,
+    borderEndStartRadius: 0,
+  },
+  shortcuts: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: 'min(0.25rem, 1.25dvw)',
+    marginTop: 'min(0.25rem, 1.25dvw)',
   },
   heading: {
-    fontSize: `min(${font.control}, 6dvw)`,
+    fontSize: `min(${font.sm}, 6dvw)`,
     fontWeight: font.bold,
     textAlign: 'center',
     margin: 0,
   },
   week: { fontFamily: font.family },
   weekday: {
+    fontFamily: font.family,
     fontSize: `min(${font.xs}, 5dvw)`,
     whiteSpace: 'nowrap',
     textAlign: 'center',
     color: color.muted,
-    lineHeight: { default: 2.4, '@media (max-height: 48rem)': 2 },
+    fontWeight: 400,
+    height: 'var(--day-size)',
+    padding: 0,
+    lineHeight: 1,
   },
   nav: {
-    borderRadius: radius.sm,
-    width: 'min(2rem, 12dvw)',
-    minHeight: 'min(2rem, 12dvw)',
-    paddingInline: 0,
+    color: color.muted,
+    ':is([aria-disabled="true"])': { opacity: 0.55, cursor: 'not-allowed' },
+    borderRadius: radius.full,
+    width: 'min(1.75rem, 10dvw)',
+    minHeight: 'min(1.75rem, 10dvw)',
+    padding: 0,
     flexShrink: 0,
   },
   action: { fontSize: `min(${font.sm}, 5.5dvw)`, minHeight: 'min(2rem, 12dvw)' },
@@ -76,23 +109,24 @@ const styles = stylex.create({
     cursor: 'pointer',
     textAlign: 'center',
     padding: 0,
-    height: {
-      default: 'min(2.25rem, 12dvw)',
-      '@media (max-height: 48rem)': 'min(2rem, 11dvw)',
-      '@media (max-height: 41rem)': 'min(1.75rem, 10dvw)',
+    height: 'var(--day-size)',
+    lineHeight: 1,
+    boxShadow: {
+      '@media (hover: hover)': {
+        ':hover:not([aria-disabled="true"])': 'inset 0 0 0 1px ' + color.text,
+      },
     },
     backgroundColor: {
       default: 'transparent',
-      '@media (hover: hover)': { ':hover:not([aria-disabled="true"]):not(:active)': color.surface },
       ':active:not([aria-disabled="true"])': color.tint,
     },
-    transitionProperty: 'background-color',
+    transitionProperty: 'background-color, box-shadow',
     transitionDuration: motion.feedback,
     transitionTimingFunction: motion.ease,
-    ':is([aria-disabled="true"])': { opacity: 0.5, cursor: 'not-allowed' },
+    ':is([aria-disabled="true"])': { opacity: 0.4, cursor: 'not-allowed' },
 
-    fontWeight: 450,
-    fontSize: `min(${font.sm}, 6.25dvw)`,
+    fontWeight: 400,
+    fontSize: `min(${font.bodySm}, 6dvw)`,
     fontVariantNumeric: 'lining-nums tabular-nums',
     letterSpacing: 'normal',
     outlineOffset: -2,
@@ -115,9 +149,19 @@ const styles = stylex.create({
     },
   },
   pointer: { outlineStyle: { ':focus-visible': 'none' } },
-  muted: { color: color.muted },
   today: {
-    boxShadow: 'inset 0 0 0 1px ' + color.accent,
+    position: 'relative',
+    '::after': {
+      content: '""',
+      position: 'absolute',
+      bottom: '10%',
+      left: '50%',
+      transform: 'translateX(-50%)',
+      width: 3,
+      height: 3,
+      borderRadius: radius.full,
+      backgroundColor: 'currentColor',
+    },
     '@media (forced-colors: active)': {
       boxShadow: 'none',
       textDecorationLine: 'underline',
@@ -134,7 +178,11 @@ const styles = stylex.create({
 })
 
 export function Calendar(
-  props: DatePickerProps & {
+  props: Pick<DateRangePickerProps, 'min' | 'max' | 'disabled' | 'shortcuts' | 'clearable'> & {
+    mode: DatePickerMode
+    value: DatePickerValue
+    onValueChange: (value: DatePickerValue) => void
+    maxDays?: number
     trigger: {
       id?: string
       'aria-label': string
@@ -150,6 +198,8 @@ export function Calendar(
   // Chromium may carry :focus-visible from Escape through a pointer reopen.
   const [pointer, setPointer] = createSignal(false)
   const controller = createDatePickerController()
+  const todayAvailable = () =>
+    !((props.min && today() < props.min) || (props.max && today() > props.max))
   onSettled(() => {
     controller.setOpen(true)
   })
@@ -161,22 +211,34 @@ export function Calendar(
       today={today()}
       onOpenChange={(open, { source }) => {
         if (!open) return
+        // The SDK keeps an unfinished anchor when dismissed by clicking outside.
+        if (props.mode === 'range') controller.setValue(controller.getValue())
         setToday(localToday())
         setPointer(source === 'mouse' || source === 'touch' || source === 'pen')
       }}
-      fixedWeeks
-      showOutsideDays
+      fixedWeeks={false}
+      showOutsideDays={false}
       weekStartsOn={0}
       min={props.min}
       max={props.max}
       disabled={props.disabled}
-      value={props.value || null}
-      onValueChange={(value) => props.onValueChange(typeof value === 'string' ? value : '')}
+      mode={props.mode}
+      maxDays={props.maxDays}
+      allowUnavailable
+      value={props.value}
+      onValueChange={props.onValueChange}
     >
       <DatePickerTrigger {...props.trigger}>{props.caption}</DatePickerTrigger>
       <DatePickerContent
         aria-label={props.trigger['aria-label']}
-        onKeyDown={() => setPointer(false)}
+        onKeyDown={(event) => {
+          setPointer(false)
+          if (event.key === 'Escape' && props.mode === 'range') {
+            event.preventDefault()
+            event.stopPropagation()
+            controller.close()
+          }
+        }}
         onFocusIn={(event) => {
           // The SDK moves focus without scrolling. Reveal the focused row on short viewports.
           const panel = event.currentTarget
@@ -187,11 +249,11 @@ export function Calendar(
               day.scrollIntoView({ block: 'nearest' })
           })
         }}
-        align="start"
+        align="center"
         sideOffset={8}
         {...stylex.attrs(popover.surface, popover.popup, styles.panel)}
       >
-        <div {...stylex.attrs(styles.row)}>
+        <div {...stylex.attrs(styles.row, styles.header)}>
           <CalendarPrevious aria-label="Previous month" {...buttonAttrs('ghost', 'sm', styles.nav)}>
             <Icon name="chevronLeft" size={16} />
           </CalendarPrevious>
@@ -213,9 +275,13 @@ export function Calendar(
                   stylex.attrs(
                     control.focus,
                     styles.day,
-                    state.outside && !state.selected && styles.muted,
                     state.today && styles.today,
-                    state.selected && styles.selected,
+                    state.selected &&
+                      (!state.inRange || state.rangeStart || state.rangeEnd) &&
+                      styles.selected,
+                    state.inRange && !state.rangeStart && !state.rangeEnd && styles.middle,
+                    state.rangeStart && !state.rangeEnd && styles.rangeStart,
+                    state.rangeEnd && !state.rangeStart && styles.rangeEnd,
                     pointer() && styles.pointer,
                   ).class
                 }
@@ -223,26 +289,57 @@ export function Calendar(
             )}
           </CalendarWeeks>
         </CalendarGrid>
-        <div {...stylex.attrs(styles.row, styles.actions)}>
-          <button
-            type="button"
-            disabled={!props.value}
-            onClick={() => {
-              controller.close()
-              props.onValueChange('')
-            }}
-            {...buttonAttrs('ghost', 'sm', styles.action)}
-          >
-            Clear
-          </button>
-          <DatePickerPreset
-            value={today()}
-            disabled={!!((props.min && today() < props.min) || (props.max && today() > props.max))}
-            {...buttonAttrs('secondary', 'sm', styles.action)}
-          >
-            Today
-          </DatePickerPreset>
-        </div>
+        {props.shortcuts?.length ? (
+          <div {...stylex.attrs(styles.shortcuts)}>
+            <For each={props.shortcuts}>
+              {(shortcut) => (
+                <DatePickerPreset
+                  value={[shortcut.start, shortcut.end]}
+                  disabled={shortcut.start > shortcut.end}
+                  {...buttonAttrs('secondary', 'sm', styles.rangeAction)}
+                >
+                  {shortcut.label}
+                </DatePickerPreset>
+              )}
+            </For>
+          </div>
+        ) : null}
+        {(props.mode === 'range' || !props.clearable || todayAvailable()) && (
+          <div {...stylex.attrs(styles.row, styles.actions)}>
+            <button
+              type="button"
+              disabled={!props.value}
+              onClick={() => {
+                controller.close()
+                props.onValueChange(null)
+              }}
+              {...buttonAttrs(
+                'ghost',
+                'sm',
+                props.mode === 'range' ? styles.rangeAction : styles.action,
+              )}
+            >
+              Clear
+            </button>
+            {props.mode === 'single' ? (
+              <DatePickerPreset
+                value={today()}
+                disabled={!todayAvailable()}
+                {...buttonAttrs('secondary', 'sm', styles.action)}
+              >
+                Today
+              </DatePickerPreset>
+            ) : (
+              <button
+                type="button"
+                {...buttonAttrs('secondary', 'sm', styles.rangeAction)}
+                onClick={() => controller.close()}
+              >
+                Cancel
+              </button>
+            )}
+          </div>
+        )}
       </DatePickerContent>
     </Picker>
   )

@@ -6,7 +6,7 @@
 @layer solid-theme {
   :root {
     --ui-paper: #fafafa;
-    --ui-graphite: #1c1c1c;
+    --ui-graphite: #0d0d0d;
     --ui-scrim-light: #10110f 31%;
     --ui-scrim-dark: #000 56%;
     --ui-shadow-knob: 0 1px 2px rgb(0 0 0 / 18%), 0 0 0 0.5px rgb(0 0 0 / 8%);
@@ -38,16 +38,16 @@
       /* Higher steps carry more ink in either scheme. Panels lift toward white
          in both, so page and raised exchange the first two steps in dark mode. */
       --ui-gray-0: light-dark(#fff, #161616);
-      --ui-gray-50: light-dark(var(--ui-paper), #222);
+      --ui-gray-50: light-dark(var(--ui-paper), #212121);
       --ui-gray-100: light-dark(#f5f5f5, #2b2b2b);
       --ui-gray-150: light-dark(#ededed, #363636);
       --ui-gray-200: light-dark(#e6e6e6, #3b3b3b);
       --ui-gray-400: light-dark(#888, #949494);
       --ui-gray-500: light-dark(#767676, #9d9d9d);
-      --ui-gray-600: light-dark(#686868, #b4b4b4);
+      --ui-gray-600: light-dark(#5d5d5d, #afafaf);
       --ui-gray-800: light-dark(#494949, #dcdcdc);
       --ui-gray-900: light-dark(#363636, #e9e9e9);
-      --ui-gray-1000: light-dark(var(--ui-graphite), #f5f5f5);
+      --ui-gray-1000: light-dark(var(--ui-graphite), #fff);
 
       --ui-alpha-6: light-dark(rgb(0 0 0 / 6%), rgb(255 255 255 / 6%));
       --ui-alpha-10: light-dark(rgb(0 0 0 / 10%), rgb(255 255 255 / 10%));
@@ -68,30 +68,38 @@
       --ui-button-secondary-active: var(--ui-gray-150);
 
       --ui-info: light-dark(oklch(44% 0.12 250), oklch(81% 0.09 250));
-      --ui-info-tint: light-dark(oklch(96% 0.021 250), oklch(29% 0.045 250));
+      --ui-info-tint: rgb(2 133 255 / 13%);
       --ui-success: light-dark(oklch(42% 0.094 159), oklch(82% 0.125 159));
-      --ui-success-tint: light-dark(oklch(96% 0.032 159), oklch(28% 0.05 159));
+      --ui-success-tint: rgb(4 184 76 / 15%);
       --ui-warning: light-dark(oklch(44% 0.107 61), oklch(85% 0.13 82));
-      --ui-warning-tint: light-dark(oklch(96% 0.053 84), oklch(30% 0.052 72));
+      --ui-warning-tint: rgb(251 106 34 / 16%);
       --ui-danger: light-dark(oklch(46% 0.177 24), oklch(80% 0.117 23));
-      --ui-danger-tint: light-dark(oklch(96% 0.027 24), oklch(29% 0.059 24));
+      --ui-danger-tint: rgb(250 66 62 / 16%);
 
-      --ui-stroke: light-dark(var(--ui-alpha-15), var(--ui-alpha-20));
+      --ui-stroke: light-dark(rgb(13 13 13 / 16%), rgb(255 255 255 / 25%));
+      --ui-stroke-hover: light-dark(rgb(13 13 13 / 25%), rgb(255 255 255 / 30%));
       --ui-scrim: light-dark(
         color-mix(in srgb, var(--ui-scrim-light), transparent),
         color-mix(in srgb, var(--ui-scrim-dark), transparent)
       );
       --ui-shadow-menu:
-        0 1px 3px light-dark(#191b1610, #0004), 0 8px 30px -6px light-dark(#191b1624, #000a);
+        0 10px 15px -3px light-dark(rgb(0 0 0 / 10%), rgb(0 0 0 / 20%)),
+        0 4px 6px -4px light-dark(rgb(0 0 0 / 10%), rgb(0 0 0 / 20%));
       --ui-shadow-dialog: 0 2px 6px #0001, 0 22px 64px -12px light-dark(#13151045, #000c);
     }
     :root,
     [data-accent='ink'] {
-      --ui-accent: var(--ui-gray-1000);
+      --ui-accent: light-dark(#181818, #f3f3f3);
+      --ui-switch-checked: light-dark(var(--ui-accent), #0285ff);
       --ui-hover: var(--ui-gray-900);
       --ui-active: var(--ui-gray-800);
       --ui-tint: var(--ui-gray-150);
-      --ui-on-accent: var(--ui-gray-0);
+      --ui-on-accent: light-dark(#fff, #0d0d0d);
+    }
+    [data-accent='blue'],
+    [data-accent='jade'],
+    [data-accent='ember'] {
+      --ui-switch-checked: var(--ui-accent);
     }
     [data-accent='blue'] {
       --ui-accent: light-dark(oklch(48% 0.188 257), oklch(78% 0.115 253));
@@ -339,13 +347,13 @@
 
   :root,
   [data-density='default'] {
-    --ui-control-height: 2.25rem;
+    --ui-control-height: 2rem;
     --ui-control-padding: 0.875rem;
     --ui-control-size: 0.875rem;
     --ui-row-height: 2.875rem;
   }
   [data-density='compact'] {
-    --ui-control-height: 1.875rem;
+    --ui-control-height: 1.75rem;
     --ui-control-padding: 0.625rem;
     --ui-control-size: 0.8125rem;
     --ui-row-height: 2.25rem;
@@ -358,9 +366,9 @@
   }
   :root,
   [data-radius='default'] {
-    --ui-radius: 0.5625rem;
+    --ui-radius: 0.5rem;
     --ui-action-radius: 999px;
-    --ui-field-radius: 0.75rem;
+    --ui-field-radius: var(--ui-radius);
     --ui-radius-xs: 0.25rem;
     --ui-radius-lg: 1.125rem;
     --ui-radius-xl: 1.5rem;
@@ -439,6 +447,7 @@
     :root {
       --ui-line: var(--ui-edge);
       --ui-stroke: var(--ui-edge);
+      --ui-stroke-hover: var(--ui-text);
       --ui-muted: var(--ui-text);
     }
   }

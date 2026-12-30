@@ -3,6 +3,7 @@ import { Button, Checkbox, Icon, Switch, createSpring, motionScale } from 'emspa
 import { springStep } from '#ui/spring'
 import { motion } from '#ui/tokens.stylex'
 import * as stylex from '@stylexjs/stylex'
+import { LayoutTransitions } from './LayoutTransitions'
 import './motion.css'
 
 const curves = [
@@ -61,12 +62,14 @@ export function Motion() {
   const [end, setEnd] = createSignal(false)
   const [slow, setSlow] = createSignal(false)
   const [starred, setStarred] = createSignal(false)
+  const [pinned, setPinned] = createSignal(false)
   const [checked, setChecked] = createSignal(false)
   const [enabled, setEnabled] = createSignal(false)
   function run() {
     const next = !end()
     setEnd(next)
     setStarred(next)
+    setPinned(next)
     setChecked(next)
     setEnabled(next)
   }
@@ -186,6 +189,7 @@ export function Motion() {
             )}
           </For>
         </section>
+        <LayoutTransitions pinned={pinned()} toggle={() => setPinned((v) => !v)} />
       </div>
     </div>
   )

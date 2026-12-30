@@ -1,11 +1,21 @@
 import { nextListIndex } from './navigation'
 import { Icon } from './Icon'
 import * as stylex from '@stylexjs/stylex'
-import { createMemo, createSignal, createUniqueId, For, Show, createEffect } from 'solid-js'
-import { popover } from './base'
+import {
+  createMemo,
+  createSignal,
+  createUniqueId,
+  For,
+  Show,
+  createEffect,
+  onSettled,
+} from 'solid-js'
+import { control, popover } from './base'
 import { Input } from './Input'
 import { createAnchored } from './overlay'
 import { floating } from './Popover'
+import { selectControl } from './selectControl.stylex'
+import { trackSelectFocus } from './pickerFocus'
 import { search } from './search.stylex'
 import { color, radius, space } from './tokens.stylex'
 
@@ -13,14 +23,22 @@ const styles = stylex.create({
   popup: {
     borderRadius: radius.md,
     width: 'anchor-size(width)',
+    marginBlock: space.xs,
     maxHeight: 'min(16rem, max(100% - 1rem, 50dvh - anchor-size(height) / 2 - 1rem))',
   },
   status: { position: 'absolute', width: 1, height: 1, overflow: 'hidden', clipPath: 'inset(50%)' },
-  check: { color: color.accent },
-  input: { paddingInlineEnd: 'calc(var(--ui-control-padding) + 1.25rem)' },
+  clearable: {
+    paddingInlineEnd: `calc(${space.fieldInset} + 16px + ${space.sm} + var(--select-target))`,
+  },
+  input: {
+    textOverflow: { default: 'ellipsis', ':focus': 'clip' },
+    paddingInlineEnd: 'calc(var(--ui-control-padding) + 1.25rem)',
+  },
   arrow: {
     position: 'absolute',
-    insetInlineEnd: space.fieldInset,
+    display: 'grid',
+    insetInlineEnd: 'calc(var(--ui-control-padding) - 0.25rem)',
+    opacity: { default: 0.75, ':is([data-expanded])': 1 },
     top: '50%',
     transform: 'translateY(-50%)',
     color: color.muted,
@@ -35,6 +53,8 @@ export type ComboboxProps = {
   onValueChange: (value: string) => void
   placeholder?: string
   empty?: string
+  clearable?: boolean
+  clearLabel?: string
   disabled?: boolean
   name?: string
   id?: string
@@ -48,8 +68,10 @@ export function Combobox(props: ComboboxProps) {
   const [query, setQuery] = createSignal<string>()
   const [cursor, setCursor] = createSignal<string>()
   let input!: HTMLInputElement
+  onSettled(() => trackSelectFocus(input.ownerDocument))
   const expanded = () => open() && !props.disabled
   const selected = () => props.options.find((o) => o.value === props.value)
+  const canClear = () => props.clearable && !props.disabled && !!selected()
   const results = createMemo(() => {
     const q = query()?.trim().toLowerCase()
     return q
@@ -141,21 +163,25 @@ export function Combobox(props: ComboboxProps) {
             id={itemId(index())}
             role="option"
             aria-selected={item.value === props.value ? 'true' : 'false'}
-            {...stylex.attrs(search.option, active() === item ? search.active : null)}
+            {...stylex.attrs(
+              search.option,
+              selectControl.option,
+              active() === item ? search.active : null,
+            )}
             onMouseDown={(e) => e.preventDefault()}
             onPointerMove={(e) => {
               if (e.pointerType === 'mouse') setCursor(item.value)
             }}
             onClick={() => choose(item)}
           >
-            {item.label}
-            {item.hint || item.value === props.value ? (
-              <span {...stylex.attrs(search.hint)}>
-                {item.hint}{' '}
-                {item.value === props.value ? (
-                  <Icon name="check" size={16} xstyle={styles.check} />
-                ) : null}
-              </span>
+            <span aria-hidden="true" {...stylex.attrs(selectControl.checkSlot)}>
+              {item.value === props.value ? (
+                <Icon name="check" size={16} weight="bold" xstyle={selectControl.check} />
+              ) : null}
+            </span>
+            <span {...stylex.attrs(selectControl.label)}>{item.label}</span>
+            {item.hint ? (
+              <span {...stylex.attrs(search.hint, selectControl.hint)}>{item.hint}</span>
             ) : null}
           </div>
         )}
@@ -164,12 +190,13 @@ export function Combobox(props: ComboboxProps) {
   )
   return (
     <>
-      <div {...stylex.attrs(search.field, props.xstyle)}>
+      <div {...stylex.attrs(search.field, selectControl.field, props.xstyle)}>
         <Input
           id={props.id}
           ref={(el) => {
             input = el
           }}
+          data-ui-select=""
           role="combobox"
           aria-describedby={props['aria-describedby']}
           aria-invalid={props['aria-invalid']}
@@ -182,7 +209,7 @@ export function Combobox(props: ComboboxProps) {
           disabled={props.disabled}
           placeholder={props.placeholder ?? 'Search…'}
           value={query() ?? selected()?.label ?? ''}
-          xstyle={styles.input}
+          xstyle={[selectControl.trigger, styles.input, canClear() && styles.clearable]}
           onClick={() => {
             if (!open()) {
               input.select()
@@ -199,7 +226,24 @@ export function Combobox(props: ComboboxProps) {
           }}
           onKeyDown={key}
         />
-        <Icon name="chevronDown" size={16} xstyle={styles.arrow} />
+        {canClear() ? (
+          <button
+            type="button"
+            aria-label={props.clearLabel ?? 'Clear ' + props.label}
+            {...stylex.attrs(control.focus, selectControl.icon, selectControl.clear)}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => {
+              reset()
+              input.focus({ preventScroll: true })
+              props.onValueChange('')
+            }}
+          >
+            <Icon name="close" size={14} />
+          </button>
+        ) : null}
+        <span data-expanded={expanded() ? '' : undefined} {...stylex.attrs(styles.arrow)}>
+          <Icon name="chevronsUpDown" size={16} />
+        </span>
         <span aria-live="polite" {...stylex.attrs(styles.status)}>
           {expanded() && results().length === 0 ? (props.empty ?? 'No matching options') : ''}
         </span>

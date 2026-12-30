@@ -107,9 +107,9 @@ const styles = stylex.create({
     '--ui-button-shadow': {
       default: 'inset 0 0 0 1px ' + color.stroke,
       '@media (hover: hover)': {
-        ':not(:disabled,[aria-disabled="true"]):hover': 'inset 0 0 0 1px ' + color.edge,
+        ':not(:disabled,[aria-disabled="true"]):hover': 'inset 0 0 0 1px var(--ui-stroke-hover)',
       },
-      ':not(:disabled,[aria-disabled="true"]):active': 'inset 0 0 0 1px ' + color.edge,
+      ':not(:disabled,[aria-disabled="true"]):active': 'inset 0 0 0 1px var(--ui-stroke-hover)',
     },
   },
   ghost: {

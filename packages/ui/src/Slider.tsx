@@ -1,5 +1,6 @@
 import * as stylex from '@stylexjs/stylex'
-import { omit } from 'solid-js'
+import { createChoiceRef } from './pickerFocus'
+import { createMemo, createUniqueId, For, omit, Show } from 'solid-js'
 import { control, type UIProps } from './base'
 import { color, height, radius, motion } from './tokens.stylex'
 
@@ -40,11 +41,37 @@ const styles = stylex.create({
     },
   },
 })
-export type SliderProps = Omit<UIProps<'input'>, 'type' | 'children' | 'value'> & { value?: number }
+export type SliderProps = Omit<UIProps<'input'>, 'type' | 'children' | 'value'> & {
+  value?: number
+  /** Native tick marks. An explicit list takes precedence. */
+  marks?: readonly number[]
+}
 export function Slider(props: SliderProps) {
-  const rest = omit(props, 'xstyle')
+  const bindChoice = createChoiceRef()
+  const rest = omit(props, 'xstyle', 'ref', 'marks', 'list')
+  const id = createUniqueId()
+  const ticks = createMemo(() => {
+    if (props.list != null || !props.marks) return []
+    const min = Number(props.min ?? 0)
+    const max = Number(props.max ?? 100)
+    return [...new Set(props.marks)].filter((value) => value >= min && value <= max)
+  })
   // Let the native track follow form resets, step rounding and keyboard input.
   return (
-    <input type="range" {...rest} {...stylex.attrs(control.focus, styles.range, props.xstyle)} />
+    <>
+      <input
+        type="range"
+        {...rest}
+        ref={[bindChoice, props.ref]}
+        data-ui-choice=""
+        list={props.list ?? (ticks().length ? id : undefined)}
+        {...stylex.attrs(control.focus, styles.range, props.xstyle)}
+      />
+      <Show when={ticks().length > 0}>
+        <datalist id={id}>
+          <For each={ticks()}>{(mark) => <option value={mark} />}</For>
+        </datalist>
+      </Show>
+    </>
   )
 }

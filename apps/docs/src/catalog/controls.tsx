@@ -1,5 +1,5 @@
 import { createSignal, createUniqueId, For } from 'solid-js'
-import { Accordion, Button, ButtonLink, Icon, IconButton, Tabs, Text } from 'emspace'
+import { Accordion, Button, ButtonLink, Icon, IconButton, Tabs, Text, TextLink } from 'emspace'
 import { demo, example, flag, sizes, tones } from './spec'
 
 export const actions = {
@@ -100,6 +100,27 @@ export const actions = {
 </ButtonLink>`),
     'Use ButtonLink for navigation and Button for actions. Set external to open a new tab. A disabled link has no destination and leaves the tab order. For a ghost link aligned with a heading, use opticallyAlign="start" and leave room in the gutter.',
     'Enter follows the link. Native link shortcuts and the context menu remain available.',
+  ),
+  TextLink: demo(
+    { primary: false, underline: true },
+    (p) => (
+      <p>
+        For a more prominent action, use{' '}
+        <TextLink href="?component=ButtonLink" primary={p().primary} underline={p().underline}>
+          button links
+        </TextLink>
+        .
+      </p>
+    ),
+    (p) =>
+      example(`<p>
+  For a more prominent action, use{" "}
+  <TextLink href="?component=ButtonLink"${flag('primary', p.primary)} underline={${p.underline}}>
+    button links
+  </TextLink>.
+</p>`),
+    'Use a descriptive destination in running text. The default link inherits the surrounding color. Keep an underline in prose so color alone never has to identify a link.',
+    'Press Enter to follow the link. Browser shortcuts for opening a new tab still work.',
   ),
   IconButton: demo(
     {

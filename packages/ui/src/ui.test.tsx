@@ -216,3 +216,19 @@ test('Controlled tabs keep the active panel until the owner accepts a change', (
   flush()
   expect(getByRole('tabpanel')).toHaveTextContent('First')
 })
+
+test('Tabs share inline items between the active tab and its panel', () => {
+  const { getByRole } = render(() => (
+    <Tabs
+      label="Views"
+      items={['List', 'Grid'].map((value) => ({ value, label: value, panel: () => value }))}
+    />
+  ))
+  const list = getByRole('tab', { name: 'List' })
+  expect(list).toHaveAttribute('aria-selected', 'true')
+  expect(getByRole('tabpanel')).toHaveTextContent('List')
+  fireEvent.keyDown(list, { key: 'ArrowRight' })
+  flush()
+  expect(getByRole('tab', { name: 'Grid' })).toHaveFocus()
+  expect(getByRole('tabpanel')).toHaveTextContent('Grid')
+})

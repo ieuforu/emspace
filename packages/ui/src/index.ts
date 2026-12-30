@@ -4,6 +4,7 @@ export { CodeBlock, type CodeBlockProps } from './CodeBlock'
 export { Card, type CardProps } from './Card'
 export { Input, type InputProps } from './Input'
 export { Text, type TextProps } from './Text'
+export { TextLink, type TextLinkProps } from './TextLink'
 export { Accordion, type AccordionProps } from './Accordion'
 export { Checkbox, type CheckboxProps } from './Checkbox'
 export { Dialog, type DialogProps } from './Dialog'
@@ -18,10 +19,16 @@ export {
   type MenuProps,
 } from './Menu'
 export { Radio, type RadioProps } from './Radio'
+export {
+  SegmentedControl,
+  type SegmentedControlProps,
+  type SegmentOption,
+} from './SegmentedControl'
 export { Select, type SelectProps } from './Select'
 export { Switch, type SwitchProps } from './Switch'
 export { Tabs, type TabItem, type TabsProps } from './Tabs'
 export { Textarea, type TextareaProps } from './Textarea'
+export { TagInput, type TagInputProps } from './TagInput'
 export { Tooltip, TooltipGroup, type TooltipProps } from './Tooltip'
 export { Drawer, type DrawerProps } from './Dialog'
 export { createToaster } from './Toast'
@@ -34,11 +41,13 @@ export { Spinner, type SpinnerProps } from './Spinner'
 export { Skeleton, type SkeletonProps } from './Skeleton'
 export { Avatar, type AvatarProps } from './Avatar'
 export { Alert, type AlertProps } from './Alert'
+export { EmptyMessage, type EmptyMessageProps } from './EmptyMessage'
 export { Progress, type ProgressProps } from './Progress'
 export { Slider, type SliderProps } from './Slider'
 export { Combobox, type ComboboxProps } from './Combobox'
 export { Command, type CommandProps } from './Command'
 export { DatePicker, type DatePickerProps } from './DatePicker'
+export { DateRangePicker, type DateRangePickerProps, type DateRange } from './DateRangePicker'
 export { Table, type TableProps } from './Table'
 export {
   Icon,

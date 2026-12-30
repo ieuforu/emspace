@@ -10,6 +10,11 @@ export const catalog = [
     description: 'Navigate with a link that looks and feels like a button.',
   },
   {
+    name: 'TextLink',
+    group: 'Actions',
+    description: 'Link to another page without breaking the flow of a sentence.',
+  },
+  {
     name: 'IconButton',
     group: 'Actions',
     description: 'Keep a familiar action within reach when space is tight.',
@@ -32,6 +37,11 @@ export const catalog = [
     description: 'Choose one option from a short list of visible alternatives.',
   },
   {
+    name: 'SegmentedControl',
+    group: 'Inputs',
+    description: 'Switch between a few mutually exclusive settings in place.',
+  },
+  {
     name: 'Switch',
     group: 'Inputs',
     description: 'Turn a setting on or off with immediate effect.',
@@ -52,9 +62,19 @@ export const catalog = [
     description: 'Search options and keep multiple selections as removable tags.',
   },
   {
+    name: 'TagInput',
+    group: 'Inputs',
+    description: 'Type or paste a list of custom labels and remove them individually.',
+  },
+  {
     name: 'DatePicker',
     group: 'Inputs',
     description: 'Choose a calendar day within optional date limits.',
+  },
+  {
+    name: 'DateRangePicker',
+    group: 'Inputs',
+    description: 'Select a start and end date or choose a preset period.',
   },
   {
     name: 'Slider',
@@ -122,6 +142,11 @@ export const catalog = [
     name: 'Alert',
     group: 'Feedback',
     description: 'Explain an important change near the place it affects.',
+  },
+  {
+    name: 'EmptyMessage',
+    group: 'Feedback',
+    description: 'Explain why a view is empty and offer a useful next step.',
   },
   {
     name: 'Progress',

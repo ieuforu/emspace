@@ -3,6 +3,9 @@ import {
   Alert,
   Avatar,
   Button,
+  ButtonLink,
+  EmptyMessage,
+  Icon,
   Progress,
   Skeleton,
   Spinner,
@@ -23,8 +26,8 @@ const notices = {
 export const feedback = {
   Alert: demo(
     {
-      tone: ['info', 'neutral', 'success', 'warning', 'danger'],
-      variant: ['soft', 'outline'],
+      tone: ['neutral', 'info', 'success', 'warning', 'danger'],
+      variant: ['outline', 'soft'],
       title: true,
       indicator: true,
       actionsPlacement: ['auto', 'end', 'bottom'],
@@ -92,6 +95,37 @@ export const feedback = {
         : example(alert)
     },
     'Use note for static messages, status for routine updates and alert for urgent problems. Tone is independent of announcement priority. Actions move below the message when space runs out. Choose bottom for longer messages or multiple actions.',
+  ),
+  EmptyMessage: demo(
+    { icon: true, title: true, action: true },
+    (p) => (
+      <EmptyMessage
+        icon={p().icon && <Icon name="search" size={22} />}
+        title={p().title ? 'No matching files' : undefined}
+        description="Try a different keyword or remove a filter."
+        actions={
+          p().action && (
+            <ButtonLink href="?component=Table" size="sm" tone="secondary">
+              Browse all files
+            </ButtonLink>
+          )
+        }
+      />
+    ),
+    (p) =>
+      example(`<EmptyMessage${p.icon ? '\n  icon={<Icon name="search" size={22} />}' : ''}${p.title ? '\n  title="No matching files"' : ''}
+  description="Try a different keyword or remove a filter."${
+    p.action
+      ? `
+  actions={
+    <ButtonLink href="?component=Table" size="sm" tone="secondary">
+      Browse all files
+    </ButtonLink>
+  }`
+      : ''
+  }
+/>`),
+    'Use an empty message once loading has finished. Explain what would normally appear here and offer a way to reach it. Omit the icon or action in a compact view.',
   ),
   Progress: demo(
     { value: { min: 0, max: 24, start: 15 } },

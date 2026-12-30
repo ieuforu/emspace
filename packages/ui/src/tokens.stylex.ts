@@ -81,8 +81,8 @@ export const font = stylex.defineConsts({
   strong: '550',
   bold: '600',
   tight: '1.2',
-  // 13/18, 14/20, 15/22 and 16/24, with an 18px floor for compact captions.
-  controlLine: 'max(1.125rem, 2em - 0.5rem)',
+  // Keep the line box stable when touch inputs increase their type to 16px.
+  controlLine: 'max(1.125rem, 2 * var(--ui-control-size) - 0.5rem)',
   relaxed: '1.5',
 })
 export const shadow = stylex.defineConsts({
@@ -94,9 +94,9 @@ export const shadow = stylex.defineConsts({
   well: 'var(--ui-well)',
 })
 export const height = stylex.defineConsts({
-  sm: 'max(1.625rem, var(--ui-control-height) - 0.375rem)',
+  sm: 'max(1.5rem, var(--ui-control-height) - 0.25rem)',
   md: 'var(--ui-control-height)',
-  lg: 'calc(var(--ui-control-height) + 0.5rem)',
+  lg: 'calc(var(--ui-control-height) + 0.25rem)',
   row: 'var(--ui-row-height)',
 })
 export const motion = stylex.defineConsts({

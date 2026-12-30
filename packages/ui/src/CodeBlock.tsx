@@ -2,6 +2,7 @@ import * as stylex from '@stylexjs/stylex'
 import { createEffect, createMemo, createSignal, For, onCleanup, onSettled } from 'solid-js'
 import { control, typography } from './base'
 import { IconButton } from './Icon'
+import { Tooltip } from './Tooltip'
 import { color, font, height, radius, space } from './tokens.stylex'
 
 const styles = stylex.create({
@@ -171,12 +172,18 @@ export function CodeBlock(props: CodeBlockProps) {
               <span role="status" {...stylex.attrs(styles.status)}>
                 {status()}
               </span>
-              <IconButton
-                size="sm"
-                icon={status() === 'Copied' ? 'check' : 'copy'}
-                label="Copy code"
-                onClick={copy}
-              />
+              <Tooltip text="Copy to clipboard" disabled={!!status() || !props.children}>
+                {(id) => (
+                  <IconButton
+                    size="sm"
+                    icon={status() === 'Copied' ? 'check' : 'copy'}
+                    label="Copy code"
+                    aria-describedby={id}
+                    disabled={!props.children}
+                    onClick={copy}
+                  />
+                )}
+              </Tooltip>
             </>
           ) : null}
         </div>

@@ -23,9 +23,10 @@ export const floating = stylex.create({
     opacity: { default: 0, ':is([data-visible])': 1 },
     transform: {
       default: 'translateY(calc(-0.5 * var(--ui-shift)))',
+      ':is([data-side="top"]):not([data-visible])': 'translateY(calc(0.5 * var(--ui-shift)))',
       ':is([data-visible])': 'none',
     },
-    transitionProperty: 'opacity, transform',
+    transitionProperty: { default: 'opacity, transform', ':is([data-positioning])': 'none' },
     '@media (prefers-reduced-motion: reduce)': { transitionProperty: 'none' },
     transitionDuration: motion.menu,
     transitionTimingFunction: { default: motion.exit, ':is([data-visible])': motion.ease },
@@ -54,13 +55,38 @@ export function Popover(props: PopoverProps) {
     () => trigger,
     () => setOpen(false),
     (node) => {
-      const target = node.querySelector<HTMLElement>('[autofocus], [data-initial-focus]') ?? node
-      target.focus({ preventScroll: true })
+      // CSS may flip the panel above its trigger. Enter and leave from the anchor edge.
+      if (!node.dataset.side) {
+        node.setAttribute('data-positioning', '')
+        node.dataset.side =
+          node.getBoundingClientRect().top < trigger.getBoundingClientRect().top ? 'top' : 'bottom'
+        // Resolve the flipped starting position without animating across the anchor.
+        void getComputedStyle(node).transform
+        node.removeAttribute('data-positioning')
+      }
+      const target = node.querySelector<HTMLElement>('[autofocus], [data-initial-focus]')
+      target?.focus({ preventScroll: true })
+      // Disabled and hidden targets cannot receive focus. Keep Escape in this panel.
+      if (!node.contains(node.ownerDocument.activeElement)) node.focus({ preventScroll: true })
     },
   )
   function close() {
     setOpen(false)
     trigger.focus({ preventScroll: true })
+  }
+  function escape(e: KeyboardEvent) {
+    // A nested menu may consume Escape without stopping propagation.
+    if (
+      e.key === 'Escape' &&
+      !e.defaultPrevented &&
+      !e.isComposing &&
+      e.keyCode !== 229 &&
+      open()
+    ) {
+      e.preventDefault()
+      e.stopPropagation()
+      close()
+    }
   }
   return (
     <>
@@ -78,6 +104,7 @@ export function Popover(props: PopoverProps) {
         aria-expanded={open() ? 'true' : 'false'}
         aria-controls={open() ? id : undefined}
         xstyle={props.triggerStyle}
+        onKeyDown={escape}
         onClick={() => setOpen((v) => !v)}
       >
         {props.trigger ?? props.label}
@@ -90,13 +117,7 @@ export function Popover(props: PopoverProps) {
           popover="manual"
           ref={overlay.ref}
           tabindex={-1}
-          onKeyDown={(e) => {
-            if (e.key === 'Escape') {
-              e.preventDefault()
-              e.stopPropagation()
-              close()
-            }
-          }}
+          onKeyDown={escape}
           {...stylex.attrs(popover.anchored, popover.surface, floating.panel, props.xstyle)}
         >
           {typeof props.children === 'function' ? props.children(close) : props.children}

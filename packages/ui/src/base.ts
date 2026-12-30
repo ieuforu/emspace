@@ -156,7 +156,7 @@ export const feedback = stylex.create({
 export const control = stylex.create({
   focus: {
     outlineColor: { ':focus-visible': color.accent },
-    outlineStyle: { ':focus-visible': 'solid' },
+    outlineStyle: { ':focus-visible': 'solid', ':focus-visible:is([data-pointer-picker])': 'none' },
     outlineWidth: { ':focus-visible': '2px' },
     outlineOffset: '3px',
     '@media (forced-colors: active)': { outlineColor: { ':focus-visible': 'Highlight' } },
@@ -203,17 +203,14 @@ export const control = stylex.create({
   sm: {
     '--ui-press-factor': '1.2',
     minHeight: height.sm,
-    fontSize: 'max(0.75rem, var(--ui-control-size) - 0.0625rem)',
+    gap: space.xs,
     paddingBlock: space.hair,
-    '--ui-button-gutter': 'max(0.5rem, var(--ui-control-padding) - 0.25rem)',
-    '--ui-button-icon-size': '1rem',
+    '--ui-button-gutter': 'max(0.5rem, var(--ui-control-padding) - 0.0625rem)',
   },
   lg: {
     '--ui-press-factor': '0.8',
     minHeight: height.lg,
-    '--ui-button-gutter': 'calc(var(--ui-control-padding) + 0.25rem)',
-    '--ui-button-icon-size': '1.25rem',
-    fontSize: 'calc(var(--ui-control-size) + 0.0625rem)',
+    paddingBlock: space.icon,
   },
   primary: {
     // The disabled label and fill swap polarity. Cross-fading them loses contrast.
@@ -279,7 +276,7 @@ export const popover = stylex.create({
 export const field = stylex.create({
   sizing: {
     width: '100%',
-    // Stay within 30px even when touch devices use a 16px input font.
+    // Stay within 28px even when touch devices use a 16px input font.
     paddingBlock: `min(0.25rem, (var(--ui-control-height) - ${font.controlLine}) / 2)`,
     paddingInline: space.fieldInset,
     fontSize: { default: '1rem', '@media (pointer: fine)': font.control },
@@ -289,13 +286,17 @@ export const field = stylex.create({
     borderWidth: 0,
     borderStyle: 'none',
     '--field-ring': { default: color.accent, ':is([aria-invalid="true"])': color.danger },
-    '--field-stroke': { default: color.stroke, ':is([aria-invalid="true"])': color.danger },
+    '--field-stroke': {
+      default: color.stroke,
+      ':is([aria-invalid="true"])': color.danger,
+      ':is([aria-expanded="true"]):not([aria-invalid="true"])': 'var(--ui-stroke-hover)',
+    },
     // An inset stroke keeps input, select and textarea text on the same grid.
     boxShadow: {
       default: 'inset 0 0 0 1px var(--field-stroke), ' + shadow.well,
       '@media (hover:hover)': {
         ':hover:not(:focus-within):not(:disabled):not([data-disabled]):not([aria-invalid="true"])':
-          'inset 0 0 0 1px ' + color.edge + ', ' + shadow.well,
+          'inset 0 0 0 1px var(--ui-stroke-hover), ' + shadow.well,
       },
       ':focus-within:not([data-pointer-picker])':
         'inset 0 0 0 1px var(--field-ring), 0 0 0 3px color-mix(in oklab, var(--field-ring) 18%, transparent)',
@@ -310,7 +311,7 @@ export const field = stylex.create({
     },
     color: { default: color.text, '::placeholder': color.muted, ':disabled': color.disabled },
     opacity: { ':disabled': 1 },
-    backgroundColor: { default: color.panel, ':disabled': color.surface },
+    backgroundColor: { default: 'transparent', ':disabled': color.surface },
     caretColor: color.accent,
   },
 })
@@ -337,8 +338,11 @@ export const choice = stylex.create({
   base: {
     flexShrink: 0,
     margin: 0,
-    width: { default: '1.125rem', '@media (pointer: coarse)': '1.5rem' },
-    height: { default: '1.125rem', '@media (pointer: coarse)': '1.5rem' },
+    position: 'relative',
+    // Extend the touch area without changing the control's optical alignment.
+    '@media (pointer: coarse)': {
+      '::after': { content: '""', position: 'absolute', inset: '-0.25rem' },
+    },
     touchAction: 'manipulation',
     verticalAlign: 'middle',
     accentColor: color.accent,
@@ -374,8 +378,10 @@ export const choice = stylex.create({
     },
   },
   checkbox: {
+    width: '1.125rem',
+    height: '1.125rem',
     '@media (forced-colors: none)': {
-      borderRadius: 'min(var(--ui-radius-xs) * 1.375, 0.4375rem)',
+      borderRadius: radius.xs,
       // Only the mark moves. Keep the hit area and keyboard outline still.
       '--check-fill': {
         default: color.accent,
@@ -383,13 +389,13 @@ export const choice = stylex.create({
         ':enabled:active': color.active,
       },
       '--check-edge': {
-        default: color.edge,
-        '@media (hover: hover)': { ':enabled:hover:not(:checked,:indeterminate)': color.accent },
+        default: color.stroke,
+        '@media (hover: hover)': { ':enabled:hover:not(:checked,:indeterminate)': color.muted },
         ':is(:checked,:indeterminate)': 'var(--check-fill)',
       },
       borderColor: { default: 'var(--check-edge)', ':is([aria-invalid="true"])': color.danger },
       backgroundColor: {
-        default: color.panel,
+        default: 'transparent',
         ':enabled:active:not(:checked,:indeterminate)': color.surface,
         ':is(:checked,:indeterminate)': 'var(--check-fill)',
       },
@@ -403,16 +409,18 @@ export const choice = stylex.create({
     },
   },
   radio: {
+    width: '1rem',
+    height: '1rem',
     '@media (forced-colors: none)': {
-      backgroundColor: { default: color.panel, ':checked': color.accent },
+      backgroundColor: { default: 'transparent', ':checked': color.accent },
       borderColor: {
-        default: color.edge,
+        default: color.stroke,
         ':checked': color.accent,
-        '@media (hover: hover)': { ':not(:disabled):hover': color.accent },
+        '@media (hover: hover)': { ':enabled:hover:not(:checked)': color.muted },
       },
       boxShadow: { default: shadow.well, ':checked': shadow.bevel },
       borderRadius: radius.full,
-      '::before': { width: '56.25%', height: '56.25%', borderRadius: radius.full },
+      '::before': { width: space.icon, height: space.icon, borderRadius: radius.full },
     },
   },
 })

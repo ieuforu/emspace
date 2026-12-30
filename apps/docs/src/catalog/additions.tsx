@@ -8,7 +8,7 @@ const topics = ['Design', 'Product', 'Research', 'Writing', 'Engineering'].map((
 }))
 export const additions = {
   MultiSelect: demo(
-    { maxSelected: { start: 3, min: 2, max: 5 }, disabled: false },
+    { maxSelected: { start: 3, min: 2, max: 5 }, clearable: false, disabled: false },
     (p) => {
       const [selected, setSelected] = createSignal(['design', 'product'])
       return (
@@ -27,6 +27,7 @@ export const additions = {
                 value={selected()}
                 onValueChange={setSelected}
                 maxSelected={p().maxSelected}
+                clearable={p().clearable}
                 placeholder="Add topic…"
               />
             )}
@@ -39,13 +40,13 @@ export const additions = {
         `<Field label="Topics" detail={selected().length + " / ${p.maxSelected}"}${flag('disabled', p.disabled)}>
   {attrs => <MultiSelect {...attrs} label="Topics" name="topics"
     options={topics} value={selected()} onValueChange={setSelected}
-    placeholder="Add topic…" maxSelected={${p.maxSelected}} />}
+    placeholder="Add topic…" maxSelected={${p.maxSelected}}${flag('clearable', p.clearable)} />}
 </Field>`,
         `const [selected, setSelected] = createSignal(["design", "product"])
 const topics = ["Design", "Product", "Research", "Writing", "Engineering"]
   .map(label => ({ label, value: label.toLowerCase() }))`,
       ),
-    'Pass an array of unique values. The limit blocks new selections and still allows removal. A form submits each selected value under the same name. Localize the search hint, empty message and button names with placeholder, empty, triggerLabel and removeLabel. The callback receives the visible option label.',
+    'Pass an array of unique values. The limit blocks new selections and still allows removal. A form submits each selected value under the same name. Use clearable to remove all tags in a single action. Localize the search hint, empty message and button names with placeholder, empty, triggerLabel, removeLabel and clearLabel. The callback receives the visible option label.',
     'Type to filter. Use the arrows and Enter to toggle a result, or Backspace in the empty input to remove a tag.',
   ),
   ContextMenu: demo(

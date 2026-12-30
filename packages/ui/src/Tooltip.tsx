@@ -1,6 +1,13 @@
 import type { JSX } from '@solidjs/web'
 import * as stylex from '@stylexjs/stylex'
-import { createContext, createUniqueId, onSettled, type ParentProps, useContext } from 'solid-js'
+import {
+  createContext,
+  createEffect,
+  createUniqueId,
+  onSettled,
+  type ParentProps,
+  useContext,
+} from 'solid-js'
 import { popover } from './base'
 import { exitOverlay } from './overlay'
 import { color, font, motion, radius, space } from './tokens.stylex'
@@ -44,6 +51,9 @@ export function TooltipGroup(props: ParentProps) {
 
 export type TooltipProps = {
   text: string
+  /** Initial pointer delay in milliseconds. Focus and warm groups always open instantly. */
+  openDelay?: number
+  disabled?: boolean
   children: (descriptionId: string) => JSX.Element
   xstyle?: stylex.StyleXStyles
 }
@@ -56,7 +66,19 @@ export function Tooltip(props: TooltipProps) {
   let timer: ReturnType<typeof setTimeout> | undefined
   let cancelExit: (() => void) | undefined
   function escape(event: KeyboardEvent) {
-    if (event.key === 'Escape') dismiss()
+    if (
+      event.key !== 'Escape' ||
+      event.defaultPrevented ||
+      event.isComposing ||
+      event.keyCode === 229
+    )
+      return
+    // A pending hover should not claim Escape from an enclosing popover or dialog.
+    if (tip.hasAttribute('data-visible')) {
+      event.preventDefault()
+      event.stopPropagation()
+    }
+    dismiss()
   }
   function close() {
     cancelExit = undefined
@@ -66,7 +88,7 @@ export function Tooltip(props: TooltipProps) {
   // A sibling takes over immediately, even if this tooltip is still fading out.
   function interrupt() {
     clearTimeout(timer)
-    document.removeEventListener('keydown', escape)
+    tip.ownerDocument.removeEventListener('keydown', escape, true)
     cancelExit?.()
     tip.removeAttribute('data-visible')
     close()
@@ -77,23 +99,28 @@ export function Tooltip(props: TooltipProps) {
   }
   function hide() {
     clearTimeout(timer)
-    document.removeEventListener('keydown', escape)
+    tip.ownerDocument.removeEventListener('keydown', escape, true)
     if (tip.hasAttribute('data-visible')) cancelExit = exitOverlay(tip, close)
   }
   function enter(hover: boolean) {
+    if (props.disabled) return
     clearTimeout(timer)
     if (group && (group.current !== interrupt || cancelExit)) {
       group.current?.()
       group.current = interrupt
     }
-    document.addEventListener('keydown', escape)
+    tip.ownerDocument.addEventListener('keydown', escape, true)
     const instant = group !== null && group.instantUntil > performance.now()
     const resume = tip.hasAttribute('data-visible') || cancelExit
-    if (hover && !instant && !resume) timer = setTimeout(show, delay)
+    const wait = props.openDelay ?? delay
+    if (hover && wait > 0 && !instant && !resume) timer = setTimeout(show, wait)
     else show(instant)
   }
   function show(instant = false) {
-    if (!tip.showPopover || !anchor.getClientRects().length) return
+    if (props.disabled || !tip.showPopover || !anchor.getClientRects().length) {
+      interrupt()
+      return
+    }
     cancelExit?.()
     cancelExit = undefined
     if (group) {
@@ -106,10 +133,17 @@ export function Tooltip(props: TooltipProps) {
     }
     tip.setAttribute('data-visible', '')
   }
-  onSettled(() => () => {
+  function reset() {
     if (group?.current === interrupt) group.instantUntil = 0
     interrupt()
-  })
+  }
+  createEffect(
+    () => props.disabled,
+    (disabled) => {
+      if (disabled) reset()
+    },
+  )
+  onSettled(() => reset)
   return (
     <span
       ref={(el) => {
@@ -123,7 +157,7 @@ export function Tooltip(props: TooltipProps) {
         if (event.pointerType !== 'touch') enter(true)
       }}
       onPointerLeave={() => {
-        if (!anchor.matches(':focus-within')) {
+        if (!anchor.querySelector(':focus-visible')) {
           clearTimeout(timer)
           if (group?.current === interrupt && tip.hasAttribute('data-visible')) {
             group.instantUntil = performance.now() + delay
@@ -143,7 +177,7 @@ export function Tooltip(props: TooltipProps) {
         popover="manual"
         {...stylex.attrs(popover.anchored, styles.tip, props.xstyle)}
       >
-        {props.text}
+        {props.disabled ? '' : props.text}
       </span>
     </span>
   )

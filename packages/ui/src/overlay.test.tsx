@@ -1,7 +1,7 @@
-import { render } from '@solidjs/testing-library'
+import { fireEvent, render } from '@solidjs/testing-library'
 import { createSignal, flush, Show } from 'solid-js'
 import { expect, test, vi } from 'vitest'
-import { Dialog, Menu } from './index'
+import { Dialog, Menu, Popover } from './index'
 import { createOverlay } from './overlay'
 
 test('Closed overlays leave only the menu trigger mounted', () => {
@@ -86,4 +86,47 @@ test('Reopening cancels a pending teardown and restores interaction', async () =
   expect(show).toHaveBeenCalledTimes(2)
   expect(getByText('Content')).toBe(node)
   expect(node.inert).toBe(false)
+})
+
+test('Popover keeps keyboard dismissal local when a child owns Escape', ({ onTestFinished }) => {
+  // jsdom implements :popover-open but has no visual top layer.
+  if (!('showPopover' in HTMLDivElement.prototype)) {
+    Object.defineProperty(HTMLDivElement.prototype, 'showPopover', {
+      configurable: true,
+      value(this: HTMLDivElement) {
+        this.removeAttribute('popover')
+      },
+    })
+    onTestFinished(() => {
+      Reflect.deleteProperty(HTMLDivElement.prototype, 'showPopover')
+    })
+  }
+  const { container, unmount } = render(() => (
+    <Popover label="Edit item">
+      <button disabled data-initial-focus>
+        Unavailable
+      </button>
+      <input onKeyDown={(event) => event.preventDefault()} />
+    </Popover>
+  ))
+  onTestFinished(unmount)
+  const trigger = container.querySelector('button')!
+  fireEvent.click(trigger)
+  flush()
+  const panel = container.querySelector('[role=dialog]')!
+  expect(panel).toHaveFocus()
+  fireEvent.keyDown(panel, { key: 'Escape', isComposing: true })
+  flush()
+  expect(panel).toHaveFocus()
+  const input = container.querySelector('input')!
+  input.focus()
+  fireEvent.keyDown(input, { key: 'Escape' })
+  flush()
+  expect(input).toHaveFocus()
+  expect(trigger).toHaveAttribute('aria-expanded', 'true')
+  trigger.focus()
+  fireEvent.keyDown(trigger, { key: 'Escape' })
+  flush()
+  expect(trigger).toHaveFocus()
+  expect(trigger).toHaveAttribute('aria-expanded', 'false')
 })

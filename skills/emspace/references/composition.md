@@ -11,6 +11,9 @@
 | 输入关键词以查找一个已有值       | Combobox。将键入的查询与已提交的值区分开。                                    |
 | 搜索并保留多个值                 | MultiSelect。传唯一值数组，展示标签。有限额时用 maxSelected，已选项仍可删除。 |
 | 多个独立选项一目了然，随表单确认 | Checkbox。立即改变设置时考虑 Switch。两者都需要关联文字标签。                 |
+| 在几个短选项中选择一个值         | SegmentedControl。需要换行或逐项说明时选 Radio。                              |
+| 自行输入一组关键词               | TagInput。支持批量粘贴与去重，固定选项用 MultiSelect。                        |
+| 日期或起止范围                   | DatePicker 选一天，DateRangePicker 选起止日期。用 YYYY-MM-DD 保留当地日历日。   |
 | 切换同一上下文的内容面板         | Tabs。改变表单值时优先用表单控件。                                            |
 
 ## 让字段在窄屏仍然完整
@@ -21,6 +24,6 @@ Field 负责标签、说明、错误和状态绑定。把回调给出的属性�
 
 ## 行动层级
 
-按当前任务选出最需要推进的动作。跳转页面用带 href 的 ButtonLink，提交或改变状态用 Button。两者都支持 block 占满容器。Button 默认 primary，替代动作可用 secondary 或 outline，重复出现的行操作或工具栏可用 ghost。多个次要命令可以收进 Menu。高频且易辨认的操作才考虑 IconButton，提供 label。相邻 Tooltip 用 TooltipGroup 共享首次悬停延迟。
+按当前任务选出最需要推进的动作。正文跳转用 TextLink，按钮式跳转用 ButtonLink，提交或改变状态用 Button。两者都支持 block 占满容器。Button 默认 primary，替代动作可用 secondary 或 outline，重复出现的行操作或工具栏可用 ghost。多个次要命令可以收进 Menu。高频且易辨认的操作才考虑 IconButton，提供 label。相邻 Tooltip 用 TooltipGroup 共享首次悬停延迟。
 
-列表内容需要横向比较时再用 Table。只有几项成组信息时，语义列表常能更好容纳长文本。状态可用 Badge 辅助扫读，保留能独立传达含义的文字。Badge 与标题靠行首对齐时用 align="text"，ghost 操作用 opticallyAlign="start"，给伸出的内边距留空间。
+没有匹配项时用 EmptyMessage 说明原因，提供清空筛选等操作。列表内容需要横向比较时再用 Table。只有几项成组信息时，语义列表常能更好容纳长文本。状态可用 Badge 辅助扫读，保留能独立传达含义的文字。Badge 与标题靠行首对齐时用 align="text"，ghost 操作用 opticallyAlign="start"，给伸出的内边距留空间。

@@ -28,28 +28,36 @@ const styles = stylex.create({
       translate: 'calc(0.5 * var(--ui-shift)) 0',
     },
     width: 'max-content',
-    minWidth: 'min(11rem, 100dvw - 1rem)',
-    padding: space.xs,
+    minWidth: 'min(18.75rem, 100dvw - 1rem)',
+    padding: space.icon,
+    scrollPaddingBlock: space.icon,
     borderRadius: radius.md,
     fontFamily: font.family,
     fontSize: font.control,
     textAlign: 'start',
   },
   heading: {
-    paddingInline: space.fieldInset,
+    paddingInline: space.sm,
     paddingBlock: space.sm,
     fontSize: font.xs,
     color: color.muted,
     fontWeight: 550,
   },
-  hint: { marginInlineStart: 'auto', fontFamily: font.mono, fontSize: font.xs, color: color.muted },
+  hint: {
+    marginInlineStart: 'auto',
+    fontFamily: font.mono,
+    fontSize: font.xs,
+    color: color.muted,
+    ':is([data-icon="chevronRight"]):dir(rtl)': { scale: '-1 1' },
+  },
   item: {
     display: 'flex',
     justifyContent: 'start',
     overflowWrap: 'anywhere',
     textAlign: 'start',
-    paddingInline: space.fieldInset,
-    fontWeight: 450,
+    paddingInline: space.sm,
+    borderRadius: `max(0px, ${radius.md} - ${space.icon})`,
+    fontWeight: 400,
     outlineOffset: -2,
     color: { default: color.text, ':is([aria-disabled="true"])': color.muted },
     ':is(:focus,[data-highlighted],[aria-expanded="true"])': { backgroundColor: color.tint },
@@ -91,6 +99,7 @@ function shortcut(e: KeyboardEvent & { currentTarget: HTMLElement }) {
     e.metaKey ||
     e.altKey ||
     e.isComposing ||
+    e.keyCode === 229 ||
     e.defaultPrevented
   )
     return
@@ -122,14 +131,14 @@ function entry(item: MenuItem) {
       <MenuSub>
         <MenuSubTrigger disabled={!available(item)} {...row()}>
           {item.label}
-          <Icon name="chevronRight" size={16} xstyle={styles.hint} />
+          <Icon name={stacked() ? 'chevronDown' : 'chevronRight'} size={16} xstyle={styles.hint} />
         </MenuSubTrigger>
         <MenuSubContent
           side={stacked() ? 'bottom' : undefined}
           align="start"
           onKeyDown={shortcut}
           aria-label={item.label}
-          sideOffset={6}
+          sideOffset={5}
           {...stylex.attrs(popover.surface, popover.popup, styles.panel)}
         >
           <For each={item.items}>{entry}</For>
@@ -160,7 +169,7 @@ function Items(props: MenuProps) {
     <MenuContent
       onKeyDown={shortcut}
       aria-label={props.label}
-      sideOffset={6}
+      sideOffset={5}
       align="start"
       {...stylex.attrs(popover.surface, popover.popup, styles.panel, props.xstyle)}
     >

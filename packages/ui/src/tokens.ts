@@ -23,10 +23,10 @@ export const readingScale = {
 } as const
 
 export const spaceScale = [2, 4, 6, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96, 128] as const
-export const radiusScale = [0, 4, 6, 9, 13, 18, 24, 999] as const
+export const radiusScale = [0, 4, 6, 8, 12, 18, 24, 999] as const
 export const densityScale = {
-  compact: { height: 30, row: 36, padding: 10, body: 13 },
-  default: { height: 36, row: 46, padding: 14, body: 14 },
+  compact: { height: 28, row: 36, padding: 10, body: 13 },
+  default: { height: 32, row: 46, padding: 14, body: 14 },
   comfortable: { height: 44, row: 56, padding: 18, body: 15 },
 } as const
 export const motionScale = {

@@ -63,3 +63,22 @@ test('DatePicker supports inclusive and changing limits and an optional trigger 
   flush()
   expect(submitted()).toBe('2024-03-01')
 })
+
+test('DatePicker separates the numeric caption from its accessible name and clear action', () => {
+  const [value, set] = createSignal('2024-01-31')
+  const { getByRole, queryByRole } = render(() => (
+    <form>
+      <DatePicker clearable label="Due" value={value()} name="due" onValueChange={set} />
+    </form>
+  ))
+  const trigger = getByRole('button', { name: 'Due, January 31, 2024' })
+  expect(trigger).toHaveTextContent('01/31/24')
+  const clear = getByRole('button', { name: 'Clear Due' })
+  expect(trigger).not.toContainElement(clear)
+  clear.click()
+  flush()
+  expect(trigger).toHaveFocus()
+  expect(trigger).toHaveTextContent('Select date')
+  expect(new FormData(trigger.closest('form')!).get('due')).toBe('')
+  expect(queryByRole('button', { name: 'Clear Due' })).toBeNull()
+})

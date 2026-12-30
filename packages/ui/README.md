@@ -2,7 +2,7 @@
 
 A design system for Solid 2. Import `emspace/styles.css` once, then use the same components in the browser and on the server. The alpha API may change.
 
-Emspace 为 Solid 2 提供 38 个组件、设计变量与交互函数。发布包包含客户端和服务端 ESM、TypeScript 声明与预编译 CSS。预览版的 API 仍可能调整。
+Emspace 为 Solid 2 提供 43 个组件、设计变量与交互函数。发布包包含客户端和服务端 ESM、TypeScript 声明与预编译 CSS。预览版的 API 仍可能调整。
 
 ## 安装 · Install
 

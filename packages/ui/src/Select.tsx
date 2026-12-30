@@ -2,22 +2,33 @@ import * as stylex from '@stylexjs/stylex'
 import { omit, onSettled } from 'solid-js'
 import { trackSelectFocus } from './pickerFocus'
 import { control, feedback, field, type UIProps } from './base'
-import { color, space } from './tokens.stylex'
+import { color, font, space } from './tokens.stylex'
+import { selectControl } from './selectControl.stylex'
 
-// Draw the chevron on the select itself so its whole surface remains clickable.
+// Keep the platform picker, including its keyboard and forced-color behavior.
+// Paint two mirrored chevrons without requiring a wrapper around the select.
 const styles = stylex.create({
   dropdown: {
+    maxWidth: '100%',
+    fontSize: font.control,
+    textOverflow: 'ellipsis',
     cursor: { default: 'pointer', ':disabled': 'not-allowed' },
     '@media (forced-colors: none)': {
       appearance: 'none',
       paddingInlineEnd: 'calc(var(--ui-control-padding) + 1.25rem)',
-      backgroundImage: `linear-gradient(45deg, transparent 38%, ${color.muted} 42% 58%, transparent 62%), linear-gradient(-45deg, transparent 38%, ${color.muted} 42% 58%, transparent 62%)`,
+      '--select-slash': `linear-gradient(-45deg, transparent 32%, ${color.muted} 42% 58%, transparent 68%)`,
+      '--select-backslash': `linear-gradient(45deg, transparent 32%, ${color.muted} 42% 58%, transparent 68%)`,
+      backgroundImage:
+        'var(--select-slash), var(--select-backslash), var(--select-backslash), var(--select-slash)',
       backgroundRepeat: 'no-repeat',
-      backgroundSize: '5px 5px',
-      backgroundPosition: {
-        default: `right calc(${space.fieldInset} + 8px) center, right calc(${space.fieldInset} + 3px) center`,
-        ':dir(rtl)': `left calc(${space.fieldInset} + 3px) center, left calc(${space.fieldInset} + 8px) center`,
+      backgroundSize: '0.25rem 0.25rem',
+      // X offsets alternate per stroke. The two pairs straddle the centerline.
+      backgroundPositionX: {
+        default: `calc(100% - ${space.control} - 0.25rem), calc(100% - ${space.control})`,
+        ':dir(rtl)': `${space.control}, calc(${space.control} + 0.25rem)`,
       },
+      backgroundPositionY:
+        'calc(50% - 0.25rem), calc(50% - 0.25rem), calc(50% + 0.25rem), calc(50% + 0.25rem)',
     },
   },
 })
@@ -41,7 +52,7 @@ export function Select(props: SelectProps) {
         feedback.paint,
         field.sizing,
         field.base,
-        !props.multiple && Number(props.size ?? 0) <= 1 && styles.dropdown,
+        !props.multiple && Number(props.size ?? 0) <= 1 && [selectControl.trigger, styles.dropdown],
         props.xstyle,
       )}
     >

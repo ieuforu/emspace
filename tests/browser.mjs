@@ -157,7 +157,7 @@ async function verify(browser) {
   // A cold deep link must load all StyleX styles without first visiting home.
   await page.goto(root + 'ui?component=Button')
   await button('Follow').waitFor()
-  assert.equal((await button('Follow').boundingBox()).height, 36)
+  assert.equal((await button('Follow').boundingBox()).height, 32)
   const follow = button('Follow')
   const pressScale = async (target) =>
     target.evaluate(async (el) => {
@@ -282,7 +282,7 @@ async function verify(browser) {
   await button('Customize').click()
   await button('Reset theme').click()
   await button('Customize').click()
-  assert.equal((await button('Follow').boundingBox()).height, 36)
+  assert.equal((await button('Follow').boundingBox()).height, 32)
   await audit()
   // Start typing before the separate Command module has arrived.
   const searchLibrary = role('combobox', 'Search library')
@@ -324,7 +324,7 @@ async function verify(browser) {
   await page.setViewportSize({ width: 320, height: 680 })
   const directory = role('combobox', 'Choose component')
   const components = await directory.locator('option').allTextContents()
-  assert.equal(components.length, 38)
+  assert.equal(components.length, 43)
   for (const component of components) {
     await directory.selectOption(component)
     await role('heading', component).first().waitFor()
@@ -377,7 +377,7 @@ async function verify(browser) {
       el.removeAttribute('dir')
     }
   })
-  assert.equal(rtlShift, -14)
+  assert.equal(rtlShift, -13)
   await toggle.click()
   assert.equal(await role('switch', 'dark weekly summary').isChecked(), false)
   await button('Save dark preview').click()
@@ -828,7 +828,7 @@ async function verify(browser) {
     }
   }
   await button('Actions').press('ArrowDown')
-  await checkCorners(role('menu', 'Actions'), '[role=menuitem]')
+  await checkCorners(role('menu', 'Actions'), '[role=menuitem]', 6)
   await audit()
   await role('menuitem', 'Use preset').press('ArrowRight')
   await visiblePanel(role('menu', 'Use preset'))
@@ -1025,7 +1025,7 @@ async function verify(browser) {
   await owner.click()
   const list = page.getByRole('listbox')
   await visiblePanel(list)
-  await checkCorners(list, '[role=option]')
+  await checkCorners(list, '[role=option]', 6)
   await audit()
   const bounds = await list.boundingBox()
   const input = await owner.boundingBox()
@@ -1044,7 +1044,13 @@ async function verify(browser) {
   await picker.click()
   const calendar = page.getByRole('dialog', { name: /^Due date,/ })
   await visiblePanel(calendar)
-  await checkCorners(calendar, 'button', 8)
+  assert.deepEqual(
+    await calendar.evaluate((el) => {
+      const style = getComputedStyle(el)
+      return [style.borderTopLeftRadius, style.paddingInlineStart]
+    }),
+    ['12px', '12px'],
+  )
   await audit()
   const day = () => page.evaluate(() => document.activeElement.dataset.date)
   const before = await day()

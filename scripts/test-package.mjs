@@ -125,7 +125,7 @@ async function checkSnippets(browser, dir) {
       await writeFile(join(dir, 'src', name + '.tsx'), source)
       count++
     }
-    assert.equal(count, 38)
+    assert.equal(count, 43)
     pnpm(dir, 'run', 'typecheck')
     console.log(count, 'catalog snippets passed')
     await checkExampleDownloads(page, server.resolvedUrls.local[0], dir)
@@ -197,7 +197,7 @@ async function verify(browser, dir, ssr, dev = false) {
     if (ssr) await checkCommand(page, url, dev)
     else await checkButton(page, url)
     const button = page.locator('main > button')
-    assert.equal((await button.boundingBox()).height, 36, 'Missing component or theme CSS')
+    assert.equal((await button.boundingBox()).height, 32, 'Missing component or theme CSS')
     assert.deepEqual(errors, [])
     console.log(
       ssr ? 'Solid SSR + hydration + Command' : 'Vite client + Button',

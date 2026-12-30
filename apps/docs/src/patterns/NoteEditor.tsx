@@ -73,7 +73,7 @@ const styles = stylex.create({
     borderRadius: 'var(--ui-radius-xs)',
   },
   status: {
-    minHeight: 'max(1.625rem, var(--ui-control-height) - 0.375rem)',
+    minHeight: 'max(1.5rem, var(--ui-control-height) - 0.25rem)',
     display: 'flex',
     alignItems: 'center',
   },

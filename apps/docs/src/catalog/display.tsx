@@ -12,7 +12,7 @@ import {
   typeScale,
   type TypeRole,
 } from 'emspace'
-import { demo, example, flag, sizes } from './spec'
+import { demo, example, flag } from './spec'
 
 const badgeText = {
   success: 'Published',
@@ -92,13 +92,13 @@ export const displays = {
   <Text strong>${label}</Text>
 </div>`)
     },
-    'Use the full name for a standalone avatar. Set decorative beside a visible name. While a photo loads or if it fails, the avatar shows an icon, a compact count or initials. Give counts a full label such as “1,200 more members”. Size sets the diameter in pixels and takes precedence over small.',
+    'Use the full name for a standalone avatar. Set decorative beside a visible name. While a photo loads or if it fails, the avatar shows an icon, a compact count or initials. Give counts a full label such as “1,200 more members”. The default diameter is 28px, or 24px with small. An explicit size in pixels takes precedence.',
   ),
   Badge: demo(
     {
       tone: ['success', 'neutral', 'accent', 'info', 'warning', 'danger'],
       variant: ['soft', 'outline', 'solid'],
-      size: sizes,
+      size: ['sm', 'md', 'lg'],
       marker: ['none', 'dot', 'icon'],
       align: ['box', 'text'],
       pill: false,
@@ -108,7 +108,7 @@ export const displays = {
         class="cat-stack"
         style={{
           'justify-items': 'start',
-          padding: '0.5rem',
+          padding: '0.75rem',
           width: '11rem',
           'box-sizing': 'border-box',
         }}
@@ -128,7 +128,7 @@ export const displays = {
       </div>
     ),
     (p) =>
-      example(`<div style={{ display: "grid", "justify-items": "start", gap: "8px", padding: "0.5rem",
+      example(`<div style={{ display: "grid", "justify-items": "start", gap: "8px", padding: "0.75rem",
   width: "min(100%, 11rem)", "box-sizing": "border-box" }}>
   <Text strong>Coastal light</Text>
   <Badge tone="${p.tone}" variant="${p.variant}" size="${p.size}" align="${p.align}"${flag('pill', p.pill)}${flag('dot', p.marker === 'dot')}>

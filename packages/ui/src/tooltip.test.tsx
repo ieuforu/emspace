@@ -1,21 +1,23 @@
-import { fireEvent, render } from '@solidjs/testing-library'
+import { cleanup, fireEvent, render } from '@solidjs/testing-library'
 import { afterEach, expect, test, vi } from 'vitest'
-import { Tooltip, TooltipGroup } from './index'
+import { createSignal, flush } from 'solid-js'
+import { Tooltip, TooltipGroup } from './Tooltip'
 
-function Item(props: { name: string }) {
+function Item(props: { name: string; disabled?: boolean; openDelay?: number }) {
   return (
-    <Tooltip text={props.name}>
+    <Tooltip text={props.name} disabled={props.disabled} openDelay={props.openDelay}>
       {(id) => <button aria-describedby={id}>{props.name}</button>}
     </Tooltip>
   )
 }
 
-function setup() {
+function setup(openDelay?: number) {
+  const [disabled, setDisabled] = createSignal(false)
   vi.useFakeTimers()
   const { container, unmount } = render(() => (
     <>
       <TooltipGroup>
-        <Item name="Bold" />
+        <Item name="Bold" disabled={disabled()} openDelay={openDelay} />
         <Item name="Italic" />
       </TooltipGroup>
       <TooltipGroup>
@@ -37,10 +39,11 @@ function setup() {
     })
     return { button, anchor, tip, open: () => open }
   })
-  return { container, unmount, items }
+  return { container, unmount, items, setDisabled }
 }
 
 afterEach(() => {
+  cleanup()
   vi.useRealTimers()
 })
 
@@ -131,4 +134,53 @@ test('Touch skips hover, keyboard focus wins over pending hover, and Escape rese
   unmount()
   vi.advanceTimersByTime(310)
   expect(a.open()).toBe(false)
+})
+
+test('A delay override only affects hover. Disabling cancels a pending or visible tip', () => {
+  const {
+    items: [a],
+    setDisabled,
+  } = setup(150)
+  fireEvent.pointerEnter(a.anchor)
+  vi.advanceTimersByTime(149)
+  expect(a.open()).toBe(false)
+  setDisabled(true)
+  flush()
+  vi.advanceTimersByTime(300)
+  expect(a.open()).toBe(false)
+  fireEvent.pointerEnter(a.anchor)
+  vi.advanceTimersByTime(300)
+  expect(a.open()).toBe(false)
+  setDisabled(false)
+  flush()
+  fireEvent.pointerEnter(a.anchor)
+  vi.advanceTimersByTime(150)
+  expect(a.open()).toBe(true)
+  setDisabled(true)
+  flush()
+  expect(a.open()).toBe(false)
+  expect(a.tip).toHaveTextContent('')
+  setDisabled(false)
+  flush()
+  a.button.focus()
+  expect(a.open()).toBe(true)
+})
+
+test('Only a visible tooltip consumes Escape before a parent popup, outside composition', () => {
+  const {
+    items: [a],
+    container,
+  } = setup(0)
+  const outer = vi.fn()
+  container.addEventListener('keydown', outer)
+  fireEvent.pointerEnter(a.anchor)
+  expect(a.open()).toBe(true)
+  fireEvent.keyDown(a.button, { key: 'Escape', isComposing: true })
+  expect(a.open()).toBe(true)
+  outer.mockClear()
+  fireEvent.keyDown(a.button, { key: 'Escape' })
+  expect(a.open()).toBe(false)
+  expect(outer).not.toHaveBeenCalled()
+  fireEvent.keyDown(a.button, { key: 'Escape' })
+  expect(outer).toHaveBeenCalledOnce()
 })

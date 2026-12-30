@@ -61,7 +61,7 @@ export async function checkCraft(page) {
     })
   const notice = await alertGeometry()
   assert.equal(notice.top, adjusted.top)
-  assert.equal(notice.width, 18)
+  assert.equal(notice.width, 20)
   await toggle('Adjust alert icon')
   assert.deepEqual(await alertGeometry(), { ...notice, top: original.top })
   await toggle('Circle guides')
@@ -313,7 +313,7 @@ export async function checkCraft(page) {
   await spring.press('Space')
   assert.equal(
     await spring.evaluate((el) => parseFloat(getComputedStyle(el, '::before').translate)),
-    14,
+    13,
   )
   await page.emulateMedia({ reducedMotion: 'no-preference' })
 }
@@ -341,9 +341,9 @@ export async function checkControlSurfaces(page) {
       delete node.dataset.radius
       return sizes
     }, preset)
-  assert.deepEqual(await radii('default'), [12, 12, 999, 999])
+  assert.deepEqual(await radii('default'), [8, 999, 999, 999])
   assert.deepEqual(await radii('sharp'), [2, 2, 2, 2])
-  assert.deepEqual(await radii('round'), [20, 20, 999, 999])
+  assert.deepEqual(await radii('round'), [20, 999, 999, 999])
   assert.deepEqual(await geometry(), before)
   const saveColors = () =>
     save.evaluate((el) => {

@@ -37,17 +37,16 @@ export async function checkSdk(page, name, audit, visiblePanel) {
     try {
       await trigger.click()
       await visiblePanel(calendar)
-      assert.equal(await calendar.evaluate((el) => el.offsetWidth), 304, 'Calendar first open')
+      assert.equal(await calendar.evaluate((el) => el.offsetWidth), 234, 'Calendar first open')
     } finally {
       styles.resolve()
     }
     await stage.locator('[data-date="2024-01-31"]:focus').waitFor()
-    assert.equal(await calendar.getByRole('gridcell').count(), 42)
-    assert.equal(
-      await calendar.getByRole('gridcell').first().getAttribute('data-date'),
-      '2023-12-31',
-    )
-    assert.equal(await calendar.getByRole('gridcell').first().getAttribute('aria-disabled'), 'true')
+    const dates = calendar.locator('[data-date]')
+    assert.equal(await dates.count(), 31)
+    assert.equal(await dates.first().getAttribute('data-date'), '2024-01-01')
+    assert.ok(await dates.first().isEnabled())
+    assert.equal(await calendar.locator('[data-date="2023-12-31"]').count(), 0)
     assert.equal(await role('button', 'Today').isDisabled(), true)
     await key('PageDown')
     await stage.locator('[data-date="2024-02-29"]:focus').waitFor()

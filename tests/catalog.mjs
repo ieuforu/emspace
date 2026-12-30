@@ -81,7 +81,7 @@ export async function checkCatalog(page, name, visiblePanel) {
     await toggle('Disabled')
     await toggle('External')
     await settings.getByRole('combobox', { name: 'Size' }).selectOption('lg')
-    assert.equal((await link.locator('svg').boundingBox()).width, 20)
+    assert.equal((await link.locator('svg').boundingBox()).width, 18)
     await toggle('Block')
     assert.ok((await link.boundingBox()).width > before.width)
     await link.press('Enter')
@@ -117,6 +117,12 @@ export async function checkCatalog(page, name, visiblePanel) {
     await focused(field)
     const text = name === 'Textarea' ? '设计\nNotes' : 'draft'
     await field.fill(text)
+    if (name === 'Input') {
+      await button('Clear').click()
+      await focused(field)
+      assert.equal(await field.inputValue(), '')
+      await field.fill(text)
+    }
     if (name === 'Field' || name === 'Input') {
       await toggle(name === 'Field' ? 'Error' : 'Invalid')
       assert.equal(await field.getAttribute('aria-invalid'), 'true')
@@ -130,6 +136,78 @@ export async function checkCatalog(page, name, visiblePanel) {
       assert.equal(await field.getAttribute('aria-invalid'), 'false')
     }
     assert.equal(await field.inputValue(), text)
+  }
+  if (name === 'Textarea') {
+    const area = stage.getByRole('textbox')
+    const height = async () => (await area.boundingBox()).height
+    const original = await height()
+    await area.fill('Notes\n'.repeat(7))
+    const full = await height()
+    assert.ok(full > original)
+    await area.fill('Notes\n'.repeat(20))
+    assert.equal(await height(), full)
+    await area.fill('')
+    assert.equal(await height(), original)
+  }
+  if (name === 'TextLink' || name === 'EmptyMessage') {
+    const target = name === 'TextLink' ? 'ButtonLink' : 'Table'
+    const link = stage.getByRole('link')
+    await link.press('Enter')
+    await page.getByRole('heading', { name: target, exact: true }).first().waitFor()
+    await page.goBack()
+    await link.waitFor()
+  }
+  if (name === 'SegmentedControl') {
+    const week = role('radio', 'Week')
+    const month = role('radio', 'Month')
+    await week.press('ArrowRight')
+    await focused(month)
+    assert.equal(await month.getAttribute('aria-checked'), 'true')
+    assert.equal(await stage.locator('input[name=scale]').inputValue(), 'month')
+    await toggle('Disabled')
+    assert.ok(await month.isDisabled())
+  }
+  if (name === 'TagInput') {
+    const tags = role('textbox', 'Keywords')
+    const values = () =>
+      stage.locator('input[name=keywords]').evaluateAll((nodes) => nodes.map((el) => el.value))
+    await tags.fill('设计')
+    await tags.press('Enter')
+    await tags.fill('Research')
+    await tags.press('Enter')
+    assert.deepEqual(await values(), ['Design', 'Research', '设计'])
+    await tags.press('Backspace')
+    await focused(button('Remove 设计'))
+    await key('Delete')
+    await focused(tags)
+    assert.deepEqual(await values(), ['Design', 'Research'])
+  }
+  if (name === 'DateRangePicker') {
+    const trigger = stage.getByRole('button', { name: /^Report period,/ })
+    const period = () =>
+      stage.locator('input[name=period]').evaluateAll((nodes) => nodes.map((el) => el.value))
+    const dialog = stage.getByRole('dialog')
+    const day = (date) => dialog.locator('[data-date="' + date + '"]')
+    await trigger.click()
+    await visiblePanel(dialog)
+    await day('2024-02-29').click()
+    assert.deepEqual(await period(), ['2024-02-26', '2024-03-03'])
+    await key('Escape')
+    await closed()
+    await focused(trigger)
+    await trigger.press('Enter')
+    await day('2024-02-29').click()
+    await day('2024-02-23').click()
+    await closed()
+    assert.deepEqual(await period(), ['2024-02-23', '2024-02-29'])
+    await trigger.click()
+    await button('February').click()
+    await closed()
+    assert.deepEqual(await period(), ['2024-02-01', '2024-02-29'])
+    await trigger.click()
+    await button('Clear').click()
+    await closed()
+    assert.deepEqual(await period(), ['', ''])
   }
   if (name === 'Checkbox' || name === 'Switch') {
     const target = stage.locator('input')
@@ -264,7 +342,7 @@ export async function checkCatalog(page, name, visiblePanel) {
     await content.selectOption('icon')
     const star = stage.locator('[data-icon=star]')
     await star.waitFor()
-    assert.ok(Math.abs((await star.boundingBox()).width - 22) < 1)
+    assert.ok(Math.abs((await star.boundingBox()).width - 28) < 1)
     await content.selectOption('count')
     await stage.getByText('+1k', { exact: true }).waitFor()
   }
@@ -274,19 +352,19 @@ export async function checkCatalog(page, name, visiblePanel) {
     const start = () => badge.evaluate((el) => getComputedStyle(el).marginInlineStart)
     assert.equal(await start(), '0px')
     await settings.getByRole('combobox', { name: 'Align' }).selectOption('text')
-    assert.equal(await start(), '-8px')
+    assert.equal(await start(), '-5px')
     assert.equal(await badge.getAttribute('align'), null)
     await toggle('Pill')
     await settings.getByRole('combobox', { name: 'Marker' }).selectOption('icon')
-    for (const [size, height, icon] of [
-      ['sm', 16, 12],
-      ['md', 20, 14],
-      ['lg', 24, 16],
+    for (const [size, height, icon, inset] of [
+      ['sm', 20, 12, 6.5],
+      ['md', 22, 16, 8],
+      ['lg', 24, 16, 10.5],
     ]) {
       await settings.getByRole('combobox', { name: 'Size' }).selectOption(size)
       assert.equal((await badge.boundingBox()).height, height)
       assert.equal((await badge.locator('svg').boundingBox()).width, icon)
-      assert.equal(await start(), '-' + height / 2 + 'px')
+      assert.equal(await start(), '-' + inset + 'px')
     }
   }
   if (name === 'Alert') {
@@ -295,7 +373,7 @@ export async function checkCatalog(page, name, visiblePanel) {
     const alert = stage.getByRole('alert')
     await alert.getByText('Upload failed').waitFor()
     await settings.getByRole('combobox', { name: 'Variant' }).selectOption('outline')
-    await alert.locator('[data-icon=danger]').waitFor()
+    await alert.locator('[data-icon=warning]').waitFor()
     await toggle('Indicator')
     await alert.locator('svg').waitFor({ state: 'detached' })
     await settings.getByRole('combobox', { name: 'Actions placement' }).selectOption('bottom')

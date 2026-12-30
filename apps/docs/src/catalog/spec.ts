@@ -61,7 +61,7 @@ export function flag(name: string, on: boolean) {
 export function example(jsx: string, setup = '') {
   const names = Array.from(new Set(Array.from(jsx.matchAll(/<([A-Z]\w*)\b/g), (m) => m[1])))
   if (setup.includes('createToaster(')) names.push('createToaster')
-  const helpers = setup.includes('createSignal(') ? ['createSignal'] : []
+  const helpers = /\bcreateSignal[<(]/.test(setup) ? ['createSignal'] : []
   if (names.includes('For')) helpers.push('For')
   const solid = helpers.length ? `import { ${helpers.join(', ')} } from 'solid-js'\n` : ''
   const indent = (text: string, n: number) => text.replace(/^./gm, (s) => ' '.repeat(n) + s)

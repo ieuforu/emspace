@@ -7,25 +7,31 @@ import { color, font, radius, space } from './tokens.stylex'
 
 const styles = stylex.create({
   box: {
+    boxSizing: 'border-box',
+    width: '100%',
     minWidth: 0,
     boxShadow: 'inset 0 0 0 1px color-mix(in oklab, currentColor 10%, transparent)',
-    padding: space.md,
+    padding: space.lg,
     borderRadius: radius.md,
     overflowWrap: 'anywhere',
     '@media (forced-colors: active)': { outline: '1px solid CanvasText' },
   },
-  neutral: { color: color.text, backgroundColor: color.surface },
-  info: { color: color.info, backgroundColor: color.infoTint },
-  warning: { color: color.warning, backgroundColor: color.warningTint },
-  success: { color: color.success, backgroundColor: color.successTint },
-  danger: { color: color.danger, backgroundColor: color.dangerTint },
+  neutral: { color: color.text, backgroundColor: color.surface, '--alert-edge': color.line },
+  info: { color: color.info, backgroundColor: color.infoTint, '--alert-edge': '#0169cc' },
+  warning: { color: color.warning, backgroundColor: color.warningTint, '--alert-edge': '#e25507' },
+  success: {
+    color: color.success,
+    backgroundColor: color.successTint,
+    '--alert-edge': 'light-dark(#00a240, #008635)',
+  },
+  danger: { color: color.danger, backgroundColor: color.dangerTint, '--alert-edge': '#e02e2a' },
   outline: {
     backgroundColor: 'transparent',
-    boxShadow: 'inset 0 0 0 1px color-mix(in oklab, currentColor 25%, transparent)',
+    boxShadow: 'inset 0 0 0 1px var(--alert-edge)',
   },
   // Hang the icon outside the text column so wrapped actions line up with the copy.
   inset: {
-    '--alert-inset': `calc(18px + ${space.sm})`,
+    '--alert-inset': space.xxl,
     marginInlineStart: 'var(--alert-inset)',
   },
   indicator: {
@@ -34,33 +40,34 @@ const styles = stylex.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginInlineStart: 'calc(-1 * var(--alert-inset))',
-    width: 18,
-    height: '1lh',
+    width: space.field,
+    height: space.field,
   },
   content: {
     display: 'flex',
     flexWrap: 'wrap',
-    gap: space.md,
+    gap: space.lg,
     alignItems: 'center',
   },
   message: {
     display: 'flex',
-    gap: space.sm,
+    gap: space.md,
+    alignItems: 'center',
     minWidth: 0,
     flexGrow: 1,
     // Leave the last third for actions. Larger groups wrap as a unit.
     flexBasis: 'max(66.67%, 12rem)',
   },
   end: { flexBasis: 0 },
-  bottom: { flexBasis: '100%' },
-  copy: { minWidth: 0 },
+  bottom: { flexBasis: '100%', alignItems: 'flex-start' },
+  copy: { minWidth: 0, textWrap: 'pretty' },
   title: { display: 'block', fontWeight: font.bold },
   description: {
-    color: `color-mix(in oklab, currentColor 65%, ${color.text})`,
     marginBlockStart: space.hair,
     ':empty': { display: 'none' },
   },
   actions: {
+    color: color.text,
     display: 'flex',
     flexWrap: 'wrap',
     alignItems: 'center',
@@ -82,10 +89,17 @@ export type AlertProps = ParentProps<{
   xstyle?: stylex.StyleXStyles
 }>
 
+const icons = {
+  neutral: 'info',
+  info: 'info',
+  success: 'success',
+  warning: 'warning',
+  danger: 'warning',
+} as const
+
 export function Alert(props: AlertProps) {
   const indicator = createMemo(
-    () =>
-      props.indicator ?? <Icon name={props.tone === 'neutral' ? 'info' : (props.tone ?? 'info')} />,
+    () => props.indicator ?? <Icon name={icons[props.tone ?? 'neutral']} size={20} />,
   )
   return (
     <div
@@ -93,8 +107,8 @@ export function Alert(props: AlertProps) {
       {...stylex.attrs(
         typography['body-sm'],
         styles.box,
-        styles[props.tone ?? 'info'],
-        props.variant === 'outline' && styles.outline,
+        styles[props.tone ?? 'neutral'],
+        props.variant !== 'soft' && styles.outline,
         props.xstyle,
       )}
     >

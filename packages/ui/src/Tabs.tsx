@@ -122,13 +122,14 @@ export type TabsProps = {
 
 export function Tabs(props: TabsProps) {
   const id = createUniqueId()
+  const items = createMemo(() => props.items)
 
   const {
     current: active,
     select,
     move,
   } = createSelection<TabItem>({
-    items: () => props.items,
+    items,
     key: (item) => item.value,
     disabled: (item) => !!item.disabled,
     value: () => props.value,
@@ -178,7 +179,7 @@ export function Tabs(props: TabsProps) {
         {...stylex.attrs(styles.list, props.variant === 'compact' ? styles.compactList : null)}
         onKeyDown={navigate}
       >
-        <For each={props.items}>
+        <For each={items()}>
           {(item, i) => (
             <button
               type="button"
@@ -210,7 +211,7 @@ export function Tabs(props: TabsProps) {
           )}
         </For>
       </div>
-      <For each={props.items}>
+      <For each={items()}>
         {(item, i) => (
           <div
             role="tabpanel"

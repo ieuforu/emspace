@@ -62,3 +62,27 @@ test('changing the example input type never reveals a previous password', () => 
   flush()
   expect(getByLabelText('Full name')).toHaveValue('')
 })
+
+test('input clears the live value and never includes user text in copied code', () => {
+  const { getByRole, getByLabelText, container } = render(() => <Specimen name="Input" />)
+  const email = getByLabelText('Email address')
+  fireEvent.input(email, { target: { value: 'private@example.com' } })
+  flush()
+  expect(container.querySelector('.cat-code code')).not.toHaveTextContent('private@example.com')
+  getByRole('button', { name: 'Clear' }).click()
+  flush()
+  expect(email).toHaveValue('')
+  expect(email).toHaveFocus()
+})
+
+test('tag preview updates a single counter and reset restores the documented example', () => {
+  const { getByRole, getAllByText, getByLabelText } = render(() => <Specimen name="TagInput" />)
+  const keywords = getByLabelText('Keywords')
+  fireEvent.input(keywords, { target: { value: 'Color' } })
+  fireEvent.keyDown(keywords, { key: 'Enter' })
+  flush()
+  expect(getAllByText('3 / 5')).toHaveLength(1)
+  getByRole('button', { name: 'Reset' }).click()
+  flush()
+  expect(getAllByText('2 / 5')).toHaveLength(1)
+})

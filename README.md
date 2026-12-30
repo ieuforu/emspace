@@ -1,6 +1,6 @@
 # Emspace · 分寸
 
-基于 Solid 2、StyleX 和原生 HTML 的设计系统，使用 UI SDK 处理部分复杂交互。38 个组件共享键盘、焦点、状态与主题规则。每个产品可以分别选择字体、色彩、密度、圆角和材质。
+基于 Solid 2、StyleX 和原生 HTML 的设计系统，使用 UI SDK 处理部分复杂交互。43 个组件共享键盘、焦点、状态与主题规则。每个产品可以分别选择字体、色彩、密度、圆角和材质。
 
 [![Emspace · 分寸，基于 Solid 2 的设计系统](docs/brand/social.png)](https://ieuforu.github.io/emspace/)
 
@@ -44,7 +44,9 @@ pnpm dev
 
 先在真实组件里验证，再把前后对照留在 [Craft](apps/docs/src/examples/Craft.tsx)。可试用[按压幅度](http://127.0.0.1:3000/craft#cr-press)、[加载状态](http://127.0.0.1:3000/craft#cr-loading)、[混排换行](http://127.0.0.1:3000/craft#cr-type)和[拖动吸附](http://127.0.0.1:3000/craft#cr-drag)。例如在 [Menu direction](http://127.0.0.1:3000/craft#cr-menu) 打开 Magnify motion，分别从两边的 Move to 打开 Projects，观察子菜单从哪一侧移入。
 
-可以直接试用 [日期选择](http://127.0.0.1:3000/ui?component=DatePicker)、[多级菜单](http://127.0.0.1:3000/ui?component=Menu)、[右键菜单](http://127.0.0.1:3000/ui?component=ContextMenu)、[搜索多选](http://127.0.0.1:3000/ui?component=MultiSelect)、[自适应分栏](http://127.0.0.1:3000/ui?component=Resizable) 和 [标签页](http://127.0.0.1:3000/ui?component=Tabs)。把日期的 Period 切到 Q1 2024，打开日历后按 PageDown，可以检查从 1 月 31 日到闰日的焦点移动。在 Tabs 打开 Disable shared，按左右方向键可跳过禁用项。
+正文渲染可参阅 [按需接入 Markdown](docs/markdown.md)。
+
+可以直接试用 [日期范围](http://127.0.0.1:3000/ui?component=DateRangePicker)、[标签输入](http://127.0.0.1:3000/ui?component=TagInput)、[日期选择](http://127.0.0.1:3000/ui?component=DatePicker)、[多级菜单](http://127.0.0.1:3000/ui?component=Menu)、[右键菜单](http://127.0.0.1:3000/ui?component=ContextMenu)、[搜索多选](http://127.0.0.1:3000/ui?component=MultiSelect)、[自适应分栏](http://127.0.0.1:3000/ui?component=Resizable) 和 [标签页](http://127.0.0.1:3000/ui?component=Tabs)。把日期的 Period 切到 Q1 2024，打开日历后按 PageDown，可以检查从 1 月 31 日到闰日的焦点移动。在 Tabs 打开 Disable shared，按左右方向键可跳过禁用项。
 
 首页与文档页的 **Customize** 共用预览偏好。用 **Copy theme** 复制包含主题属性的 JSX 容器，用 **Reset** 恢复默认风格并保留当前明暗模式。产品示例单独定义其视觉风格，切换预览偏好不会把所有产品改成同一种样式。
 
@@ -130,7 +132,7 @@ pnpm test:package
 
 `pnpm test:package` 打出真实安装包，在仓库外的临时目录分别安装到 [Vite 客户端项目](examples/vite-solid) 和 [SSR 项目](examples/solid-start)，检查类型、开发与生产构建、样式、交互以及服务端渲染后的客户端接管。还会从文档站读取全部组件的默认代码示例，用安装包内的声明逐一检查类型。测试还会校验笔记源码包，并下载、解压和运行四个产品示例。
 
-`pnpm test:browser` 会构建静态站点并在本地临时端口运行，覆盖中英文试排、200% 根字号下的窄屏布局、数字排序、动画反向和轨道边界、笔记编辑、主题对比、直达子页面时的样式、目录导航、主题保存和导出、剪贴板不可用时的手动复制、键盘、减弱动效、窄屏和项目增删改查。38 个组件的默认示例、主要页面和关键浮层都会执行 axe 检查。WebKit 还会模拟触屏点按和页面可见性切换，验证多选、菜单及通知计时。自动化结果无法覆盖实际读屏体验。
+`pnpm test:browser` 会构建静态站点并在本地临时端口运行，覆盖中英文试排、200% 根字号下的窄屏布局、数字排序、动画反向和轨道边界、笔记编辑、主题对比、直达子页面时的样式、目录导航、主题保存和导出、剪贴板不可用时的手动复制、键盘、减弱动效、窄屏和项目增删改查。43 个组件的默认示例、主要页面和关键浮层都会执行 axe 检查。WebKit 还会模拟触屏点按和页面可见性切换，验证多选、菜单及通知计时。自动化结果无法覆盖实际读屏体验。
 
 已有开发服务运行在 3000 端口时可执行 `USE_DEV_SERVER=1 node tests/browser.mjs chromium`。`pnpm build` 依次构建组件包和文档站，产物分别位于 `packages/ui/dist` 和 `apps/docs/dist`。执行 `pnpm serve` 预览文档站。
 
