@@ -40,15 +40,13 @@ body {
   position: sticky;
   top: 0;
   z-index: 5;
-  max-height: 100dvh;
-  overflow: auto;
   border-bottom: 1px solid var(--ds-line);
   background: var(--ds-paper);
 }
 .ds-nav {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: clamp(24px, 3vw, 42px);
   height: 72px;
 }
 .ds-brand,
@@ -81,8 +79,10 @@ body {
 .ds-links {
   display: flex;
   align-items: center;
-  gap: 20px;
+  flex: 1;
+  gap: clamp(18px, 2vw, 28px);
 }
+.ds-links button,
 .ds-links a,
 .ds-anchor,
 .ds-text-button,
@@ -92,19 +92,62 @@ body {
   font-weight: 480;
   color: var(--ds-muted);
 }
+.ds-links button,
 .ds-links a {
   padding: 10px 0;
   white-space: nowrap;
 }
+.ds-nav-group {
+  position: relative;
+}
+.ds-nav-group button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  font-family: inherit;
+  line-height: inherit;
+}
+.ds-nav-group button svg {
+  transition: rotate var(--ui-feedback);
+}
+.ds-nav-group button[aria-expanded='true'] svg {
+  rotate: 180deg;
+}
+.ds-nav-panel {
+  display: none;
+  position: absolute;
+  top: calc(100% + 4px);
+  left: -16px;
+  width: max-content;
+  min-width: 158px;
+  max-height: calc(100dvh - var(--ds-nav-height));
+  overflow: auto;
+  padding: 5px;
+  border-radius: 14px;
+  background: var(--ds-panel);
+  box-shadow:
+    0 0 0 1px var(--ds-line),
+    0 8px 24px #00000012;
+}
+[aria-expanded='true'] + .ds-nav-panel {
+  display: grid;
+}
+.ds-nav-panel a {
+  padding: 9px 11px;
+  border-radius: 9px;
+  color: var(--ds-ink);
+}
+.ds-nav-panel a:is(:hover, :focus-visible) {
+  background: var(--ds-soft);
+}
 .ds-resources {
   display: flex;
+  margin-left: auto;
   gap: 16px;
   align-items: center;
-}
-.ds-resources::before {
-  content: '';
-  height: 16px;
-  border-left: 1px solid var(--ds-line);
 }
 .ds-resources span {
   font-size: 12px;
@@ -114,19 +157,16 @@ body {
   align-items: center;
   gap: 7px;
 }
+.ds-links button:is(:hover, [aria-expanded='true']),
 .ds-links a:is(:hover, [aria-current]),
 .ds-anchor:hover,
 .ds-text-button:hover {
   color: var(--ds-ink);
 }
-.ds-links a[aria-current] {
+.ds-links a[aria-current],
+.ds-nav-group:has([aria-current]) button {
+  color: var(--ds-ink);
   font-weight: 580;
-}
-@media (width > 1090px) {
-  .ds-links a[data-parent] {
-    font-weight: 580;
-    color: var(--ds-ink);
-  }
 }
 .ds-nav-actions,
 .ds-inline {
@@ -182,7 +222,6 @@ body {
   background: var(--ds-line);
 }
 .ds-burger,
-.ds-mobile-link,
 .ds-mobile-directory {
   display: none;
 }
@@ -409,6 +448,7 @@ body {
     .ds-mode,
     .ds-burger,
     .ds-search,
+    .ds-links button,
     .ds-color,
     .ds-sculpture,
     .ds-button,
@@ -424,15 +464,7 @@ body {
     outline: none;
   }
 }
-@media (1090px < width <= 1250px) {
-  .ds-nav {
-    gap: clamp(14px, 3vw - 16px, 20px);
-  }
-  .ds-links {
-    gap: clamp(12px, 4vw - 28px, 18px);
-  }
-}
-@media (max-width: 1240px) {
+@media (max-width: 1120px) {
   .ds-search {
     width: 36px;
     height: 36px;
@@ -447,6 +479,8 @@ body {
   .ds-nav-actions {
     gap: 4px;
   }
+}
+@media (max-width: 1240px) {
   .ds-guide {
     grid-template-columns: 158px minmax(0, 1fr);
   }
@@ -454,7 +488,18 @@ body {
     margin-top: 0;
   }
 }
-@media (max-width: 1090px) {
+@media (max-width: 960px) {
+  .ds-top {
+    max-height: 100dvh;
+    overflow: auto;
+  }
+  .ds-nav-group,
+  .ds-nav-group .ds-nav-panel {
+    display: contents;
+  }
+  .ds-nav-group button {
+    display: none;
+  }
   html {
     --ds-nav-height: 63px;
   }
@@ -467,6 +512,7 @@ body {
   .ds-links {
     display: none;
     order: 1;
+    flex: none;
     width: 100%;
     flex-direction: column;
     align-items: stretch;
@@ -475,19 +521,17 @@ body {
   }
   .ds-links a {
     font-size: 16px;
-    padding-block: 11px;
+    padding: 11px 0;
+    border-radius: 0;
+    color: var(--ds-muted);
   }
   .ds-resources {
     border-top: 1px solid var(--ds-line);
-    margin-top: 8px;
+    margin: 8px 0 0;
     padding-top: 8px;
     gap: 24px;
   }
-  .ds-resources::before {
-    display: none;
-  }
   .ds-links[data-open='true'],
-  .ds-mobile-link,
   .ds-burger {
     display: flex;
   }

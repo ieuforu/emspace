@@ -7,17 +7,29 @@ export const exampleLink = (name: string) =>
   paths.examples() + '?example=' + encodeURIComponent(name)
 export const sections = [
   { label: 'Components', value: paths.ui() },
-  { label: 'Tokens', value: paths.tokens() },
-  { label: 'Typography', value: paths.typography() },
-  { label: 'Motion', value: paths.motion() },
+  {
+    label: 'Foundations',
+    id: 'nav-foundations',
+    links: [
+      { label: 'Tokens', value: paths.tokens() },
+      { label: 'Typography', value: paths.typography() },
+      { label: 'Motion', value: paths.motion() },
+    ],
+  },
   { label: 'Craft', value: paths.craft() },
-  { label: 'Patterns', value: paths.patterns() },
-  { label: 'Examples', value: paths.examples() },
+  {
+    label: 'Examples',
+    id: 'nav-examples',
+    links: [
+      { label: 'Product examples', value: paths.examples() },
+      { label: 'Patterns', value: paths.patterns() },
+      { label: 'Projects', value: paths.projects() },
+    ],
+  },
   { label: 'Agents', value: paths.agents() },
 ]
 export const options = [
-  ...sections,
-  { label: 'Projects', value: paths.projects() },
+  ...sections.flatMap((section) => section.links ?? [section]),
   { label: 'All controls', value: paths.playground() },
   ...products.map((item) => ({
     label: item.label,

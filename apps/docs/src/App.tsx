@@ -14,25 +14,37 @@ function Header() {
   const location = useLocation()
   const navigate = useNavigate()
   const [search, setSearch] = createSignal(false)
-  const [mobile, setMobile] = createSignal(false)
+  const [expanded, setExpanded] = createSignal<string>()
+  const mobile = () => expanded() === 'site-nav'
   const dark = () => theme().scheme === 'dark'
+  const close = () => setExpanded(undefined)
+  function toggle(id: string) {
+    setExpanded((prev) => (prev === id ? undefined : id))
+  }
   function find() {
-    setMobile(false)
+    close()
     setSearch(true)
   }
-  let menu!: HTMLButtonElement
-  createEffect(
-    () => location.pathname + location.search,
-    () => {
-      setMobile(false)
-    },
-  )
+  let header!: HTMLElement
+  createEffect(() => location.pathname + location.search, close)
   onSettled(() => {
+    const compact = matchMedia('(max-width: 960px)')
+    function layoutChanged() {
+      // A new trigger can be activated before the media query event arrives.
+      if (expanded() && mobile() !== compact.matches) close()
+    }
+    function dismiss(event: Event) {
+      if (!expanded() || !(event.target instanceof Element)) return
+      const container = mobile()
+        ? header
+        : header.querySelector('.ds-nav-group:has([aria-expanded="true"])')
+      if (!container?.contains(event.target)) close()
+    }
     function key(event: KeyboardEvent) {
       if (event.defaultPrevented || document.querySelector('dialog[open]')) return
-      if (event.key === 'Escape' && mobile()) {
-        setMobile(false)
-        menu.focus()
+      if (event.key === 'Escape' && expanded()) {
+        header.querySelector<HTMLButtonElement>('[aria-expanded="true"]')?.focus()
+        close()
         return
       }
       if (event.key.toLowerCase() === 'k' && (event.metaKey || event.ctrlKey) && !event.altKey) {
@@ -41,17 +53,32 @@ function Header() {
       }
     }
     document.addEventListener('keydown', key)
-    return () => document.removeEventListener('keydown', key)
+    document.addEventListener('pointerdown', dismiss, true)
+    document.addEventListener('focusin', dismiss)
+    compact.addEventListener('change', layoutChanged)
+    return () => {
+      document.removeEventListener('keydown', key)
+      document.removeEventListener('pointerdown', dismiss, true)
+      document.removeEventListener('focusin', dismiss)
+      compact.removeEventListener('change', layoutChanged)
+    }
   })
   // Static hosts can redirect /ui to /ui/ before serving its index.html.
   const pathname = () => location.pathname.replace(/\/$/, '') || '/'
   function current(value: string) {
     return pathname() === value || (value === paths.ui() && pathname() === paths.playground())
   }
+  function navLink(link: { label: string; value: string }) {
+    return (
+      <a href={link.value} aria-current={current(link.value) ? 'page' : undefined} onClick={close}>
+        {link.label}
+      </a>
+    )
+  }
   return (
-    <header class="ds-top" data-ui-page-edge="">
+    <header ref={header} class="ds-top" data-ui-page-edge="">
       <div class="ds-frame ds-nav">
-        <a href={import.meta.env.BASE_URL} class="ds-brand" onClick={() => setMobile(false)}>
+        <a href={import.meta.env.BASE_URL} class="ds-brand" onClick={close}>
           <img
             class="ds-mark"
             src={import.meta.env.BASE_URL + 'brand/emspace.svg'}
@@ -74,24 +101,27 @@ function Header() {
           data-open={mobile() ? 'true' : 'false'}
         >
           <For each={sections}>
-            {(link) => (
-              <a
-                href={link.value}
-                data-parent={
-                  link.value === paths.examples() && pathname() === paths.projects()
-                    ? ''
-                    : undefined
-                }
-                aria-current={current(link.value) ? 'page' : undefined}
-                onClick={() => setMobile(false)}
-              >
-                {link.label}
-              </a>
-            )}
+            {(section) =>
+              section.links ? (
+                <div class="ds-nav-group">
+                  <button
+                    type="button"
+                    aria-expanded={expanded() === section.id ? 'true' : 'false'}
+                    aria-controls={section.id}
+                    onClick={() => toggle(section.id)}
+                  >
+                    {section.label}
+                    <Icon name="chevronDown" size={14} />
+                  </button>
+                  <div class="ds-nav-panel" id={section.id}>
+                    <For each={section.links}>{navLink}</For>
+                  </div>
+                </div>
+              ) : (
+                navLink(section)
+              )
+            }
           </For>
-          <a class="ds-mobile-link" href={paths.projects()} onClick={() => setMobile(false)}>
-            Projects
-          </a>
           <div class="ds-resources">
             <a href="https://github.com/ieuforu/emspace" target="_blank" rel="noopener noreferrer">
               GitHub <span aria-hidden="true">↗</span>
@@ -127,12 +157,19 @@ function Header() {
           </button>
           <button
             type="button"
-            ref={menu}
             class="ds-mode ds-burger"
             aria-label="Navigation"
             aria-expanded={mobile() ? 'true' : 'false'}
             aria-controls="site-nav"
-            onClick={() => setMobile(!mobile())}
+            onClick={(event) => {
+              if (!mobile() && event.detail === 0) {
+                // In compact mode the links precede their trigger in the tab order.
+                requestAnimationFrame(() => {
+                  if (mobile()) header.querySelector<HTMLAnchorElement>('#site-nav a')?.focus()
+                })
+              }
+              toggle('site-nav')
+            }}
           >
             <svg
               width="20"

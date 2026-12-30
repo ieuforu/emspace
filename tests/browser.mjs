@@ -188,9 +188,35 @@ async function verify(browser) {
   await button('Dark mode').click()
   await audit()
   await button('Light mode').click()
-  for (const width of [320, 390, 576, 768, 861, 1024, 1280]) {
+  const foundations = button('Foundations')
+  const focused = (el) => el.evaluate((node) => document.activeElement === node)
+  await foundations.press('Enter')
+  const macWebKit = process.platform === 'darwin' && browser.browserType() === webkit
+  await press(macWebKit ? 'Alt+Tab' : 'Tab')
+  assert.ok(await focused(role('link', 'Tokens')))
+  await press('Escape')
+  assert.ok(await focused(foundations))
+  assert.equal(await foundations.getAttribute('aria-expanded'), 'false')
+  await foundations.click()
+  await button('Examples').click()
+  assert.equal(await foundations.getAttribute('aria-expanded'), 'false')
+  await role('heading', 'Emspace').click()
+  assert.equal(await button('Examples').getAttribute('aria-expanded'), 'false')
+  await foundations.click()
+  for (const width of [320, 390, 576, 768, 861, 960, 961, 1024, 1121, 1280]) {
     await page.setViewportSize({ width, height: 820 })
     await fitsPage()
+    if (width === 320) {
+      await button('Navigation').press('Enter')
+      await page.waitForSelector('#site-nav a:focus')
+      assert.ok(await role('link', 'Typography').isVisible())
+      await press('Escape')
+      assert.ok(await focused(button('Navigation')))
+    }
+    if (width > 960) {
+      assert.ok(await foundations.isVisible())
+      assert.equal(await foundations.getAttribute('aria-expanded'), 'false')
+    }
   }
   await role('link', 'Explore components').click()
   await button('Follow').waitFor()
@@ -297,6 +323,7 @@ async function verify(browser) {
     await fitsPage()
   }
   await page.setViewportSize({ width: 1200, height: 820 })
+  await button('Foundations').click()
   await role('link', 'Tokens').click()
   await role('heading', 'Tokens').waitFor()
   const toggle = role('switch', 'light weekly summary')
@@ -518,6 +545,7 @@ async function verify(browser) {
   await page.evaluate(() =>
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined }),
   )
+  await button('Foundations').click()
   await role('link', 'Tokens').click()
   await button('Copy color.line').click()
   const manual = page.getByLabel('Text to copy')
@@ -525,6 +553,7 @@ async function verify(browser) {
   await press('Escape')
   await closed()
   await page.evaluate(() => Reflect.deleteProperty(navigator, 'clipboard'))
+  await button('Foundations').click()
   await role('link', 'Motion').click()
   await button('Run motion').waitFor()
   await checkMotion(page)
@@ -551,6 +580,7 @@ async function verify(browser) {
   await fitsLargeType()
   await page.setViewportSize({ width: 1200, height: 820 })
   await audit()
+  await button('Examples').click()
   await role('link', 'Patterns').click()
   const noteSearch = role('searchbox', 'Search notes')
   await noteSearch.fill('nonexistent')
@@ -690,7 +720,7 @@ async function verify(browser) {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.setViewportSize({ width: 320, height: 640 })
   await button('Navigation').click()
-  await role('link', 'Examples').click()
+  await role('link', 'Product examples').click()
   await tab('Journal').waitFor()
   await fitsPage()
   await button('Compare themes').click()
