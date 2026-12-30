@@ -5,6 +5,11 @@ export const catalog = [
     description: 'Trigger an action with a clear label and a choice of emphasis.',
   },
   {
+    name: 'ButtonLink',
+    group: 'Actions',
+    description: 'Navigate with a link that looks and feels like a button.',
+  },
+  {
     name: 'IconButton',
     group: 'Actions',
     description: 'Keep a familiar action within reach when space is tight.',

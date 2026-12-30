@@ -125,7 +125,7 @@ async function checkSnippets(browser, dir) {
       await writeFile(join(dir, 'src', name + '.tsx'), source)
       count++
     }
-    assert.equal(count, 36)
+    assert.equal(count, 37)
     pnpm(dir, 'run', 'typecheck')
     console.log(count, 'catalog snippets passed')
     await checkExampleDownloads(page, server.resolvedUrls.local[0], dir)

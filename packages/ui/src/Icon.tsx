@@ -25,6 +25,7 @@ export function Icon(props: IconProps) {
   return (
     <svg
       data-icon={props.name}
+      data-no-autosize={props.size === undefined ? undefined : ''}
       role={props.label ? 'img' : undefined}
       aria-label={props.label}
       aria-hidden={props.label ? undefined : 'true'}
@@ -42,7 +43,10 @@ export function Icon(props: IconProps) {
     </svg>
   )
 }
-export type IconButtonProps = Omit<ButtonProps, 'children' | 'aria-label'> & {
+export type IconButtonProps = Omit<
+  ButtonProps,
+  'children' | 'aria-label' | 'block' | 'opticallyAlign'
+> & {
   icon: IconName
   label: string
 }

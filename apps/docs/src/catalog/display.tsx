@@ -11,7 +11,7 @@ import {
   typeScale,
   type TypeRole,
 } from 'emspace'
-import { demo, example, flag } from './spec'
+import { demo, example, flag, sizes } from './spec'
 
 const badgeText = {
   success: 'Published',
@@ -21,6 +21,14 @@ const badgeText = {
   accent: 'Featured',
   neutral: 'Draft',
 }
+const badgeIcons = {
+  success: 'check',
+  warning: 'warning',
+  danger: 'danger',
+  info: 'info',
+  accent: 'star',
+  neutral: 'edit',
+} as const
 const files = [
   { name: 'Cover.png', size: 428 },
   { name: 'Logo.svg', size: 16 },
@@ -70,7 +78,14 @@ export const displays = {
     'Use the full name for a standalone avatar. Set decorative beside a visible name. While a photo loads or if it fails, the avatar shows an icon, a compact count or initials. Give counts a full label such as “1,200 more members”. Size sets the diameter in pixels and takes precedence over small.',
   ),
   Badge: demo(
-    { tone: ['success', 'neutral', 'accent', 'info', 'warning', 'danger'], align: ['box', 'text'] },
+    {
+      tone: ['success', 'neutral', 'accent', 'info', 'warning', 'danger'],
+      variant: ['soft', 'outline', 'solid'],
+      size: sizes,
+      marker: ['none', 'dot', 'icon'],
+      align: ['box', 'text'],
+      pill: false,
+    },
     (p) => (
       <div
         class="cat-stack"
@@ -82,7 +97,15 @@ export const displays = {
         }}
       >
         <Text strong>Coastal light</Text>
-        <Badge tone={p().tone} align={p().align}>
+        <Badge
+          tone={p().tone}
+          variant={p().variant}
+          size={p().size}
+          align={p().align}
+          pill={p().pill}
+          dot={p().marker === 'dot'}
+        >
+          {p().marker === 'icon' && <Icon name={badgeIcons[p().tone]} />}
           {badgeText[p().tone]}
         </Badge>
       </div>
@@ -91,9 +114,11 @@ export const displays = {
       example(`<div style={{ display: "grid", "justify-items": "start", gap: "8px", padding: "0.5rem",
   width: "min(100%, 11rem)", "box-sizing": "border-box" }}>
   <Text strong>Coastal light</Text>
-  <Badge tone="${p.tone}" align="${p.align}">${badgeText[p.tone]}</Badge>
+  <Badge tone="${p.tone}" variant="${p.variant}" size="${p.size}" align="${p.align}"${flag('pill', p.pill)}${flag('dot', p.marker === 'dot')}>
+    ${p.marker === 'icon' ? `<Icon name="${badgeIcons[p.tone]}" /> ` : ''}${badgeText[p.tone]}
+  </Badge>
 </div>`),
-    'Use a short status that makes sense without color. At the start of a column, align="text" lets the background extend into the gutter. Keep box alignment for badges in a row.',
+    'Use a short status that makes sense without color. A dot or icon can reinforce the label. Omit the icon size to follow the badge. At the start of a column, align="text" lets the background extend into the gutter. Keep box alignment for badges in a row.',
   ),
   Card: demo(
     { tone: ['raised', 'inset'], pad: true },
@@ -227,7 +252,10 @@ export const displays = {
 />`,
         p.empty
           ? 'const files: { name: string; size: number }[] = []'
-          : `const files = [
+          : `const badgeIcons = {
+  success: 'check', warning: 'warning', danger: 'danger', info: 'info', accent: 'star', neutral: 'edit',
+} as const
+const files = [
 ${files.map((row) => `  { name: "${row.name}", size: ${row.size} },`).join('\n')}
 ]`,
       ),

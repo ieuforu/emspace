@@ -21,6 +21,6 @@ Field 负责标签、说明、错误和状态绑定。把回调给出的属性�
 
 ## 行动层级
 
-按当前任务选出最需要推进的动作。Button 默认 primary，替代动作可用 secondary，重复出现的行操作或工具栏可用 ghost。多个次要命令可以收进 Menu。高频且易辨认的操作才考虑 IconButton，提供 label。相邻 Tooltip 用 TooltipGroup 共享首次悬停延迟。
+按当前任务选出最需要推进的动作。跳转页面用带 href 的 ButtonLink，提交或改变状态用 Button。两者都支持 block 占满容器。Button 默认 primary，替代动作可用 secondary 或 outline，重复出现的行操作或工具栏可用 ghost。多个次要命令可以收进 Menu。高频且易辨认的操作才考虑 IconButton，提供 label。相邻 Tooltip 用 TooltipGroup 共享首次悬停延迟。
 
-列表内容需要横向比较时再用 Table。只有几项成组信息时，语义列表常能更好容纳长文本。状态可用 Badge 辅助扫读，保留能独立传达含义的文字。
+列表内容需要横向比较时再用 Table。只有几项成组信息时，语义列表常能更好容纳长文本。状态可用 Badge 辅助扫读，保留能独立传达含义的文字。Badge 与标题靠行首对齐时用 align="text"，ghost 操作用 opticallyAlign="start"，给伸出的内边距留空间。

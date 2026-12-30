@@ -5,7 +5,17 @@ import { paths } from '../router'
 import { componentLink } from '../studio/links'
 import { Sculpture } from '../studio/Sculpture'
 import { Customize, Preview } from '../studio/theme'
-import { Button, Checkbox, createToaster, DatePicker, Icon, Slider, Switch, Toast } from 'emspace'
+import {
+  Button,
+  ButtonLink,
+  Checkbox,
+  createToaster,
+  DatePicker,
+  Icon,
+  Slider,
+  Switch,
+  Toast,
+} from 'emspace'
 import './home.css'
 
 function Gallery() {
@@ -126,12 +136,12 @@ export default function Home() {
             {catalog.length} live components.
           </p>
           <div class="ds-hero-links">
-            <a href={paths.ui()} class="ds-cta">
-              Explore components <Icon name="arrowRight" size={17} />
-            </a>
-            <a href={paths.examples()} class="ds-cta ds-secondary">
+            <ButtonLink href={paths.ui()} size="lg">
+              Explore components <Icon name="arrowRight" />
+            </ButtonLink>
+            <ButtonLink href={paths.examples()} size="lg" tone="outline">
               View examples
-            </a>
+            </ButtonLink>
           </div>
         </div>
         <Sculpture />

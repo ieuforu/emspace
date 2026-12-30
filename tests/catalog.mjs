@@ -67,6 +67,28 @@ export async function checkCatalog(page, name, visiblePanel) {
     await toggle('Disabled')
     assert.ok(await action.isDisabled())
   }
+  if (name === 'ButtonLink') {
+    const link = role('link', 'View badges')
+    const before = await link.boundingBox()
+    await toggle('External')
+    assert.equal(await link.getAttribute('target'), '_blank')
+    assert.equal(await link.getAttribute('rel'), 'noopener noreferrer')
+    await toggle('Disabled')
+    assert.equal(await link.getAttribute('aria-disabled'), 'true')
+    assert.equal(await link.getAttribute('href'), null)
+    assert.deepEqual(await link.boundingBox(), before)
+    await link.evaluate((el) => el.click())
+    await toggle('Disabled')
+    await toggle('External')
+    await settings.getByRole('combobox', { name: 'Size' }).selectOption('lg')
+    assert.equal((await link.locator('svg').boundingBox()).width, 20)
+    await toggle('Block')
+    assert.ok((await link.boundingBox()).width > before.width)
+    await link.press('Enter')
+    await page.getByRole('heading', { name: 'Badge', exact: true }).first().waitFor()
+    await page.goBack()
+    await link.waitFor()
+  }
   if (name === 'Input') {
     const type = settings.getByRole('combobox', { name: 'Type' })
     const ring = () => type.evaluate((el) => getComputedStyle(el).outlineStyle)
@@ -207,6 +229,18 @@ export async function checkCatalog(page, name, visiblePanel) {
     await settings.getByRole('combobox', { name: 'Align' }).selectOption('text')
     assert.equal(await start(), '-8px')
     assert.equal(await badge.getAttribute('align'), null)
+    await toggle('Pill')
+    await settings.getByRole('combobox', { name: 'Marker' }).selectOption('icon')
+    for (const [size, height, icon] of [
+      ['sm', 16, 12],
+      ['md', 20, 14],
+      ['lg', 24, 16],
+    ]) {
+      await settings.getByRole('combobox', { name: 'Size' }).selectOption(size)
+      assert.equal((await badge.boundingBox()).height, height)
+      assert.equal((await badge.locator('svg').boundingBox()).width, icon)
+      assert.equal(await start(), '-' + height / 2 + 'px')
+    }
   }
   if (name === 'Alert') {
     await settings.getByRole('combobox', { name: 'Tone' }).selectOption('danger')

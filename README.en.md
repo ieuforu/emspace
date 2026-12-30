@@ -1,6 +1,6 @@
 # Emspace · 分寸
 
-A design system for Solid 2 with 36 components, typography tools and live themes. Try the same interface with different typefaces, spacing and colors. Compare a journal, an audio player, a dashboard, a shop and a project workspace.
+A design system for Solid 2 with 37 components, typography tools and live themes. Try the same interface with different typefaces, spacing and colors. Compare a journal, an audio player, a dashboard, a shop and a project workspace.
 
 [Live studio](https://ieuforu.github.io/emspace/) · [npm](https://www.npmjs.com/package/emspace) · [中文文档](README.md) · [Release notes](CHANGELOG.md) · [MIT](LICENSE)
 

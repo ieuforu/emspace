@@ -172,6 +172,16 @@
     inset-inline: var(--ui-row-start) var(--ui-row-end);
   }
 
+  /* Scale only icons belonging to this control. Respect an explicit Icon size. */
+  :where([data-ui-badge] > svg:not([data-no-autosize])) {
+    width: var(--badge-icon-size);
+    height: var(--badge-icon-size);
+  }
+  :where(:is([data-ui-button], [data-ui-button-label]) > svg[data-icon]:not([data-no-autosize])) {
+    width: var(--ui-button-icon-size);
+    height: var(--ui-button-icon-size);
+  }
+
   :where([data-ui-avatar-icon] > svg) {
     width: 100%;
     height: 100%;

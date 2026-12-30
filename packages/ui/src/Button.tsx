@@ -1,13 +1,15 @@
+import type { JSX } from '@solidjs/web'
 import * as stylex from '@stylexjs/stylex'
 import { omit } from 'solid-js'
 import { control, type UIProps } from './base'
 import { Spinner } from './Spinner'
-import { color, shadow, motion } from './tokens.stylex'
+import { color, shadow, motion, radius } from './tokens.stylex'
 
 const styles = stylex.create({
   action: {
     position: 'relative',
     isolation: 'isolate',
+    maxWidth: '100%',
     borderRadius: 'var(--ui-action-radius)',
     backgroundColor: 'transparent',
     '--ui-pressed-scale': `calc(1 - (1 - ${motion.scale}) * var(--ui-press-factor, 1))`,
@@ -25,12 +27,18 @@ const styles = stylex.create({
       transitionTimingFunction: `${motion.spring}, ${motion.ease}, ${motion.ease}`,
       transitionDuration: `${motion.move}, ${motion.feedback}, ${motion.feedback}`,
     },
-    ':enabled:active::after': {
+    ':not(:disabled,[aria-disabled="true"]):active::after': {
       transform: 'scale(var(--ui-pressed-scale))',
       transitionDuration: motion.press,
       transitionTimingFunction: motion.ease,
     },
   },
+  block: { width: '100%' },
+  pill: { borderRadius: radius.full },
+  rounded: { borderRadius: radius.sm },
+  start: { marginInlineStart: 'calc(-1 * var(--ui-button-gutter))' },
+  end: { marginInlineEnd: 'calc(-1 * var(--ui-button-gutter))' },
+  disabledLink: { cursor: 'not-allowed', opacity: 0.5 },
   loading: {
     cursor: 'progress',
     '--ui-press-scale': '1',
@@ -53,14 +61,17 @@ const styles = stylex.create({
   secondary: {
     '--ui-button-fill': {
       default: color.panel,
-      '@media (hover: hover)': { ':enabled:hover:not(:active)': color.surface },
-      ':enabled:active': 'var(--ui-button-secondary-active)',
+      '@media (hover: hover)': {
+        ':not(:disabled,[aria-disabled="true"]):hover:not(:active)': color.surface,
+      },
+      ':not(:disabled,[aria-disabled="true"]):active': 'var(--ui-button-secondary-active)',
     },
     color: color.text,
     '::after': { backdropFilter: 'var(--ui-blur)' },
     '--ui-button-shadow': {
       default: 'inset 0 0 0 1px ' + color.stroke + ', ' + shadow.bevel + ', ' + shadow.rest,
-      ':enabled:active': 'inset 0 0 0 1px ' + color.stroke + ', ' + shadow.well,
+      ':not(:disabled,[aria-disabled="true"]):active':
+        'inset 0 0 0 1px ' + color.stroke + ', ' + shadow.well,
     },
   },
   selected: {
@@ -68,14 +79,18 @@ const styles = stylex.create({
     '--ui-button-fill': {
       default: color.tint,
       '@media (hover: hover)': {
-        ':enabled:hover:not(:active)': 'color-mix(in oklab, var(--ui-accent) 6%, var(--ui-tint))',
+        ':not(:disabled,[aria-disabled="true"]):hover:not(:active)':
+          'color-mix(in oklab, var(--ui-accent) 6%, var(--ui-tint))',
       },
-      ':enabled:active': 'color-mix(in oklab, var(--ui-accent) 10%, var(--ui-tint))',
+      ':not(:disabled,[aria-disabled="true"]):active':
+        'color-mix(in oklab, var(--ui-accent) 10%, var(--ui-tint))',
     },
     color: {
       default: color.accent,
-      '@media (hover: hover)': { ':enabled:hover:not(:active)': color.hover },
-      ':enabled:active': color.active,
+      '@media (hover: hover)': {
+        ':not(:disabled,[aria-disabled="true"]):hover:not(:active)': color.hover,
+      },
+      ':not(:disabled,[aria-disabled="true"]):active': color.active,
     },
     '--ui-button-shadow': 'inset 0 0 0 1px ' + color.stroke + ', ' + shadow.well,
   },
@@ -88,26 +103,66 @@ const styles = stylex.create({
       '--ui-button-shadow': 'none',
     },
   },
+  outline: {
+    '--ui-button-shadow': {
+      default: 'inset 0 0 0 1px ' + color.stroke,
+      '@media (hover: hover)': {
+        ':not(:disabled,[aria-disabled="true"]):hover': 'inset 0 0 0 1px ' + color.edge,
+      },
+      ':not(:disabled,[aria-disabled="true"]):active': 'inset 0 0 0 1px ' + color.edge,
+    },
+  },
   ghost: {
     '--ui-button-fill': {
       default: 'transparent',
       // A translucent hover remains visible on inset surfaces, too.
       '@media (hover: hover)': {
-        ':enabled:hover:not(:active)': 'var(--ui-button-ghost-hover)',
+        ':not(:disabled,[aria-disabled="true"]):hover:not(:active)': 'var(--ui-button-ghost-hover)',
       },
-      ':enabled:active': 'var(--ui-button-ghost-active)',
+      ':not(:disabled,[aria-disabled="true"]):active': 'var(--ui-button-ghost-active)',
     },
     color: color.text,
   },
 })
 
-const tones = { primary: control.primary, secondary: styles.secondary, ghost: styles.ghost }
+const tones = {
+  primary: control.primary,
+  secondary: styles.secondary,
+  ghost: styles.ghost,
+  outline: [styles.ghost, styles.outline],
+}
 
-export type ButtonProps = UIProps<'button'> & {
+type ButtonAppearance = {
   tone?: keyof typeof tones
   size?: 'sm' | 'md' | 'lg'
-  /** Keep the label in the layout and prevent repeated activation while an action is pending. */
-  loading?: boolean
+  /** Inherit the theme radius when omitted. */
+  pill?: boolean
+  block?: boolean
+  /** Align the content edge to nearby text. Requires space in the outer gutter. */
+  opticallyAlign?: 'start' | 'end'
+}
+
+export type ButtonProps = UIProps<'button'> &
+  ButtonAppearance & {
+    /** Keep the label in the layout and prevent repeated activation while an action is pending. */
+    loading?: boolean
+  }
+
+export type ButtonLinkProps = Omit<UIProps<'a'>, 'href'> &
+  ButtonAppearance & {
+    href: string
+    /** Open in a new tab unless target is set explicitly. */
+    external?: boolean
+    disabled?: boolean
+  }
+
+function appearance(pill?: boolean, block?: boolean, align?: ButtonAppearance['opticallyAlign']) {
+  return [
+    pill === true && styles.pill,
+    pill === false && styles.rounded,
+    block && styles.block,
+    !block && align && styles[align],
+  ]
 }
 
 // Headless triggers own their DOM refs and events. Give them the same treatment as Button.
@@ -131,11 +186,30 @@ export function buttonAttrs(
   )
 }
 
+// Preserve native activation and Solid's bound handler form while enabled.
+// Loading buttons retain focus, so guard submission here rather than disabling the control.
+function activate<T extends HTMLElement, E extends MouseEvent>(
+  event: Parameters<JSX.EventHandler<T, E>>[0],
+  blocked: boolean | undefined,
+  handler: JSX.EventHandlerUnion<T, E> | undefined,
+) {
+  if (blocked) {
+    event.preventDefault()
+    event.stopPropagation()
+    return
+  }
+  if (typeof handler === 'function') handler(event)
+  else if (handler) handler[0](handler[1], event)
+}
+
 export function Button(props: ButtonProps) {
   const rest = omit(
     props,
     'tone',
     'size',
+    'pill',
+    'block',
+    'opticallyAlign',
     'type',
     'xstyle',
     'children',
@@ -147,24 +221,19 @@ export function Button(props: ButtonProps) {
   return (
     <button
       {...rest}
+      data-ui-button=""
       type={props.type ?? 'button'}
       aria-busy={props.loading ? 'true' : props['aria-busy']}
       aria-disabled={props.loading ? 'true' : props['aria-disabled']}
-      onClick={(event) => {
-        // Keep keyboard focus during the request, including for submit buttons.
-        if (props.loading) {
-          event.preventDefault()
-          event.stopPropagation()
-          return
-        }
-        const click = props.onClick
-        if (typeof click === 'function') click(event)
-        else if (click) click[0](click[1], event)
-      }}
+      onClick={(event) => activate(event, props.loading, props.onClick)}
       {...buttonAttrs(
         props.tone ?? 'primary',
         props.size,
-        [props.loading && styles.loading, props.xstyle],
+        [
+          appearance(props.pill, props.block, props.opticallyAlign),
+          props.loading && styles.loading,
+          props.xstyle,
+        ],
         props['aria-pressed'] === 'true',
       )}
     >
@@ -172,7 +241,10 @@ export function Button(props: ButtonProps) {
         props.children
       ) : (
         <>
-          <span {...stylex.attrs(styles.content, styles.fade, props.loading && styles.hidden)}>
+          <span
+            data-ui-button-label=""
+            {...stylex.attrs(styles.content, styles.fade, props.loading && styles.hidden)}
+          >
             {props.children}
           </span>
           <Spinner
@@ -182,5 +254,59 @@ export function Button(props: ButtonProps) {
         </>
       )}
     </button>
+  )
+}
+
+function linkRel(target: ButtonLinkProps['target'], rel: ButtonLinkProps['rel']) {
+  if (!target || target.toLowerCase() !== '_blank') return rel
+  const tokens = (rel || '')
+    .split(/\s+/)
+    .filter((token) => token && !/^(opener|noopener|noreferrer)$/i.test(token))
+  return [...tokens, 'noopener', 'noreferrer'].join(' ')
+}
+
+export function ButtonLink(props: ButtonLinkProps) {
+  const rest = omit(
+    props,
+    'tone',
+    'size',
+    'pill',
+    'block',
+    'opticallyAlign',
+    'xstyle',
+    'children',
+    'href',
+    'target',
+    'rel',
+    'external',
+    'disabled',
+    'aria-disabled',
+    'role',
+    'tabindex',
+    'onClick',
+    'onAuxClick',
+  )
+  const target = () => props.target ?? (props.external ? '_blank' : undefined)
+  return (
+    <a
+      {...rest}
+      data-ui-button=""
+      data-disabled={props.disabled ? '' : undefined}
+      href={props.disabled ? undefined : props.href}
+      target={props.disabled ? undefined : target()}
+      rel={props.disabled ? undefined : linkRel(target(), props.rel)}
+      tabindex={props.disabled ? undefined : props.tabindex}
+      role={props.disabled ? 'link' : props.role}
+      aria-disabled={props.disabled ? 'true' : props['aria-disabled']}
+      onClick={(event) => activate(event, props.disabled, props.onClick)}
+      onAuxClick={(event) => activate(event, props.disabled, props.onAuxClick)}
+      {...buttonAttrs(props.tone ?? 'primary', props.size, [
+        appearance(props.pill, props.block, props.opticallyAlign),
+        props.disabled && styles.disabledLink,
+        props.xstyle,
+      ])}
+    >
+      {props.children}
+    </a>
   )
 }

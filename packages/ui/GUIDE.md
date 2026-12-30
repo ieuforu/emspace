@@ -12,7 +12,7 @@ pnpm add ./emspace-0.1.0-alpha.1.tgz
 
 宿主提供 `solid-js` 和 `@solidjs/web`（均为 `^2.0.0`）。在 Vite 应用中照常使用 `@solidjs/vite-plugin`，TypeScript 设置 `jsx: "preserve"`、`jsxImportSource: "@solidjs/web"`、`moduleResolution: "bundler"`。使用预构建组件无需配置 StyleX 插件或单独安装 UI SDK。
 
-在 Emspace 仓库根目录运行 `pnpm dev` 后，在 [组件目录](http://localhost:3000/ui) 试用 36 个组件。在 [设计变量](http://localhost:3000/tokens) 试排中英文、比较明暗配色、复制颜色值或导出当前主题。在 [排版](http://localhost:3000/typography) 对照中英文正文、数字列和控件中心线。也可以打开 [动效](http://localhost:3000/motion)、[组合示例](http://localhost:3000/patterns) 和 [项目管理](http://localhost:3000/projects) 检查真实内容、交互和窄屏排版。
+在 Emspace 仓库根目录运行 `pnpm dev` 后，在 [组件目录](http://localhost:3000/ui) 试用 37 个组件。在 [设计变量](http://localhost:3000/tokens) 试排中英文、比较明暗配色、复制颜色值或导出当前主题。在 [排版](http://localhost:3000/typography) 对照中英文正文、数字列和控件中心线。也可以打开 [动效](http://localhost:3000/motion)、[组合示例](http://localhost:3000/patterns) 和 [项目管理](http://localhost:3000/projects) 检查真实内容、交互和窄屏排版。
 
 ## 从主题开始
 
@@ -177,12 +177,15 @@ export function Profile() {
 }
 ```
 
-- `Button` 默认 `type="button"`，提交时显式指定 `submit` 并放在表单内。可选 `primary / secondary / ghost` 和 `sm / md / lg`。默认主题的独立按钮采用胶囊形，输入框圆角为 12px。可在外层用 `--ui-action-radius` 和 `--ui-field-radius` 分别调整。三种尺寸按下时分别缩至 97%、97.5% 和 98%，默认密度下高度都减少约 0.9px。
+- `Button` 默认 `type="button"`，提交时显式指定 `submit` 并放在表单内。可选 `primary / secondary / outline / ghost` 和 `sm / md / lg`。默认主题的独立按钮采用胶囊形，输入框圆角为 12px。可在外层用 `--ui-action-radius` 和 `--ui-field-radius` 分别调整。三种尺寸按下时分别缩至 97%、97.5% 和 98%，默认密度下高度都减少约 0.9px。
+- 跳转到目标地址时用 `<ButtonLink href="/projects">查看项目</ButtonLink>`。它保留原生链接的键盘和菜单行为。传 `external` 默认在新标签页打开，显式 `target` 优先。`_blank` 自动补齐 `noopener noreferrer`。`disabled` 会移除地址和 Tab 停靠点，阻止激活。
+- `Button` 和 `ButtonLink` 默认跟随主题圆角。传 `pill` 使用胶囊形，传 `pill={false}` 使用小圆角。直接放入的 `Icon` 随尺寸缩放，显式 `size` 优先。行首或行尾的 ghost 操作可用 `opticallyAlign="start"` 或 `"end"` 让内边距伸入预留的空白。全宽模式 `block` 优先保持两侧边界。见 [Craft 对齐示例](http://localhost:3000/craft#cr-link)。
 - 请求期间用 `<Button loading={saving()}>保存更改</Button>`。保持原来的文字和图标，组件会在原位淡入加载指示器，保留焦点、可访问名称和布局尺寸，同时设置 `aria-busy` 和 `aria-disabled` 并阻止重复激活。`IconButton` 同样支持 `loading`。请求成功或失败后应清除加载状态，表单有其他提交入口时还需在提交处理函数中防重。
 - `Input` 负责单行输入，标签和错误提示由使用方组合。使用 `aria-invalid="true"` 触发错误样式，用 `aria-describedby` 关联提示。
 - `Card` 默认 `inset`，可选 `raised`。用 `pad` 开启内边距。
 - `Text` 与 `Badge` 渲染为 span，标题、标签等语义由外层 HTML 提供。
-- `Badge` 默认按外框对齐，适合一排标签。放在文字列开头时，用 `align="text"` 让底色向行首伸出，标签文字与上下文对齐。请给这一侧留出至少一个标签内边距，避免裁切。通过 `--ui-badge-padding` 同步调整水平内边距和伸出距离，默认为 0.5rem。可在 [Craft](http://localhost:3000/craft#cr-badge) 对比中英文。
+- `Badge` 提供 `soft`、`outline` 和 `solid` 三种外观。默认字号下，`sm / md / lg` 的单行高度为 16、20、24px，未指定尺寸的图标相应为 12、14、16px。用 `pill` 增加圆角和两侧留白，`dot` 添加装饰性圆点。请始终保留状态文字。
+- `Badge` 默认按外框对齐，适合一排标签。放在文字列开头时，用 `align="text"` 让底色向行首伸出，标签文字与上下文对齐。请给这一侧留出至少一个标签内边距，避免裁切。通过 `--ui-badge-padding` 同步调整水平内边距和伸出距离，中号默认 0.5rem。可在 [Craft](http://localhost:3000/craft#cr-badge) 对比中英文。
 - 原生元素封装保留对应的事件、ref 和可访问性属性。父元素可使用 `data-theme="dark"`。如果项目已配置 StyleX，可以通过 `xstyle` 追加覆盖样式，支持数组与条件样式。
 
 ## 表单

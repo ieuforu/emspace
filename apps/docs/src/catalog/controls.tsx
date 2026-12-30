@@ -1,16 +1,26 @@
 import { createSignal, createUniqueId, For } from 'solid-js'
-import { Accordion, Button, Icon, IconButton, Tabs, Text } from 'emspace'
+import { Accordion, Button, ButtonLink, Icon, IconButton, Tabs, Text } from 'emspace'
 import { demo, example, flag, sizes, tones } from './spec'
 
 export const actions = {
   Button: demo(
-    { tone: tones, size: sizes, icon: true, loading: false, disabled: false },
+    {
+      tone: tones,
+      size: sizes,
+      icon: true,
+      pill: true,
+      block: false,
+      loading: false,
+      disabled: false,
+    },
     (p) => {
       const [following, setFollowing] = createSignal(false)
       return (
         <Button
           tone={p().tone}
           size={p().size}
+          pill={p().pill}
+          block={p().block}
           loading={p().loading}
           disabled={p().disabled}
           aria-pressed={following() ? 'true' : 'false'}
@@ -42,7 +52,7 @@ export const actions = {
       example(
         `<Button
   tone="${p.tone}"
-  size="${p.size}"${flag('loading', p.loading)}${flag('disabled', p.disabled)}
+  size="${p.size}"${p.pill ? ' pill' : ' pill={false}'}${flag('block', p.block)}${flag('loading', p.loading)}${flag('disabled', p.disabled)}
   aria-pressed={following() ? "true" : "false"}
   onClick={() => setFollowing(v => !v)}
 >
@@ -60,11 +70,44 @@ export const actions = {
 </Button>`,
         'const [following, setFollowing] = createSignal(false)',
       ),
-    'Reserve primary for the main action. Use secondary for an alternative, or ghost for a quieter action in a toolbar. Set loading during a request to keep the label width and block repeat clicks. The default type is button. Set type="submit" to send a form.',
+    'Reserve primary for the main action. Choose secondary for an alternative, outline for a bordered action or ghost for a toolbar. Use block to fill the available width. Set loading during a request to keep the label width and block repeat clicks. The default type is button. Set type="submit" to send a form.',
     'Enter or Space activates a focused button.',
   ),
+  ButtonLink: demo(
+    { tone: tones, size: sizes, pill: true, block: false, external: false, disabled: false },
+    (p) => (
+      <ButtonLink
+        href="?component=Badge"
+        tone={p().tone}
+        size={p().size}
+        pill={p().pill}
+        block={p().block}
+        external={p().external}
+        disabled={p().disabled}
+      >
+        View badges
+        <Icon name={p().external ? 'externalLink' : 'arrowRight'} />
+      </ButtonLink>
+    ),
+    (p) =>
+      example(`<ButtonLink
+  href="?component=Badge"
+  tone="${p.tone}"
+  size="${p.size}"${p.pill ? ' pill' : ' pill={false}'}${flag('block', p.block)}${flag('external', p.external)}${flag('disabled', p.disabled)}
+>
+  View badges
+  <Icon name="${p.external ? 'externalLink' : 'arrowRight'}" />
+</ButtonLink>`),
+    'Use ButtonLink for navigation and Button for actions. Set external to open a new tab. A disabled link has no destination and leaves the tab order. For a ghost link aligned with a heading, use opticallyAlign="start" and leave room in the gutter.',
+    'Enter follows the link. Native link shortcuts and the context menu remain available.',
+  ),
   IconButton: demo(
-    { tone: ['secondary', 'ghost', 'primary'], size: sizes, loading: false, disabled: false },
+    {
+      tone: ['secondary', 'ghost', 'outline', 'primary'],
+      size: sizes,
+      loading: false,
+      disabled: false,
+    },
     (p) => {
       const [saved, setSaved] = createSignal(false)
       return (

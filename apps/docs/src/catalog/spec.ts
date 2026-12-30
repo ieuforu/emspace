@@ -50,7 +50,7 @@ export function demo<const C extends Controls>(
 
 export type Demo = ReturnType<typeof demo>
 export type Example = ReturnType<Demo['create']>
-export const tones = ['primary', 'secondary', 'ghost'] as const
+export const tones = ['primary', 'secondary', 'outline', 'ghost'] as const
 export const sizes = ['md', 'sm', 'lg'] as const
 
 export function flag(name: string, on: boolean) {

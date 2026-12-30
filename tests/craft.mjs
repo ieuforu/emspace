@@ -77,6 +77,29 @@ export async function checkCraft(page) {
     assert.deepEqual(widths, Array(6).fill(size))
   }
 
+  const links = page.locator('.cr-link-edge')
+  for (const end of [false, true]) {
+    if (end) await toggle('Align to end')
+    for (const large of [false, true]) {
+      if (large) await toggle('Large link')
+      const offsets = await links.evaluateAll(
+        (items, end) =>
+          items.map((el) => {
+            const edge = (node) => {
+              const range = document.createRange()
+              range.selectNodeContents(node)
+              const rect = range.getBoundingClientRect()
+              return end ? -rect.right : rect.left
+            }
+            return edge(el.querySelector('a')) - edge(el.querySelector('strong'))
+          }),
+        end,
+      )
+      assert.ok(offsets[0] > 0 && Math.abs(offsets[1]) < 0.1, JSON.stringify(offsets))
+    }
+    await toggle('Large link')
+  }
+
   const columns = page.locator('.cr-column')
   async function checkBadges(padding, rtl = false) {
     const geometry = await columns.evaluateAll(

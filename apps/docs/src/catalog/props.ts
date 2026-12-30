@@ -14,7 +14,12 @@ const name = ['name', 'string'] as const
 const placeholder = ['placeholder', 'string'] as const
 const selectValue = ['onValueChange', '(value: string) => void', 'Required'] as const
 const size = ['size', "'sm' | 'md' | 'lg'", "'md'"] as const
-const tone = "'primary' | 'secondary' | 'ghost'"
+const tone = "'primary' | 'secondary' | 'outline' | 'ghost'"
+const buttonLayout = [
+  ['pill', 'boolean', 'Theme'],
+  ['block', 'boolean', 'false'],
+  ['opticallyAlign', "'start' | 'end'"],
+] as const
 const choice = [
   ['checked', 'boolean', 'false'],
   ['onChange', 'Change handler'],
@@ -34,8 +39,17 @@ export const properties = {
   Button: [
     ['tone', tone, "'primary'"],
     size,
+    ...buttonLayout,
     loading,
     ['type', "'button' | 'submit' | 'reset'", "'button'"],
+    disabled,
+  ],
+  ButtonLink: [
+    ['href', 'string', 'Required'],
+    ['tone', tone, "'primary'"],
+    size,
+    ...buttonLayout,
+    ['external', 'boolean', 'false'],
     disabled,
   ],
   IconButton: [
@@ -153,6 +167,10 @@ export const properties = {
     ['decorative', 'boolean', 'false'],
   ],
   Badge: [
+    size,
+    ['variant', "'soft' | 'outline' | 'solid'", "'soft'"],
+    ['pill', 'boolean', 'false'],
+    ['dot', 'boolean', 'false'],
     ['align', "'box' | 'text'", "'box'"],
     ['tone', "'neutral' | 'accent' | 'info' | 'success' | 'warning' | 'danger'", "'neutral'"],
   ],
