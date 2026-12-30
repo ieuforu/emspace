@@ -1,12 +1,36 @@
 import * as stylex from '@stylexjs/stylex'
 import { omit } from 'solid-js'
-import { control, feedback, type UIProps } from './base'
+import { control, type UIProps } from './base'
 import { Spinner } from './Spinner'
 import { color, shadow, motion } from './tokens.stylex'
 
 const styles = stylex.create({
-  action: { borderRadius: 'var(--ui-action-radius)' },
-  progress: { position: 'relative' },
+  action: {
+    position: 'relative',
+    isolation: 'isolate',
+    borderRadius: 'var(--ui-action-radius)',
+    backgroundColor: 'transparent',
+    '--ui-pressed-scale': `calc(1 - (1 - ${motion.scale}) * var(--ui-press-factor, 1))`,
+    // The label, focus outline and hit area stay still. Button rows use ::before for the gap.
+    '::after': {
+      content: '""',
+      position: 'absolute',
+      inset: 0,
+      zIndex: -1,
+      pointerEvents: 'none',
+      borderRadius: 'inherit',
+      backgroundColor: 'var(--ui-button-fill)',
+      boxShadow: 'var(--ui-button-shadow, none)',
+      transitionProperty: 'transform, box-shadow, background-color',
+      transitionTimingFunction: `${motion.spring}, ${motion.ease}, ${motion.ease}`,
+      transitionDuration: `${motion.move}, ${motion.feedback}, ${motion.feedback}`,
+    },
+    ':enabled:active::after': {
+      transform: 'scale(var(--ui-pressed-scale))',
+      transitionDuration: motion.press,
+      transitionTimingFunction: motion.ease,
+    },
+  },
   loading: {
     cursor: 'progress',
     '--ui-press-scale': '1',
@@ -27,40 +51,51 @@ const styles = stylex.create({
   spinner: { position: 'absolute', inset: 0, margin: 'auto', pointerEvents: 'none' },
   idle: { animationPlayState: 'paused', opacity: 0 },
   secondary: {
-    backgroundColor: {
+    '--ui-button-fill': {
       default: color.panel,
-      '@media (hover: hover)': { ':enabled:hover': color.surface },
-      ':enabled:active': color.tint,
+      '@media (hover: hover)': { ':enabled:hover:not(:active)': color.surface },
+      ':enabled:active': 'var(--ui-button-secondary-active)',
     },
     color: color.text,
-    backdropFilter: 'var(--ui-blur)',
-    boxShadow: {
+    '::after': { backdropFilter: 'var(--ui-blur)' },
+    '--ui-button-shadow': {
       default: 'inset 0 0 0 1px ' + color.stroke + ', ' + shadow.bevel + ', ' + shadow.rest,
       ':enabled:active': 'inset 0 0 0 1px ' + color.stroke + ', ' + shadow.well,
     },
   },
   selected: {
-    backgroundColor: color.tint,
-    color: { default: color.accent, '@media (hover: hover)': { ':enabled:hover': color.hover } },
-    boxShadow: 'inset 0 0 0 1px ' + color.stroke + ', ' + shadow.well,
+    // Keep the selection visible throughout hover and press.
+    '--ui-button-fill': {
+      default: color.tint,
+      '@media (hover: hover)': {
+        ':enabled:hover:not(:active)': 'color-mix(in oklab, var(--ui-accent) 6%, var(--ui-tint))',
+      },
+      ':enabled:active': 'color-mix(in oklab, var(--ui-accent) 10%, var(--ui-tint))',
+    },
+    color: {
+      default: color.accent,
+      '@media (hover: hover)': { ':enabled:hover:not(:active)': color.hover },
+      ':enabled:active': color.active,
+    },
+    '--ui-button-shadow': 'inset 0 0 0 1px ' + color.stroke + ', ' + shadow.well,
   },
   pressedContrast: {
     '@media (forced-colors: active)': {
       forcedColorAdjust: 'none',
-      backgroundColor: 'Highlight',
+      '--ui-button-fill': 'Highlight',
       color: 'HighlightText',
       borderColor: 'Highlight',
-      boxShadow: 'none',
+      '--ui-button-shadow': 'none',
     },
   },
   ghost: {
-    backgroundColor: {
+    '--ui-button-fill': {
       default: 'transparent',
       // A translucent hover remains visible on inset surfaces, too.
       '@media (hover: hover)': {
-        ':enabled:hover': 'color-mix(in oklab, var(--ui-text) 6%, transparent)',
+        ':enabled:hover:not(:active)': 'var(--ui-button-ghost-hover)',
       },
-      ':enabled:active': color.tint,
+      ':enabled:active': 'var(--ui-button-ghost-active)',
     },
     color: color.text,
   },
@@ -86,9 +121,8 @@ export function buttonAttrs(
     control.base,
     control.action,
     control.focus,
-    feedback.press,
-    tones[tone],
     styles.action,
+    tones[tone],
     pressed && tone !== 'primary' && styles.selected,
     pressed && styles.pressedContrast,
     size === 'sm' && control.sm,
@@ -130,11 +164,7 @@ export function Button(props: ButtonProps) {
       {...buttonAttrs(
         props.tone ?? 'primary',
         props.size,
-        [
-          props.loading !== undefined && styles.progress,
-          props.loading && styles.loading,
-          props.xstyle,
-        ],
+        [props.loading && styles.loading, props.xstyle],
         props['aria-pressed'] === 'true',
       )}
     >

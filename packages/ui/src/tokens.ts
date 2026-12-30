@@ -38,6 +38,8 @@ export const motionScale = {
   dialog: 240,
   drawer: 300,
 } as const
+
+// The studio exports panel, stroke and scrim separately under surfaces.
 export const colorRoles = {
   page: '--ui-bg',
   surface: '--ui-surface',
@@ -48,6 +50,7 @@ export const colorRoles = {
   muted: '--ui-muted',
   accent: '--ui-accent',
   hover: '--ui-hover',
+  active: '--ui-active',
   onAccent: '--ui-on-accent',
   tint: '--ui-tint',
   info: '--ui-info',

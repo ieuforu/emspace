@@ -22,7 +22,7 @@
     --ui-press-scale: 0.875;
   }
   /* Mirror one real press across all six examples. */
-  .cr-press:is([data-held], :has(button:active)) button {
+  .cr-press:is([data-held], :has(button:active)) button::after {
     transform: scale(var(--ui-pressed-scale));
     transition-duration: var(--ui-press);
     transition-timing-function: ease-out;

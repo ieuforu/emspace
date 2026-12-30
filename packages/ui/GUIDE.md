@@ -70,10 +70,19 @@ const panelStyle = {
 }
 ```
 
-Tokens 页面可复制 CSS 变量、JS 引用或指定明暗模式下的颜色值。导出的 JSON 中，`cssTokens` 保留可直接用于样式的表达式，`palettes` 和 `surfaces` 记录两套实际配色。`resolved` 记录当前圆角、按根字号换算的密度尺寸（`densityPx`）和考虑系统减弱动效设置的时长（`durationMs`）。
+在 `/tokens` 页面可复制 CSS 变量、JS 引用或指定明暗模式下的颜色值。导出的 JSON 中，`cssTokens` 保留可直接用于样式的表达式，`palettes` 和 `surfaces` 记录两套实际配色。`resolved` 记录当前圆角、按根字号换算的密度尺寸（`densityPx`）和考虑系统减弱动效设置的时长（`durationMs`）。
+
+| 用途 | 读取方式 | 示例 |
+| --- | --- | --- |
+| 查找主题变量名 | `colorRoles.active` | `--ui-active` |
+| 在样式里引用颜色 | `cssTokens.color.active` | `var(--ui-active)` |
+| 按当前材质绘制面板 | `cssTokens.color.panel` | `var(--ui-panel)` |
+| 跟随控件密度对齐内容 | `cssTokens.space.fieldInset` | `max(0.5rem, var(--ui-control-padding) - 0.125rem)` |
+
+基础灰阶 `--ui-gray-*` 和透明色 `--ui-alpha-*` 用于构建主题。页面和组件优先使用语义颜色。主操作的背景按默认、悬停、按住依次使用 `accent`、`hover`、`active`，前景使用 `onAccent`。切换按钮用 `aria-pressed` 表达松开后是否继续选中。面板、描边和遮罩分别使用 `cssTokens.color` 下的 `panel`、`stroke`、`scrim`，对应的明暗取值单独导出到 `surfaces`。
 
 - [tokens.ts](src/tokens.ts) 导出 `typeScale`、`readingScale`、`spaceScale`、`radiusScale`、`densityScale`、`motionScale` 和 `colorRoles`，适合展示和导出。尺寸按 16px 根字号换算，字距使用 em，时间使用 ms。组件使用 rem 和相对行高，浏览器调整根字号时可以随之放大。
-- [theme.css](src/theme.css) 提供可继承的主题变量。画布 `--ui-bg`、弱底 `--ui-surface` 和实色层 `--ui-raised` 独立配色。`--ui-panel` 和 `--ui-blur` 用于需要响应材质的表面。主操作使用 `--ui-accent` 和 `--ui-on-accent`。信息、成功、警告和错误使用独立的 OKLCH 配色。要导出解析后的颜色，可读取色块的 `getComputedStyle(el).backgroundColor`。
+- [theme.css](src/theme.css) 提供可继承的主题变量。画布 `--ui-bg`、弱底 `--ui-surface` 和实色层 `--ui-raised` 独立配色。`--ui-panel` 和 `--ui-blur` 用于需要响应材质的表面。信息、成功、警告和错误使用独立的 OKLCH 配色。要导出解析后的颜色，可读取色块的 `getComputedStyle(el).backgroundColor`。
 - [tokens.stylex.ts](src/tokens.stylex.ts) 向 StyleX 提供上述变量的引用，以及间距、圆角、层级和缓动常量。[base.ts](src/base.ts) 将它们组合成 `typography`、`field`、`control`、`choice`、`popover` 和 `feedback`。紧密嵌套的等距边缘按外圆角等于内圆角加内缩量处理。例如菜单使用 `radius.md` 包裹 `radius.sm` 的条目，间隔 `space.xs`。
 - `Text` 的 `variant` 支持 12 档字号，从 `micro` 到 `hero`，另有 `label` 和 `code`。传入时优先于旧的 `size`。界面正文可用 `body-sm`（14/20）、`body`（15/22）或 `body-lg`（16/24），辅助信息可用 `secondary`（13/18）和 `caption`（12/18）。默认字重为 400，强调用 `strong`（600）。标题使用 `heading-sm`（18/26）、`heading`（20/26）或 `title`（24/28），均为 600。标题语义仍由 h1 至 h6 表达。
 - 大标题 `display-sm`、`display` 和 `hero` 默认使用所在区域的 `--ui-font`。在任意祖先设置 `--ui-font-display: var(--ui-font-serif)`，就能单独切换这三档字体，正文、普通标题和控件仍沿用各自的字族。StyleX 中可用 `font.displayFamily`。

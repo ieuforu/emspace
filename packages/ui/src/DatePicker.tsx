@@ -15,10 +15,10 @@ const styles = stylex.create({
     fontVariantNumeric: 'lining-nums tabular-nums',
     '@media (hover: hover)': {
       ':hover:not(:disabled):not([aria-invalid="true"])': {
-        boxShadow: 'inset 0 0 0 1px ' + color.edge + ', ' + shadow.well,
+        '--ui-button-shadow': 'inset 0 0 0 1px ' + color.edge + ', ' + shadow.well,
       },
     },
-    boxShadow: {
+    '--ui-button-shadow': {
       default: 'inset 0 0 0 1px ' + color.stroke + ', ' + shadow.well,
       ':is([aria-invalid="true"])': 'inset 0 0 0 1px ' + color.danger,
     },

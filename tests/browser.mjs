@@ -161,13 +161,20 @@ async function verify(browser) {
   const follow = button('Follow')
   const pressScale = async (target) =>
     target.evaluate(async (el) => {
-      await Promise.allSettled(el.getAnimations().map((animation) => animation.finished))
-      const transform = getComputedStyle(el).transform
+      await Promise.allSettled(
+        el
+          .getAnimations({ subtree: true })
+          .filter((animation) => animation.transitionProperty === 'transform')
+          .map((animation) => animation.finished),
+      )
+      const transform = getComputedStyle(el, '::after').transform
       return transform === 'none' ? 1 : new DOMMatrix(transform).m11
     })
   await follow.hover()
+  const hitArea = await follow.boundingBox()
   await page.mouse.down()
   assert.ok(Math.abs((await pressScale(follow)) - 0.975) < 0.001)
+  assert.deepEqual(await follow.boundingBox(), hitArea)
   await page.mouse.up()
   const following = button('Following')
   assert.equal(await pressScale(following), 1)
@@ -391,7 +398,20 @@ async function verify(browser) {
   assert.equal(tokens.readingScale.cjk.width, 38)
   assert.equal(tokens.readingScale.latin.leading, 1.6)
   assert.equal(tokens.motionScale.move, 200)
-  assert.equal(Object.keys(tokens.colors).length, 20)
+  assert.equal(Object.keys(tokens.colors).length, 21)
+  assert.equal(tokens.cssTokens.color.active, 'var(--ui-active)')
+  assert.notEqual(tokens.colors.active, tokens.colors.hover)
+  const query = role('searchbox', 'Search tokens')
+  await query.fill('Select')
+  await role('combobox', 'Token group').selectOption('space')
+  await button('Copy CSS for space.fieldInset').waitFor()
+  const [filtered] = await Promise.all([
+    page.waitForEvent('download'),
+    button('Export tokens').click(),
+  ])
+  assert.deepEqual(JSON.parse(await readFile(await filtered.path(), 'utf8')), tokens)
+  await button('Clear filters').click()
+  assert.equal(await query.inputValue(), '')
   assert.equal(download.suggestedFilename(), 'emspace-light-jade.json')
   assert.deepEqual(tokens.colors, tokens.palettes.light)
   assert.notEqual(tokens.colors.accent, tokens.palettes.dark.accent)
@@ -474,6 +494,13 @@ async function verify(browser) {
     await button('Copy color.accent').click()
     assert.equal(await page.evaluate(() => window.copied), expected)
   }
+  await query.fill('--ui-active')
+  await button('Copy CSS for color.active').click()
+  assert.equal(await page.evaluate(() => window.copied), 'var(--ui-active)')
+  await query.fill('Select fieldInset')
+  await button('Copy JS for space.fieldInset').click()
+  assert.equal(await page.evaluate(() => window.copied), 'cssTokens.space.fieldInset')
+  await button('Clear filters').click()
   await button('Copy body JSX').click()
   assert.equal(
     await page.evaluate(() => window.copied),
@@ -490,6 +517,19 @@ async function verify(browser) {
     await button('Copy color.accent').locator('code').textContent(),
     tokens.palettes.dark.accent,
   )
+  const iconQuery = role('searchbox', 'Search icons')
+  await iconQuery.fill('external-link')
+  await role('combobox', 'Icon size').selectOption('14')
+  await role('combobox', 'Icon weight').selectOption('bold')
+  await button('Copy externalLink icon').click()
+  assert.equal(
+    await page.evaluate(() => window.copied),
+    '<Icon name="externalLink" size={14} weight="bold" />',
+  )
+  await iconQuery.fill('not-an-icon')
+  await page.getByText('No matching icons').waitFor()
+  await iconQuery.fill('')
+  await role('combobox', 'Icon weight').selectOption('medium')
   await role('combobox', 'Icon size').selectOption('24')
   await button('Copy search icon').click()
   assert.equal(await page.evaluate(() => window.copied), '<Icon name="search" size={24} />')

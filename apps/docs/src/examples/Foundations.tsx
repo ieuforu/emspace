@@ -1,4 +1,4 @@
-import { createEffect, createSignal, For, onSettled } from 'solid-js'
+import { createEffect, createMemo, createSignal, For, onSettled } from 'solid-js'
 import { paths } from '../router'
 import { createClipboard, useStudio } from '../studio/theme'
 import {
@@ -22,39 +22,49 @@ import {
   motionScale,
   type TypeRole,
 } from 'emspace'
+import { TokenIndex } from './TokenIndex'
 import './foundations.css'
 
 const widths = Object.keys(breakpoints) as Breakpoint[]
 const roles = Object.keys(typeScale).reverse() as TypeRole[]
-const pairs = Object.entries(colorRoles)
+const pairs = Object.entries(cssTokens.color)
+const weights = ['regular', 'medium', 'bold'] as const
 const example = '山海之间  Aa 123'
 const formats = ['CSS variable', 'Light value', 'Dark value', 'JS reference']
 const radii = Object.entries(cssTokens.radius)
 const spacing = Object.entries(cssTokens.space).filter(([, value]) => value.endsWith('rem'))
 const schemes = ['light', 'dark'] as const
 
-// Read actual painted values. Custom properties can still contain light-dark()
-// and var() expressions even after getComputedStyle resolves their dependencies.
-function readPalette(palette: HTMLElement, scheme: (typeof schemes)[number]) {
-  const swatches = palette.querySelectorAll('[data-theme="' + scheme + '"]')
-  return Object.fromEntries(
-    pairs.map(([name], i) => [name, getComputedStyle(swatches[i]).backgroundColor]),
-  )
+// Resolve values in the local theme without relying on visible rows or their order.
+// Attach the probes together so a single style flush resolves the whole group.
+function measureTokens(
+  root: HTMLElement,
+  entries: [string, string][],
+  property: 'backgroundColor' | 'borderTopLeftRadius',
+  scheme?: (typeof schemes)[number],
+) {
+  const group = document.createElement('div')
+  group.hidden = true
+  if (scheme) group.dataset.theme = scheme
+  const probes = entries.map(([name, css]) => {
+    const probe = document.createElement('span')
+    probe.style[property] = css
+    group.append(probe)
+    return { name, probe }
+  })
+  root.append(group)
+  try {
+    return Object.fromEntries(
+      probes.map(({ name, probe }) => [name, getComputedStyle(probe)[property]]),
+    )
+  } finally {
+    group.remove()
+  }
 }
 
-function readSurfaces(root: HTMLElement, scheme: (typeof schemes)[number]) {
-  const probe = document.createElement('div')
-  probe.hidden = true
-  probe.dataset.theme = scheme
-  const { panel, stroke, scrim } = cssTokens.color
-  Object.assign(probe.style, { backgroundColor: panel, borderColor: stroke, color: scrim })
-  root.append(probe)
-  try {
-    const style = getComputedStyle(probe)
-    return { panel: style.backgroundColor, stroke: style.borderTopColor, scrim: style.color }
-  } finally {
-    probe.remove()
-  }
+function readPalette(root: HTMLElement, scheme: (typeof schemes)[number]) {
+  const { panel, stroke, scrim, ...colors } = measureTokens(root, pairs, 'backgroundColor', scheme)
+  return { colors, surfaces: { panel, stroke, scrim } }
 }
 
 function Comparison() {
@@ -120,25 +130,37 @@ export function Foundations() {
     return typeScale[role].lineHeight
   }
   const [size, setSize] = createSignal(20)
+  const [weight, setWeight] = createSignal<(typeof weights)[number]>('medium')
+  const [iconSearch, setIconSearch] = createSignal('')
+  const icons = createMemo(() => {
+    const query = iconSearch()
+      .toLowerCase()
+      .replace(/[\s_-]/g, '')
+    return iconNames.filter((name) => name.toLowerCase().includes(query))
+  })
+  function copyIcon(name: string) {
+    const stroke = weight() === 'medium' ? '' : ` weight="${weight()}"`
+    copy(`<Icon name="${name}" size={${size()}}${stroke} />`)
+  }
   let palette!: HTMLDivElement
   const [paletteValues, setPaletteValues] = createSignal<Record<string, string>>({})
   createEffect(
-    () => [format(), theme().accent] as const,
+    () => [format(), theme().accent, theme().material] as const,
     ([mode]) => {
       if (mode === 'Light value' || mode === 'Dark value')
-        setPaletteValues(readPalette(palette, mode === 'Light value' ? 'light' : 'dark'))
+        setPaletteValues(
+          measureTokens(
+            palette,
+            pairs,
+            'backgroundColor',
+            mode === 'Light value' ? 'light' : 'dark',
+          ),
+        )
     },
   )
   let radiusGrid!: HTMLDivElement
   const [radiusValues, setRadiusValues] = createSignal<Record<string, string>>({})
-  function readRadius() {
-    return Object.fromEntries(
-      radii.map(([role], index) => [
-        role,
-        getComputedStyle(radiusGrid.children[index].firstElementChild!).borderTopLeftRadius,
-      ]),
-    )
-  }
+  const readRadius = () => measureTokens(radiusGrid, radii, 'borderTopLeftRadius')
   createEffect(
     () => theme().radius,
     () => {
@@ -154,8 +176,8 @@ export function Foundations() {
   onSettled(() => {
     if (location.hash === '#breakpoints') {
       document.getElementById('breakpoints')?.scrollIntoView({ block: 'center' })
-    } else if (location.hash === '#type-scale') {
-      document.getElementById('type-scale')?.scrollIntoView()
+    } else if (['#type-scale', '#token-index', '#icons'].includes(location.hash)) {
+      document.getElementById(location.hash.slice(1))?.scrollIntoView()
     }
   })
 
@@ -179,9 +201,9 @@ export function Foundations() {
     const data = JSON.stringify(
       {
         theme: theme(),
-        colors: theme().scheme === 'light' ? light : dark,
-        palettes: { light, dark },
-        surfaces: { light: readSurfaces(palette, 'light'), dark: readSurfaces(palette, 'dark') },
+        colors: theme().scheme === 'light' ? light.colors : dark.colors,
+        palettes: { light: light.colors, dark: dark.colors },
+        surfaces: { light: light.surfaces, dark: dark.surfaces },
         resolved: {
           radius: readRadius(),
           durationMs,
@@ -208,6 +230,7 @@ export function Foundations() {
   }
   return (
     <div class="fd">
+      <TokenIndex copy={copy} exportTokens={exportTokens} />
       <Comparison />
       <section>
         <div class="fd-heading">
@@ -232,15 +255,14 @@ export function Foundations() {
                 <For each={formats}>{(name) => <option value={name}>{name}</option>}</For>
               </select>
             </label>
-            <button type="button" class="ds-button" onClick={exportTokens}>
-              Export tokens <Icon name="arrowRight" size={15} />
-            </button>
+            <a class="ds-anchor" href={paths.craft() + '#cr-colors'}>
+              Compare states <Icon name="arrowRight" size={15} />
+            </a>
           </div>
         </div>
         <div class="fd-palette" ref={palette} data-format={format()}>
           <For each={pairs}>
-            {([name, variable]) => {
-              const css = 'var(' + variable + ')'
+            {([name, css]) => {
               function value() {
                 if (format() === 'JS reference') return 'cssTokens.color.' + name
                 if (format() === 'CSS variable') return css
@@ -452,10 +474,30 @@ export function Foundations() {
           </For>
         </div>
       </section>
-      <section>
+      <section id="icons">
         <div class="fd-heading">
           <h2>Icons</h2>
-          <div class="fd-tools">
+          <div class="fd-tools fd-icon-tools">
+            <Input
+              type="search"
+              aria-label="Search icons"
+              placeholder="Search icons"
+              value={iconSearch()}
+              onInput={(e) => setIconSearch(e.currentTarget.value)}
+            />
+            <label>
+              Weight
+              <select
+                data-picker=""
+                aria-label="Icon weight"
+                value={weight()}
+                onChange={(e) => setWeight(weights[e.currentTarget.selectedIndex])}
+              >
+                <For each={weights}>
+                  {(name) => <option value={name}>{name[0].toUpperCase() + name.slice(1)}</option>}
+                </For>
+              </select>
+            </label>
             <label>
               Icon size{' '}
               <select
@@ -463,21 +505,30 @@ export function Foundations() {
                 value={String(size())}
                 onChange={(e) => setSize(Number(e.currentTarget.value))}
               >
-                <For each={[16, 18, 20, 24]}>{(px) => <option value={px}>{px} px</option>}</For>
+                <For each={[14, 16, 18, 20, 24]}>{(px) => <option value={px}>{px} px</option>}</For>
               </select>
             </label>
           </div>
         </div>
         <div class="fd-icons">
-          <For each={iconNames}>
+          <For each={icons()} fallback={<p role="status">No matching icons</p>}>
             {(name) => (
               <button
                 aria-label={'Copy ' + name + ' icon'}
                 type="button"
-                onClick={() => copy('<Icon name="' + name + '" size={' + size() + '} />')}
+                onClick={() => copyIcon(name)}
               >
-                <Icon name={name} size={size()} />
-                {name}
+                <Icon name={name} size={size()} weight={weight()} />
+                <span>
+                  <For each={name.split(/(?=[A-Z])/)}>
+                    {(part) => (
+                      <>
+                        {part}
+                        <wbr />
+                      </>
+                    )}
+                  </For>
+                </span>
               </button>
             )}
           </For>

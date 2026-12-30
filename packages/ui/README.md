@@ -58,7 +58,9 @@ export function ReadingView() {
 | `data-radius`   | default | sharp、round               |
 | `data-font`     | sans    | serif、mono                |
 
-`cssTokens` 提供 `color`、`space`、`radius`、`shadow` 和 `motion` 五组 CSS 表达式。例如 `cssTokens.color.accent` 返回 `var(--ui-accent)`，颜色随元素所在区域的主题变化。
+`cssTokens` 提供 `color`、`space`、`radius`、`shadow` 和 `motion` 五组 CSS 表达式。例如 `cssTokens.color.accent` 返回 `var(--ui-accent)`，颜色随元素所在区域的主题变化。需要变量名时可读取 `colorRoles.accent`（`--ui-accent`）。
+
+自定义主操作时，默认、悬停、按住分别用 `cssTokens.color` 下的 `accent`、`hover`、`active`，文字和图标用 `onAccent`。普通按钮直接使用 `Button` 即可。
 
 ## 响应式布局
 

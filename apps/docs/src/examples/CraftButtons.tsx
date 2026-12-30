@@ -12,8 +12,8 @@ function PressDepth() {
       <div class="cr-info">
         <h2 id="cr-press">Press depth</h2>
         <p>
-          Hold any button and compare the gaps along the top and bottom edges. A little more
-          compression on small buttons keeps the travel nearly equal across sizes.
+          Watch the edges move while the text stays still. Small buttons compress a little more
+          so the edges travel a similar distance at every size.
         </p>
         <label class="cr-switch">
           <Switch checked={held()} onChange={(e) => setHeld(e.currentTarget.checked)} />

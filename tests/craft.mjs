@@ -129,13 +129,18 @@ export async function checkCraft(page) {
   assert.equal(await ring(pickers.last()), 'solid')
   await page.keyboard.press('Escape')
 
+  await checkButtonColors(page)
   await toggle('Hold all buttons')
   const scales = () =>
     page.locator('.cr-press button').evaluateAll(async (buttons) => {
-      await Promise.allSettled(buttons.flatMap((el) => el.getAnimations().map((a) => a.finished)))
-      return buttons.map((el) =>
-        Math.round((1000 * el.getBoundingClientRect().height) / el.offsetHeight),
+      await Promise.allSettled(
+        buttons.flatMap((el) => el.getAnimations({ subtree: true }).map((a) => a.finished)),
       )
+      return buttons.map((el) => {
+        if (getComputedStyle(el).transform !== 'none') throw Error('Button target moved')
+        const transform = getComputedStyle(el, '::after').transform
+        return transform === 'none' ? 1000 : Math.round(1000 * new DOMMatrix(transform).a)
+      })
     })
   assert.deepEqual(await scales(), [975, 975, 975, 970, 975, 980])
   await toggle('Magnify press ×5')
@@ -319,7 +324,7 @@ export async function checkControlSurfaces(page) {
   const saveColors = () =>
     save.evaluate((el) => {
       const style = getComputedStyle(el)
-      return [style.color, style.backgroundColor]
+      return [style.color, getComputedStyle(el, '::after').backgroundColor]
     })
   const disabled = await saveColors()
   assert.ok(await save.isDisabled())
@@ -377,4 +382,34 @@ async function checkResponsive(page) {
   await page.getByRole('dialog', { name: 'Coastal light' }).waitFor({ state: 'detached' })
   await slider.press('End')
   assert.ok(await save.locator('span').isVisible())
+}
+
+async function checkButtonColors(page) {
+  const accent = page.getByRole('combobox', { name: 'Button accent' })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const value of ['blue', 'jade', 'ember', 'ink']) {
+    await accent.selectOption(value)
+    for (const scheme of ['light', 'dark']) {
+      const button = page.getByRole('button', { name: 'Favorite in ' + scheme + ' mode' })
+      await button.scrollIntoViewIfNeeded()
+      const paint = () => button.evaluate((el) => getComputedStyle(el, '::after').backgroundColor)
+      const fills = await button
+        .locator('..')
+        .locator('.cr-fills i')
+        .evaluateAll((nodes) => nodes.map((el) => getComputedStyle(el).backgroundColor))
+      assert.equal(new Set(fills).size, 3)
+      await page.mouse.move(2, 2)
+      assert.equal(await paint(), fills[0])
+      await button.hover()
+      assert.equal(await paint(), fills[1])
+      const star = button.locator('svg')
+      const before = await star.boundingBox()
+      await page.mouse.down()
+      assert.equal(await paint(), fills[2])
+      assert.deepEqual(await star.boundingBox(), before)
+      await page.mouse.up()
+      assert.equal(await button.getAttribute('aria-pressed'), scheme === 'light' ? 'true' : 'false')
+    }
+  }
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
 }

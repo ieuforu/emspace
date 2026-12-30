@@ -3,6 +3,7 @@ import { Alert, Badge, Button, Icon, Menu, Switch, Tooltip, TooltipGroup } from 
 import { componentLink } from '../studio/links'
 import { Adjustment, Sample } from './CraftParts'
 import './craft.css'
+import { CraftColors } from './CraftColors'
 import { CraftButtons } from './CraftButtons'
 import { CraftDrag } from './CraftDrag'
 import { CraftType } from './CraftType'
@@ -515,6 +516,7 @@ export function Craft() {
       <BadgeAlignment />
       <PickerFocus />
       <VisualWeight />
+      <CraftColors />
       <CraftButtons />
       <CraftType />
       <CraftDrag />

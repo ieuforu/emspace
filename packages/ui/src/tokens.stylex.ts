@@ -12,6 +12,7 @@ export const color = stylex.defineConsts({
   muted: 'var(--ui-muted)',
   accent: 'var(--ui-accent)',
   hover: 'var(--ui-hover)',
+  active: 'var(--ui-active)',
   onAccent: 'var(--ui-on-accent)',
   tint: 'var(--ui-tint)',
   info: 'var(--ui-info)',

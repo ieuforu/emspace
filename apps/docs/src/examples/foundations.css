@@ -93,7 +93,7 @@
 }
 .fd-palette {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 23px 12px;
 }
 .fd-chip,
@@ -253,13 +253,15 @@
   border-radius: var(--ui-radius-lg);
 }
 .fd-icons {
-  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
   gap: 8px;
 }
 .fd-icons button {
   justify-items: center;
   align-content: center;
   gap: 13px;
+  text-align: center;
+  text-wrap: balance;
   min-height: 92px;
   background: var(--ds-soft);
   border-radius: 10px;
@@ -333,7 +335,7 @@
     gap: 6px;
   }
   .fd-icons {
-    grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
   }
 }
 
@@ -399,4 +401,99 @@
   color: var(--ui-accent);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+#token-index,
+#icons {
+  scroll-margin-block-start: 6rem;
+}
+#token-index {
+  margin-bottom: -18px;
+}
+.fd-index-bar,
+.fd-count,
+.fd-result {
+  font: 13px/1.5 var(--ds-sans);
+}
+.fd-index-bar input {
+  flex: 1 1 22rem;
+}
+.fd-index-bar select {
+  min-width: 0;
+}
+.fd-count {
+  margin-top: 12px;
+  color: var(--ds-muted);
+}
+.fd-results {
+  max-height: min(26rem, 55svh);
+  overflow-y: auto;
+  border-radius: 8px;
+}
+.fd-result {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 4px;
+  border-top: 1px solid var(--ds-line);
+  overflow-wrap: anywhere;
+}
+.fd-result strong {
+  display: block;
+  font-weight: 550;
+}
+.fd-result span {
+  color: var(--ds-muted);
+}
+.fd-copy {
+  display: flex;
+  gap: 4px;
+}
+.fd-copy button {
+  font: 500 12px var(--ds-mono);
+  min-width: 40px;
+  padding: 8px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--ds-ink);
+  background: var(--ds-soft);
+  cursor: pointer;
+}
+.fd-copy button:hover {
+  background: var(--ui-tint);
+  color: var(--ui-accent);
+}
+.fd-icon-tools input {
+  flex: 1 1 11rem;
+}
+.fd-icons button {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 680px) {
+  .fd-index-bar,
+  .fd-icon-tools {
+    width: 100%;
+    gap: 8px;
+  }
+  .fd-icon-tools input {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  .fd-result {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px;
+  }
+  .fd-result code {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+}
+@media (pointer: coarse) {
+  .fd-copy button,
+  .fd-tools select,
+  .fd-tools .ds-button {
+    min-height: 44px;
+    min-width: 44px;
+  }
 }

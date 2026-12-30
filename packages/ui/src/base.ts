@@ -213,16 +213,16 @@ export const control = stylex.create({
   },
   primary: {
     // The disabled label and fill swap polarity. Cross-fading them loses contrast.
-    transitionProperty: 'transform, box-shadow, opacity',
-    backgroundColor: {
+    '::after': { transitionProperty: 'transform, box-shadow' },
+    '--ui-button-fill': {
       default: color.accent,
       ':disabled': 'color-mix(in oklab, var(--ui-text) 8%, var(--ui-raised))',
-      '@media (hover: hover)': { ':hover:not(:disabled)': color.hover },
-      ':active:not(:disabled)': color.hover,
+      '@media (hover: hover)': { ':hover:not(:disabled):not(:active)': color.hover },
+      ':active:not(:disabled)': color.active,
     },
     color: { default: color.onAccent, ':disabled': color.disabled },
     opacity: { ':disabled': 1 },
-    boxShadow: {
+    '--ui-button-shadow': {
       ':disabled': 'none',
       default: shadow.bevel + ', ' + shadow.rest,
       ':active:not(:disabled)': shadow.well,
