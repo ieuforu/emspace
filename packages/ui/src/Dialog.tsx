@@ -3,11 +3,12 @@ import { createUniqueId, type ParentProps, Show } from 'solid-js'
 import { typography } from './base'
 import { IconButton } from './Icon'
 import { createOverlay } from './overlay'
-import { shadow, color, motion, radius, space } from './tokens.stylex'
+import { shadow, color, font, motion, radius, space } from './tokens.stylex'
 
 const styles = stylex.create({
   dialog: {
     boxSizing: 'border-box',
+    containerType: 'inline-size',
     // On small screens, let enlarged text use the space instead of scaling both gutters.
     width: 'min(26rem, 100% - min(2rem, 32px))',
     maxWidth: '100%',
@@ -64,10 +65,13 @@ const styles = stylex.create({
     gap: 'min(0.5rem, 8px)',
     marginBottom: 'min(1rem, 16px)',
   },
-  title: { overflowWrap: 'anywhere' },
+  title: {
+    overflowWrap: 'anywhere',
+    fontSize: { default: font.lg, '@container (min-width: 20rem)': font.heading },
+  },
   close: {
-    minWidth: '2rem',
-    minHeight: '2rem',
+    minWidth: { default: '2rem', '@media (pointer: coarse)': '2.75rem' },
+    minHeight: { default: '2rem', '@media (pointer: coarse)': '2.75rem' },
     marginInlineEnd: '-0.25rem',
     paddingInline: 0,
     color: color.muted,

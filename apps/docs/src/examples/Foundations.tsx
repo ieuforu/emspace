@@ -1,7 +1,11 @@
-import { createEffect, createSignal, For } from 'solid-js'
+import { createEffect, createSignal, For, onSettled } from 'solid-js'
 import { paths } from '../router'
 import { createClipboard, useStudio } from '../studio/theme'
 import {
+  breakpoints,
+  breakpointQuery,
+  createBreakpoint,
+  type Breakpoint,
   Button,
   Icon,
   Input,
@@ -20,6 +24,7 @@ import {
 } from 'emspace'
 import './foundations.css'
 
+const widths = Object.keys(breakpoints) as Breakpoint[]
 const roles = Object.keys(typeScale).reverse() as TypeRole[]
 const pairs = Object.entries(colorRoles)
 const example = '山海之间  Aa 123'
@@ -144,6 +149,14 @@ export function Foundations() {
       return () => observer.disconnect()
     },
   )
+  const thresholds = widths.map((name) => ({ name, matches: createBreakpoint(name) }))
+  const active = () => thresholds.findLast((item) => item.matches())?.name
+  onSettled(() => {
+    if (location.hash === '#breakpoints') {
+      document.getElementById('breakpoints')?.scrollIntoView({ block: 'center' })
+    }
+  })
+
   function exportTokens() {
     const light = readPalette(palette, 'light')
     const dark = readPalette(palette, 'dark')
@@ -173,6 +186,7 @@ export function Foundations() {
           densityPx,
         },
         cssTokens,
+        breakpoints,
         colorRoles,
         typeScale,
         readingScale,
@@ -338,6 +352,37 @@ export function Foundations() {
             )}
           </For>
         </div>
+      </section>
+      <section id="breakpoints" aria-labelledby="fd-breakpoints">
+        <div class="fd-heading">
+          <h2 id="fd-breakpoints">Breakpoints</h2>
+          <span>Current viewport · {active() ?? 'base'}</span>
+        </div>
+        <div class="fd-breakpoints">
+          <For each={widths}>
+            {(name) => (
+              <button
+                type="button"
+                aria-label={'Copy ' + name + ' media query'}
+                aria-current={active() === name ? 'true' : undefined}
+                title={breakpointQuery(name)}
+                onClick={() => copy('@media ' + breakpointQuery(name))}
+              >
+                <span>{name}</span>
+                <span aria-hidden="true">
+                  <i style={{ width: (breakpoints[name] / breakpoints['2xl']) * 100 + '%' }} />
+                </span>
+                <span>{breakpoints[name]} px</span>
+                <Icon name="copy" size={14} />
+              </button>
+            )}
+          </For>
+        </div>
+        <p class="fd-break-hint">
+          Start with one column. Select a row to copy its minimum width query, or{' '}
+          <a href={paths.craft() + '#cr-responsive'}>resize a card in Craft</a> to try a container
+          query.
+        </p>
       </section>
       <section>
         <div class="fd-heading">

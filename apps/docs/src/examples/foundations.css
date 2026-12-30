@@ -336,3 +336,49 @@
     grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
   }
 }
+
+.fd-breakpoints button {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 3ch minmax(0, 1fr) 8ch auto;
+  align-items: center;
+  text-align: start;
+  gap: clamp(10px, 3vw, 32px);
+  border: none;
+  background: transparent;
+  color: var(--ds-muted);
+  padding: 14px 10px;
+  border-radius: 8px;
+  font: 13px/1.4 var(--ds-mono);
+  cursor: pointer;
+}
+.fd-breakpoints button:hover,
+.fd-breakpoints [aria-current] {
+  background: var(--ds-soft);
+  color: var(--ds-ink);
+}
+.fd-breakpoints span:nth-child(2),
+.fd-breakpoints i {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--ds-line);
+}
+.fd-breakpoints i {
+  background: var(--ui-edge);
+}
+.fd-breakpoints [aria-current] i {
+  background: var(--ui-accent);
+}
+.fd-breakpoints span:nth-child(3) {
+  text-align: end;
+}
+.fd-break-hint {
+  font: 14px/1.55 var(--ds-sans);
+  color: var(--ds-muted);
+  margin: 16px 0 0;
+}
+.fd-break-hint a {
+  color: var(--ds-ink);
+  text-underline-offset: 3px;
+}

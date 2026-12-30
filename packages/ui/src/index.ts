@@ -66,6 +66,7 @@ export {
   type SelectionOptions,
   type NavigationOptions,
 } from './navigation'
+export { breakpoints, breakpointQuery, createBreakpoint, type Breakpoint } from './breakpoints'
 export { createSpring, type SpringOptions } from './spring'
 export { createOverlay, createAnchored } from './overlay'
 

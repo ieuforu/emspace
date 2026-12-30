@@ -6,6 +6,7 @@ import { color, radius, shadow, space } from './tokens.stylex'
 const styles = stylex.create({
   base: {
     minWidth: 0,
+    overflowWrap: 'anywhere',
     boxSizing: 'border-box',
     color: color.text,
     borderRadius: 'var(--ui-card-radius)',
@@ -24,7 +25,11 @@ const styles = stylex.create({
     outlineWidth: 1,
     outlineOffset: -1,
   },
-  pad: { padding: space.lg, '--ui-card-inset': space.lg },
+  pad: {
+    // A nested Table uses the same inset to compute its inner corner radius.
+    '--ui-card-inset': { default: space.lg, '@container (max-width: 20rem)': space.md },
+    padding: 'var(--ui-card-inset)',
+  },
 })
 
 export type CardProps = UIProps<'div'> & { tone?: 'inset' | 'raised'; pad?: boolean }

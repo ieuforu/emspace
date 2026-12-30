@@ -7,13 +7,15 @@ import { color, font, motion, radius, shadow, space, height } from './tokens.sty
 
 const fade = stylex.keyframes({ from: { opacity: 0.4 }, to: { opacity: 1 } })
 const styles = stylex.create({
+  // The list may shrink to its content. Measure its available space on the host.
+  root: { containerType: 'inline-size', width: '100%', minWidth: 0 },
   list: {
     isolation: 'isolate',
     display: 'flex',
     '--ui-row-gap': {
-      default: space.xs,
-      '@media (max-width: 24rem)': '0px',
-      '@media (min-width: 30rem)': space.md,
+      default: '0px',
+      '@container (min-width: 20rem)': space.xs,
+      '@container (min-width: 24rem)': space.md,
     },
     overflowX: 'auto',
     boxShadow: `inset 0 -1px ${color.line}`,
@@ -22,7 +24,7 @@ const styles = stylex.create({
     position: 'relative',
     flexShrink: 0,
     // The scroll container clips outside rings. Keep space inside each hit target.
-    paddingInline: { default: space.icon, '@media (max-width: 24rem)': space.xs },
+    paddingInline: { default: space.xs, '@container (min-width: 20rem)': space.icon },
     borderRadius: radius.xs,
     paddingBlock: space.md,
     borderWidth: 0,
@@ -32,11 +34,11 @@ const styles = stylex.create({
     minHeight: height.md,
     boxSizing: 'border-box',
     fontSize: {
-      default: font.control,
-      '@media (max-width: 24rem)': font.sm,
-      '@media (max-width: 21rem)': font.xs,
+      default: font.xs,
+      '@container (min-width: 16rem)': font.sm,
+      '@container (min-width: 20rem)': font.control,
     },
-    fontWeight: 550,
+    fontWeight: font.medium,
     color: { default: color.muted, ':enabled:hover': color.text, ':disabled': color.disabled },
     ':disabled': { cursor: 'not-allowed', opacity: 0.72 },
     minWidth: '1.5rem',
@@ -67,7 +69,9 @@ const styles = stylex.create({
   },
   raised: {
     height: '100%',
-    backgroundColor: color.raised,
+    // In dark mode the raised card is darker than its inset track.
+    backgroundColor:
+      'light-dark(var(--ui-raised), color-mix(in oklab, var(--ui-text) 12%, var(--ui-surface)))',
     borderRadius: radius.sm,
     boxShadow: shadow.rest,
     '@media (forced-colors: active)': { backgroundColor: 'transparent' },
@@ -87,9 +91,9 @@ const styles = stylex.create({
   },
   compact: {
     paddingBlock: space.xs,
-    minHeight: height.sm,
-    paddingInline: { default: space.md, '@media (max-width: 26rem)': space.xs },
-    fontSize: { default: font.sm, '@media (max-width: 21rem)': font.xs },
+    minHeight: { default: height.sm, '@media (pointer: coarse)': '2.75rem' },
+    paddingInline: { default: space.xs, '@container (min-width: 24rem)': space.md },
+    fontSize: { default: font.xs, '@container (min-width: 16rem)': font.sm },
     borderRadius: radius.sm,
   },
   current: {
@@ -163,7 +167,7 @@ export function Tabs(props: TabsProps) {
     list.querySelectorAll<HTMLButtonElement>('[role=tab]')[next]?.focus()
   }
   return (
-    <div {...stylex.attrs(props.xstyle)}>
+    <div {...stylex.attrs(styles.root, props.xstyle)}>
       <div
         ref={(node) => {
           list = node
