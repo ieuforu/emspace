@@ -36,19 +36,38 @@ const variants: (TypeRole | 'code' | 'label')[] = [
 
 export const displays = {
   Avatar: demo(
-    { name: ['Mei Chen', 'Riku Tanaka', 'Sam', '王 明'], small: false },
+    {
+      name: ['Mei Chen', 'Riku Tanaka', 'Sam', '王 明'],
+      size: { min: 24, max: 72, start: 40 },
+      content: ['initials', 'image', 'icon', 'count'],
+    },
     (p) => (
       <div class="cat-row">
-        <Avatar name={p().name} small={p().small} decorative />
-        <Text strong>{p().name}</Text>
+        <Avatar
+          name={p().content === 'count' ? '1,200 more members' : p().name}
+          size={p().size}
+          src={p().content === 'image' ? import.meta.env.BASE_URL + 'brand/favicon.svg' : undefined}
+          icon={p().content === 'icon' ? <Icon name="star" /> : undefined}
+          overflowCount={p().content === 'count' ? 1200 : undefined}
+          decorative
+        />
+        <Text strong>{p().content === 'count' ? '1,200 more members' : p().name}</Text>
       </div>
     ),
-    (p) =>
-      example(`<>
-  <Avatar name="${p.name}"${flag('small', p.small)} decorative />
-  <Text strong>${p.name}</Text>
-</>`),
-    'Pass a full name for the accessible label and fallback initials. If src fails to load, the initials remain visible. Set decorative when the name is already shown alongside the image.',
+    (p) => {
+      const label = p.content === 'count' ? '1,200 more members' : p.name
+      const extra = {
+        initials: '',
+        image: ' src="/brand/favicon.svg"',
+        icon: ' icon={<Icon name="star" />}',
+        count: ' overflowCount={1200}',
+      }
+      return example(`<div style={{ display: "flex", "align-items": "center", gap: "10px" }}>
+  <Avatar name="${label}" size={${p.size}}${extra[p.content]} decorative />
+  <Text strong>${label}</Text>
+</div>`)
+    },
+    'Use the full name for a standalone avatar. Set decorative beside a visible name. While a photo loads or if it fails, the avatar shows an icon, a compact count or initials. Give counts a full label such as “1,200 more members”. Size sets the diameter in pixels and takes precedence over small.',
   ),
   Badge: demo(
     { tone: ['success', 'neutral', 'accent', 'info', 'warning', 'danger'], align: ['box', 'text'] },

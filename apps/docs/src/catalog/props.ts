@@ -146,7 +146,10 @@ export const properties = {
   Avatar: [
     ['name', 'string', 'Required'],
     ['src', 'string'],
+    ['size', 'number', '2.25rem'],
     ['small', 'boolean', 'false'],
+    ['icon', 'JSX.Element'],
+    ['overflowCount', 'number'],
     ['decorative', 'boolean', 'false'],
   ],
   Badge: [
@@ -183,7 +186,11 @@ export const properties = {
     ['strong', 'boolean', 'false'],
   ],
   Alert: [
-    ['tone', "'info' | 'success' | 'warning' | 'danger'", "'info'"],
+    ['tone', "'info' | 'neutral' | 'success' | 'warning' | 'danger'", "'info'"],
+    ['variant', "'soft' | 'outline'", "'soft'"],
+    ['indicator', 'JSX.Element | false', 'Tone icon'],
+    ['actions', 'JSX.Element'],
+    ['actionsPlacement', "'auto' | 'end' | 'bottom'", "'auto'"],
     ['title', 'string'],
     ['role', "'note' | 'status' | 'alert'", "'note'"],
   ],

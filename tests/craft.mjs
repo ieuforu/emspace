@@ -51,7 +51,8 @@ export async function checkCraft(page) {
   assert.equal(adjusted.stroke, original.stroke)
   const alertGeometry = () =>
     page.locator('.cr-notice [role=note]').evaluate((el) => {
-      const [icon, text] = el.children
+      const icon = el.querySelector('[data-icon=warning]')
+      const text = icon.parentElement.nextElementSibling
       return {
         top: icon.querySelector('path').getBBox().y,
         width: icon.getBoundingClientRect().width,

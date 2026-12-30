@@ -236,10 +236,10 @@ export function Profile() {
 
 在 [Showcase](../../apps/docs/src/examples/Showcase.tsx) 查看小例子，在 [Projects](../../apps/docs/src/routes/projects.tsx) 查看带表单的组合用法。
 
-- `Avatar` 接收 `name` 和可选的 `src`。加载失败时显示姓名首字母，紧邻可见姓名时传 `decorative`。
+- `Avatar` 接收 `name` 和可选的 `src`。图片加载中或失败时依次选用 `icon`、`overflowCount` 或姓名首字母。人数用完整的名称描述，例如 `<Avatar name="另有 1200 位成员" overflowCount={1200} />`。紧邻可见姓名时传 `decorative`。默认直径 2.25rem，`small` 为 1.75rem，`size` 直接指定像素值。
 - `Separator` 默认水平排列。传 `vertical` 切换方向，纯装饰分隔线传 `decorative`。
 - `Spinner` 单独使用时提供 `label`，旁边有加载文字时省略。`Skeleton` 支持 `round`，在外层内容区标注 `aria-busy`。
-- `Alert` 有 info、success、warning 和 danger 四种颜色。默认是静态说明，动态通知可用 `role="status"`，紧急错误可用 `role="alert"`。
+- `Alert` 用 `tone` 区分 neutral、info、success、warning 和 danger。默认浅底，可传 `variant="outline"`。用 `indicator={false}` 隐藏图标。把按钮放入 `actions`，空间不足时自动移到正文下方，长说明可设 `actionsPlacement="bottom"`。默认是静态说明，动态通知可用 `role="status"`，紧急错误可用 `role="alert"`。
 - 在页面组件内调用 `const toaster = createToaster()`，保持 `<Toast toaster={toaster} />` 挂载。调用 `toaster.show('Saved')` 显示最新一条消息，默认 4 秒后消失，悬停、聚焦或页面切到后台时暂停计时。恢复后从剩余时长继续。第二个参数传 0 可保留至手动关闭。
 - `Slider` 使用原生 range，读 `event.currentTarget.valueAsNumber`。抓取时滑块放大，松手后回弹，值仍遵循原生步进。可用 `list` 关联 `datalist` 设置常用刻度，刻度的吸附行为由浏览器决定。`Progress` 要求 `label` 和数值 `value`，默认范围 0 到 100。可传正数 `max`，包括小数。使用 `aria-valuetext` 可以提供带单位的进度描述，例如「已上传 24 个文件中的 15 个」。
 - `Table` 使用原生表格，传 `label`、`rows` 和 `columns`。列用唯一的 `label`、`cell(row)` 和可选的 `compare(a,b)` 定义，排序不会改动上游数组。金额或数量列可设 `numeric: true`，列标题和数值会按末端对齐，排序箭头留在标题前方。表格默认使用 `figures="tabular"`，传 `figures="proportional"` 可将数值列切换为比例数字。比较原始值，再在 `cell` 中做格式化。可用 `empty` 替换空状态。表格需要横向滚动时，Tab 可以停在外层滚动区域，用方向键查看其余列。

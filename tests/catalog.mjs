@@ -184,8 +184,20 @@ export async function checkCatalog(page, name, visiblePanel) {
     assert.equal(await input.inputValue(), 'Riku Tanaka')
   }
   if (name === 'Avatar') {
-    await settings.locator('select').selectOption('王 明')
+    await settings.getByRole('combobox', { name: 'Name' }).selectOption('王 明')
     await stage.getByText('王明', { exact: true }).waitFor()
+    const content = settings.getByRole('combobox', { name: 'Content' })
+    await content.selectOption('image')
+    await page.waitForFunction(() => {
+      const img = document.querySelector('.cat-stage img')
+      return img?.naturalWidth && getComputedStyle(img).opacity === '1'
+    })
+    await content.selectOption('icon')
+    const star = stage.locator('[data-icon=star]')
+    await star.waitFor()
+    assert.ok(Math.abs((await star.boundingBox()).width - 22) < 1)
+    await content.selectOption('count')
+    await stage.getByText('+1k', { exact: true }).waitFor()
   }
   if (name === 'Badge') {
     await settings.getByRole('combobox', { name: 'Tone' }).selectOption('danger')
@@ -199,7 +211,19 @@ export async function checkCatalog(page, name, visiblePanel) {
   if (name === 'Alert') {
     await settings.getByRole('combobox', { name: 'Tone' }).selectOption('danger')
     await settings.getByRole('combobox', { name: 'Role' }).selectOption('alert')
-    await stage.getByRole('alert').getByText('Upload failed').waitFor()
+    const alert = stage.getByRole('alert')
+    await alert.getByText('Upload failed').waitFor()
+    await settings.getByRole('combobox', { name: 'Variant' }).selectOption('outline')
+    await alert.locator('[data-icon=danger]').waitFor()
+    await toggle('Indicator')
+    await alert.locator('svg').waitFor({ state: 'detached' })
+    await settings.getByRole('combobox', { name: 'Actions placement' }).selectOption('bottom')
+    const title = await alert.locator('strong').boundingBox()
+    const dismiss = await button('Dismiss').boundingBox()
+    assert.ok(dismiss.y > title.y + title.height && Math.abs(title.x - dismiss.x) < 1)
+    await button('Dismiss').press('Enter')
+    await button('Show notice').press('Space')
+    await alert.waitFor()
   }
   if (name === 'Separator') {
     await toggle('Vertical')

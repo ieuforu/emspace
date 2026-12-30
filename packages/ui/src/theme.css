@@ -172,6 +172,11 @@
     inset-inline: var(--ui-row-start) var(--ui-row-end);
   }
 
+  :where([data-ui-avatar-icon] > svg) {
+    width: 100%;
+    height: 100%;
+  }
+
   /* Opt in on a reading column. Keep the rules off controls, cards, and
      headings embedded in interactive examples. */
   :where([data-ui-prose]) {

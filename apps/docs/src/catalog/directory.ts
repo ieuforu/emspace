@@ -70,7 +70,7 @@ export const catalog = [
   {
     name: 'Avatar',
     group: 'Display',
-    description: 'Represent a person with a photo or their initials.',
+    description: 'Show a photo, initials, an icon or a count of additional people.',
   },
   {
     name: 'Badge',

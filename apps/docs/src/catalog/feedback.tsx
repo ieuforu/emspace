@@ -1,3 +1,4 @@
+import { createSignal } from 'solid-js'
 import {
   Alert,
   Avatar,
@@ -12,6 +13,7 @@ import {
 import { demo, example, flag } from './spec'
 
 const notices = {
+  neutral: ['Preview mode', 'Only you can see these changes.'],
   info: ['Update available', 'Restart the app to install the latest version.'],
   success: ['Backup complete', 'All 12 files are safely stored.'],
   warning: ['Storage almost full', 'You have 120 MB of space left.'],
@@ -21,22 +23,75 @@ const notices = {
 export const feedback = {
   Alert: demo(
     {
-      tone: ['info', 'success', 'warning', 'danger'],
+      tone: ['info', 'neutral', 'success', 'warning', 'danger'],
+      variant: ['soft', 'outline'],
       title: true,
+      indicator: true,
+      actionsPlacement: ['auto', 'end', 'bottom'],
+      dismissible: true,
       role: ['note', 'status', 'alert'],
     },
-    (p) => (
-      <div class="cat-wide">
-        <Alert tone={p().tone} role={p().role} title={p().title ? notices[p().tone][0] : undefined}>
-          {notices[p().tone][1]}
-        </Alert>
-      </div>
-    ),
-    (p) =>
-      example(`<Alert tone="${p.tone}" role="${p.role}"${p.title ? ` title="${notices[p.tone][0]}"` : ''}>
+    (p) => {
+      const [hidden, hide] = createSignal(false)
+      return (
+        <div class="cat-wide">
+          {p().dismissible && hidden() ? (
+            <Button size="sm" tone="secondary" onClick={() => hide(false)}>
+              Show notice
+            </Button>
+          ) : (
+            <Alert
+              tone={p().tone}
+              variant={p().variant}
+              role={p().role}
+              title={p().title ? notices[p().tone][0] : undefined}
+              indicator={p().indicator ? undefined : false}
+              actionsPlacement={p().actionsPlacement}
+              actions={
+                p().dismissible && (
+                  <Button size="sm" tone="secondary" onClick={() => hide(true)}>
+                    Dismiss
+                  </Button>
+                )
+              }
+            >
+              {notices[p().tone][1]}
+            </Alert>
+          )}
+        </div>
+      )
+    },
+    (p) => {
+      const alert = `<Alert
+  tone="${p.tone}"
+  variant="${p.variant}"
+  role="${p.role}"${
+    p.title
+      ? `
+  title="${notices[p.tone][0]}"`
+      : ''
+  }${p.indicator ? '' : '\n  indicator={false}'}${
+    p.dismissible
+      ? `
+  actionsPlacement="${p.actionsPlacement}"
+  actions={<Button size="sm" tone="secondary" onClick={() => hide(true)}>Dismiss</Button>}`
+      : ''
+  }
+>
   ${notices[p.tone][1]}
-</Alert>`),
-    'Use note for a message present on page load. Use status for a routine update, and reserve alert for a new problem that requires immediate attention. The visual tone and announcement priority are independent.',
+</Alert>`
+      return p.dismissible
+        ? example(
+            `hidden() ? (
+  <Button size="sm" tone="secondary" onClick={() => hide(false)}>Show notice</Button>
+) : (
+  ${alert.replaceAll('\n', '\n  ')}
+)`,
+            'const [hidden, hide] = createSignal(false)',
+          )
+        : example(alert)
+    },
+    'Use note for static messages, status for routine updates and alert for urgent problems. Tone is independent of announcement priority. Actions move below the message when space runs out. Choose bottom for longer messages or multiple actions.',
   ),
   Progress: demo(
     { value: { min: 0, max: 24, start: 15 } },
