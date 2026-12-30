@@ -9,7 +9,7 @@ export const search = stylex.create({
     overscrollBehavior: 'contain',
     fontFamily: font.family,
     fontSize: font.control,
-    lineHeight: font.normal,
+    lineHeight: font.controlLine,
   },
   option: {
     display: { default: 'flex', ':is([hidden])': 'none' },

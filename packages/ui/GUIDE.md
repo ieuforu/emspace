@@ -75,7 +75,7 @@ Tokens 页面可复制 CSS 变量、JS 引用或指定明暗模式下的颜色�
 - [tokens.ts](src/tokens.ts) 导出 `typeScale`、`readingScale`、`spaceScale`、`radiusScale`、`densityScale`、`motionScale` 和 `colorRoles`，适合展示和导出。尺寸按 16px 根字号换算，字距使用 em，时间使用 ms。组件使用 rem 和相对行高，浏览器调整根字号时可以随之放大。
 - [theme.css](src/theme.css) 提供可继承的主题变量。画布 `--ui-bg`、弱底 `--ui-surface` 和实色层 `--ui-raised` 独立配色。`--ui-panel` 和 `--ui-blur` 用于需要响应材质的表面。主操作使用 `--ui-accent` 和 `--ui-on-accent`。信息、成功、警告和错误使用独立的 OKLCH 配色。要导出解析后的颜色，可读取色块的 `getComputedStyle(el).backgroundColor`。
 - [tokens.stylex.ts](src/tokens.stylex.ts) 向 StyleX 提供上述变量的引用，以及间距、圆角、层级和缓动常量。[base.ts](src/base.ts) 将它们组合成 `typography`、`field`、`control`、`choice`、`popover` 和 `feedback`。紧密嵌套的等距边缘按外圆角等于内圆角加内缩量处理。例如菜单使用 `radius.md` 包裹 `radius.sm` 的条目，间隔 `space.xs`。
-- `Text` 的 `variant` 支持 12 档字号，从 `micro` 到 `hero`，另有 `label` 和 `code`。传入时优先于旧的 `size`。通读正文可用 `body`（15/22）或 `body-lg`（16/26），辅助信息可用 `secondary`（13/18）。标题语义仍由 h1 至 h6 表达。
+- `Text` 的 `variant` 支持 12 档字号，从 `micro` 到 `hero`，另有 `label` 和 `code`。传入时优先于旧的 `size`。界面正文可用 `body-sm`（14/20）、`body`（15/22）或 `body-lg`（16/24），辅助信息可用 `secondary`（13/18）和 `caption`（12/18）。默认字重为 400，强调用 `strong`（600）。标题使用 `heading-sm`（18/26）、`heading`（20/26）或 `title`（24/28），均为 600。标题语义仍由 h1 至 h6 表达。
 - 大标题 `display-sm`、`display` 和 `hero` 默认使用所在区域的 `--ui-font`。在任意祖先设置 `--ui-font-display: var(--ui-font-serif)`，就能单独切换这三档字体，正文、普通标题和控件仍沿用各自的字族。StyleX 中可用 `font.displayFamily`。
 - 密度作用于控件、菜单项和表格。小、中、大按钮按当前标准高度变化。触屏聚焦的输入框保留至少 16px 字号，避免输入时页面意外放大。
 
@@ -87,7 +87,7 @@ Tokens 页面可复制 CSS 变量、JS 引用或指定明暗模式下的颜色�
 
 ## 正文和数字
 
-把 `lang` 标在实际的语言区域。中、日、韩文字使用自然字距，三个大标题档的行高为字号的 1.25 倍。嵌套的 `lang="en"` 可恢复英文标题字距。需要连续阅读时用 `data-ui-prose`，正文默认字号为 1rem。标题、段落、列表、引用、代码和表格共享排版规则。Markdown 请先渲染成可信的 HTML，Emspace 只提供样式。宽表格可放进带名称和 `tabindex="0"` 的 `role="region"` 容器，方便键盘横向滚动。见[富文本示例](http://localhost:3000/typography?view=rich)。
+把 `lang` 标在实际的语言区域。中、日、韩文字使用自然字距，从 `title` 起的四档标题行高为字号的 1.25 倍。嵌套的 `lang="en"` 可恢复英文标题字距。需要连续阅读时用 `data-ui-prose`，正文默认字号为 1rem。标题、段落、列表、引用、代码和表格共享排版规则。Markdown 请先渲染成可信的 HTML，Emspace 只提供样式。宽表格可放进带名称和 `tabindex="0"` 的 `role="region"` 容器，方便键盘横向滚动。见[富文本示例](http://localhost:3000/typography?view=rich)。
 
 `Text` 和 `data-ui-prose` 在中、日、韩文区域使用严格换行，并在浏览器支持时调整中西文间距和行首标点。代码样式保留原有间距。用 `<span data-ui-keep="">38 km</span>` 让数字与单位一起换行，复制时文字不变。只包住能在一行内放下的短语。
 

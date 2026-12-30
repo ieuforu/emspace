@@ -69,7 +69,7 @@ export const font = stylex.defineConsts({
   bodySm: '0.875rem',
   md: '0.9375rem',
   section: '1rem',
-  lg: '1.0625rem',
+  lg: '1.125rem',
   heading: '1.25rem',
   title: '1.5rem',
   displaySm: '2rem',
@@ -80,7 +80,8 @@ export const font = stylex.defineConsts({
   strong: '550',
   bold: '600',
   tight: '1.2',
-  normal: '1.4',
+  // 13/18, 14/20, 15/22 and 16/24, with an 18px floor for compact captions.
+  controlLine: 'max(1.125rem, 2em - 0.5rem)',
   relaxed: '1.5',
 })
 export const shadow = stylex.defineConsts({

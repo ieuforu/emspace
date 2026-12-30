@@ -19,7 +19,7 @@ const styles = stylex.create({
     fontVariantNumeric: 'lining-nums tabular-nums',
   },
   error: { display: 'flex', alignItems: 'start', gap: space.xs, color: color.danger },
-  message: { overflowWrap: 'anywhere', margin: 0, lineHeight: 1.5 },
+  message: { overflowWrap: 'anywhere', margin: 0 },
   icon: { marginBlockStart: 'calc((1lh - 15px) / 2)' },
 })
 export type LabelProps = UIProps<'label'>

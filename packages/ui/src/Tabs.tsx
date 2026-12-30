@@ -48,8 +48,8 @@ const styles = stylex.create({
     outlineOffset: '-2px',
     transitionProperty: 'color',
     transitionDuration: motion.feedback,
-    letterSpacing: 'var(--ui-script-tracking, -0.008em)',
-    lineHeight: font.normal,
+    letterSpacing: 'normal',
+    lineHeight: font.controlLine,
   },
   indicator: {
     position: 'absolute',

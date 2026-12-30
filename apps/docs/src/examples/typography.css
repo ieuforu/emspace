@@ -216,3 +216,36 @@
     z-index: 1;
   }
 }
+
+.ty-scale {
+  background: var(--ds-paper);
+  overflow-wrap: anywhere;
+}
+.ty-scale h2 {
+  display: grid;
+  margin-bottom: 0.875rem;
+}
+.ty-scale > [data-ui-text],
+.ty-facts [data-ui-text] {
+  display: block;
+}
+.ty-facts {
+  display: grid;
+  gap: 0.5rem;
+  border-top: 1px solid var(--ds-line);
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+}
+.ty-facts > div {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+.ty-scale[data-lines='true'] [data-ui-text] {
+  background: linear-gradient(
+      to top,
+      color-mix(in srgb, var(--ui-edge) 45%, transparent) 1px,
+      transparent 1px
+    )
+    0 0 / 100% 1lh;
+}

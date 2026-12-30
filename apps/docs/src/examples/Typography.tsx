@@ -14,6 +14,7 @@ import {
   Text,
   Textarea,
   readingScale,
+  typeScale,
   type IconProps,
 } from 'emspace'
 import './typography.css'
@@ -70,6 +71,105 @@ function Coast() {
           d="M1 34.5h146M13 38h48m5 0h14m8 0h14m12 0h19M42 41.5h27m9 0h7m16 0h19m-54 3h10m11 0h16M58 16V5h5v12m-6-12 3.5-3L64 5zM57 9h7m54 23v-9l-6 9zm2 0h5l-5-6z"
         />
       </svg>
+    </div>
+  )
+}
+
+const textRoles = ['caption', 'secondary', 'body-sm', 'body', 'body-lg'] as const
+
+function Scale() {
+  const [role, setRole] = createSignal<(typeof textRoles)[number]>('body-lg')
+  const [language, setLanguage] = createSignal<Language>('mixed')
+  const [strong, setStrong] = createSignal(false)
+  const [lines, setLines] = createSignal(false)
+  const story = () => stories[language()]
+  const metric = () => typeScale[role()]
+  const { copy, Feedback } = createClipboard()
+
+  return (
+    <div class="ty-layout">
+      <article
+        class="ty-sheet ty-scale"
+        lang={story().lang}
+        data-lines={lines() ? 'true' : 'false'}
+      >
+        <Coast />
+        <h2>
+          <Text variant="title">{story().title}</Text>
+        </h2>
+        <Text variant={role()} strong={strong()}>
+          {story().body}
+        </Text>
+        <div class="ty-facts">
+          <div>
+            <Icon name="sun" size={metric().lineHeight - 2} />
+            <Text variant={role()} strong={strong()}>
+              {language() === 'en' ? 'Departure' : '发车'} · 06:18
+            </Text>
+          </div>
+          <div>
+            <Icon name="star" size={metric().lineHeight - 2} />
+            <Text variant={role()} strong={strong()}>
+              {language() === 'en' ? 'Window seat' : '靠窗座位'} · 12A
+            </Text>
+          </div>
+        </div>
+      </article>
+      <div class="ty-tools">
+        <label>
+          Text role
+          <Select
+            value={role()}
+            onChange={(e) => setRole(textRoles[e.currentTarget.selectedIndex])}
+          >
+            <For each={textRoles}>
+              {(name) => (
+                <option value={name}>
+                  {name} · {typeScale[name].size}/{typeScale[name].lineHeight}
+                </option>
+              )}
+            </For>
+          </Select>
+        </label>
+        <label>
+          Language
+          <Select
+            value={language()}
+            onChange={(e) => setLanguage(e.currentTarget.value as Language)}
+          >
+            <option value="zh-CN">中文</option>
+            <option value="mixed">中文 + English</option>
+            <option value="en">English</option>
+          </Select>
+        </label>
+        <label class="ty-check">
+          Semibold
+          <Switch checked={strong()} onChange={(e) => setStrong(e.currentTarget.checked)} />
+        </label>
+        <label class="ty-check">
+          Line guides
+          <Switch checked={lines()} onChange={(e) => setLines(e.currentTarget.checked)} />
+        </label>
+        <p aria-live="polite">
+          {metric().size}px / {metric().lineHeight}px · weight {strong() ? 600 : metric().weight}
+        </p>
+        <div class="ty-actions">
+          <Button
+            tone="secondary"
+            onClick={() =>
+              copy(
+                `<Text lang="${story().lang}" variant="${role()}"${strong() ? ' strong' : ''}>${story().body}</Text>`,
+              )
+            }
+          >
+            <Icon name="copy" size={16} /> Copy JSX
+          </Button>
+          <a class="ds-anchor" href={paths.tokens() + '#type-scale'}>
+            All sizes <Icon name="arrowRight" size={15} />
+          </a>
+        </div>
+        <Feedback />
+      </div>
     </div>
   )
 }
@@ -461,6 +561,7 @@ export function Typography() {
         lazy
         items={[
           { value: 'reading', label: 'Reading', panel: Reading },
+          { value: 'scale', label: 'Scale', panel: Scale },
           { value: 'rich', label: 'Rich text', panel: RichText },
           { value: 'numbers', label: 'Numbers', panel: Numbers },
           { value: 'alignment', label: 'Alignment', panel: Alignment },

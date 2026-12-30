@@ -435,6 +435,25 @@ async function verify(browser) {
   assert.equal(await hero.locator('span').evaluate((el) => getComputedStyle(el).lineHeight), '80px')
   await page.getByLabel('Type specimen').fill('Atlantic')
   await hero.getByText('64 / 68 px', { exact: true }).waitFor()
+  const rendered = await page.locator('.fd-type').evaluateAll((rows) =>
+    rows.map((row) => {
+      const style = getComputedStyle(row.querySelector('[data-ui-text]'))
+      return [
+        row.querySelector('code').textContent,
+        parseFloat(style.fontSize),
+        parseFloat(style.lineHeight),
+        Number(style.fontWeight),
+        parseFloat(style.letterSpacing) || 0,
+      ]
+    }),
+  )
+  for (const [name, size, line, weight, tracking] of rendered) {
+    const expected = tokens.typeScale[name]
+    assert.equal(size, expected.size, name)
+    assert.equal(weight, expected.weight, name)
+    assert.ok(Math.abs(line - expected.lineHeight) < 0.05, name + ' line height')
+    assert.ok(Math.abs(tracking - size * expected.tracking) < 0.05, name + ' tracking')
+  }
   await captureClipboard()
   await button('Customize').click()
   await button('Copy theme').click()
@@ -455,6 +474,11 @@ async function verify(browser) {
     await button('Copy color.accent').click()
     assert.equal(await page.evaluate(() => window.copied), expected)
   }
+  await button('Copy body JSX').click()
+  assert.equal(
+    await page.evaluate(() => window.copied),
+    '<Text lang="en" variant="body">{"Atlantic"}</Text>',
+  )
   await button('Copy md media query').click()
   assert.equal(await page.evaluate(() => window.copied), '@media (min-width: 768px)')
   await button('Copy radius.sm').click()
@@ -471,7 +495,27 @@ async function verify(browser) {
   assert.equal(await page.evaluate(() => window.copied), '<Icon name="search" size={24} />')
   await button('Dismiss notification').click()
   await closed()
-  await role('link', 'Try reading layouts').click()
+  await role('link', 'Try the scale').click()
+  const scale = page.locator('.ty-scale > [data-ui-text]')
+  await scale.waitFor()
+  await role('combobox', 'Text role').selectOption('body-sm')
+  await role('switch', 'Semibold').click()
+  await role('switch', 'Line guides').click()
+  const sampleStyle = await scale.evaluate((el) => {
+    const s = getComputedStyle(el)
+    return [s.fontSize, s.lineHeight, s.fontWeight, s.backgroundImage !== 'none']
+  })
+  assert.deepEqual(sampleStyle, ['14px', '20px', '600', true])
+  await role('combobox', 'Language').selectOption('en')
+  await button('Copy JSX').click()
+  assert.match(
+    await page.evaluate(() => window.copied),
+    /<Text lang="en" variant="body-sm" strong>My ticket/,
+  )
+  await button('Dismiss notification').click()
+  await closed()
+  await audit()
+  await tab('Reading').click()
   const story = page.locator('article[data-ui-prose]')
   await role('heading', '沿海慢车').waitFor()
   const leading = () => story.evaluate((el) => parseFloat(getComputedStyle(el).lineHeight))
@@ -484,7 +528,7 @@ async function verify(browser) {
   await role('slider', 'Line height').press('End')
   assert.ok((await leading()) > 33)
   await role('switch', 'Text only').click()
-  assert.equal(await page.locator('.ty-folio').count(), 0)
+  assert.equal(await role('tabpanel', 'Reading').locator('.ty-folio').count(), 0)
   await page.getByText('Edit paragraph', { exact: true }).click()
   const sample = role('textbox', 'Sample paragraph')
   const draft = '第 8 站 · {"Ty"} ' + 'LongWord'.repeat(12)
@@ -566,6 +610,17 @@ async function verify(browser) {
   await fitsPage()
   await audit()
   await tab('Alignment').click()
+  const pairs = await page.locator('.ty-row input').evaluateAll((fields) =>
+    fields.map((field) => {
+      const style = getComputedStyle(field)
+      return [style.fontSize, style.lineHeight]
+    }),
+  )
+  assert.deepEqual(pairs, [
+    ['13px', '18px'],
+    ['14px', '20px'],
+    ['15px', '22px'],
+  ])
   await fitsLargeType()
   const guide = () =>
     page

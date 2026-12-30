@@ -68,6 +68,7 @@ const styles = stylex.create({
   title: {
     overflowWrap: 'anywhere',
     fontSize: { default: font.lg, '@container (min-width: 20rem)': font.heading },
+    lineHeight: '1.625rem',
   },
   close: {
     minWidth: { default: '2rem', '@media (pointer: coarse)': '2.75rem' },

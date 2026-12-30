@@ -115,7 +115,7 @@ export function Foundations() {
     return /\p{Script=Han}/u.test(text) ? 'zh-CN' : 'en'
   }
   function lineHeight(role: TypeRole) {
-    if (language() !== 'en' && (role === 'hero' || role === 'display' || role === 'display-sm'))
+    if (language() !== 'en' && typeScale[role].size >= typeScale.title.size)
       return typeScale[role].size * readingScale.cjk.displayLeading
     return typeScale[role].lineHeight
   }
@@ -154,6 +154,8 @@ export function Foundations() {
   onSettled(() => {
     if (location.hash === '#breakpoints') {
       document.getElementById('breakpoints')?.scrollIntoView({ block: 'center' })
+    } else if (location.hash === '#type-scale') {
+      document.getElementById('type-scale')?.scrollIntoView()
     }
   })
 
@@ -267,11 +269,11 @@ export function Foundations() {
           </For>
         </div>
       </section>
-      <section>
+      <section id="type-scale">
         <div class="fd-heading">
           <h2>Typography</h2>
-          <a class="ds-anchor" href={paths.typography()}>
-            Try reading layouts <Icon name="arrowRight" size={15} />
+          <a class="ds-anchor" href={paths.typography() + '?view=scale'}>
+            Try the scale <Icon name="arrowRight" size={15} />
           </a>
           <Input
             aria-label="Type specimen"
@@ -281,12 +283,24 @@ export function Foundations() {
             onInput={(e) => setSample(e.currentTarget.value)}
           />
         </div>
-        <p class="fd-legend">Size / line height at a 16px root · Weight · Letter spacing</p>
+        <p class="fd-legend">
+          Size / line height at a 16px root · Weight · Letter spacing. Select a role to copy JSX.
+        </p>
         <div class="fd-scale">
           <For each={roles}>
             {(role) => (
               <div class="fd-type">
-                <code>{role}</code>
+                <button
+                  class="fd-copy-type"
+                  aria-label={'Copy ' + role + ' JSX'}
+                  onClick={() =>
+                    copy(
+                      `<Text lang="${language()}" variant="${role}">{${JSON.stringify(sample() || example)}}</Text>`,
+                    )
+                  }
+                >
+                  <code>{role}</code>
+                </button>
                 <div>
                   <Text lang={language()} variant={role}>
                     {sample() || example}
