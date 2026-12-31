@@ -7,8 +7,10 @@ Emspace 为 Solid 2 提供 43 个组件、设计变量与交互函数。发布�
 ## 安装 · Install
 
 ```sh
-npm install emspace@alpha
+npm install emspace@0.1.0-alpha.2
 ```
+
+`emspace@alpha` 跟随最新预览版。从[官网 Agents 页面](https://ieuforu.github.io/emspace/agents/)下载 Skill 时，核对压缩包中 `emspace/references/catalog.md` 的版本，确保示例与项目安装的版本一致。
 
 ```tsx
 import 'emspace/styles.css'
@@ -61,6 +63,10 @@ export function ReadingView() {
 `cssTokens` 提供 `color`、`space`、`radius`、`shadow` 和 `motion` 五组 CSS 表达式。例如 `cssTokens.color.accent` 返回 `var(--ui-accent)`，颜色随元素所在区域的主题变化。需要变量名时可读取 `colorRoles.accent`（`--ui-accent`）。
 
 自定义主操作时，默认、悬停、按住分别用 `cssTokens.color` 下的 `accent`、`hover`、`active`，文字和图标用 `onAccent`。普通按钮直接使用 `Button` 即可。
+
+## 可搜索单选
+
+在 [Combobox](https://ieuforu.github.io/emspace/ui/?component=Combobox) 上设置 `disabled` 会禁用整个控件。只需禁用某个选项时，给该项设置 `disabled: true`，例如 `{ value: 'beta', label: 'Beta', disabled: true }`。该项仍会出现在搜索结果中，方向键会跳过它，点击也不会选中。
 
 ## 响应式布局
 

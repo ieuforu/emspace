@@ -52,9 +52,15 @@ const people = [
   { value: 'sam', label: 'Sam Rivers', hint: 'Product' },
   { value: 'iman', label: 'Iman Saleh', hint: 'Engineering' },
   { value: 'riku', label: 'Riku Tanaka', hint: 'Design' },
+  { value: 'ada', label: 'Ada Grant', hint: 'On leave', disabled: true },
 ]
 const peopleCode = `const people = [
-${people.map((o) => `  { value: "${o.value}", label: "${o.label}", hint: "${o.hint}" },`).join('\n')}
+${people
+  .map(
+    (o) =>
+      `  { value: "${o.value}", label: "${o.label}", hint: "${o.hint}"${o.disabled ? ', disabled: true' : ''} },`,
+  )
+  .join('\n')}
 ]`
 
 const switchCode = (label: string, checked: boolean, disabled: boolean) =>
@@ -367,8 +373,8 @@ ${scales.map((item) => `  { value: "${item.value}", label: "${item.label}" },`).
 />`,
         peopleCode + "\nconst [person, setPerson] = createSignal('')",
       ),
-    'Each option has a value, a visible label and an optional searchable hint. Try typing “design”. Store the selected value from onValueChange. With clearable, clearing returns an empty string. Set empty to change the message shown and announced when nothing matches.',
-    'Up and Down move through matches. Enter selects a result. Escape cancels the search.',
+    'Search by label or hint. Set disabled on an option to keep it visible but unavailable. Try typing “on leave”. Store the value from onValueChange. With clearable, clearing returns an empty string. Set empty to change the message shown and announced when nothing matches.',
+    'Up and Down skip disabled options. Enter selects the active match. If all matches are disabled, Enter keeps the search open. Escape cancels the search.',
   ),
   TagInput: demo(
     { maxTags: { start: 5, min: 2, max: 10 }, disabled: false },

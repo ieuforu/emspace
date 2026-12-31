@@ -4,9 +4,10 @@ import { createServer } from 'node:http'
 import { createRequire } from 'node:module'
 import { extname, join, resolve } from 'node:path'
 import { chromium } from 'playwright'
+import { catalog } from '../apps/docs/src/catalog/directory.ts'
 
 const root = resolve(import.meta.dirname, '..')
-const { unzipSync } = createRequire(join(root, 'apps/docs/package.json'))('fflate')
+const { unzipSync, strFromU8 } = createRequire(join(root, 'apps/docs/package.json'))('fflate')
 const { name, version } = JSON.parse(await readFile(join(root, 'packages/ui/package.json'), 'utf8'))
 const files = unzipSync(await readFile(join(root, 'dist', name + '-' + version + '-site.zip')))
 const prefix = (process.env.SITE_BASE || '/').replace(/\/$/, '')
@@ -73,6 +74,10 @@ try {
         (process.env.SITE_ORIGIN || '').replace(/\/$/, '') + prefix + '/brand/social.png',
       )
       assert.equal(await page.locator('.ds-brand').getAttribute('href'), prefix + '/')
+      assert.equal(
+        await page.locator('#site-nav a[href*="npmjs.com/package/"]').getAttribute('href'),
+        `https://www.npmjs.com/package/${name}/v/${version}`,
+      )
       await page.getByRole('link', { name: 'Explore components' }).click()
       await page.getByRole('heading', { name: 'Button', exact: true }).first().waitFor()
       assert.ok(new URL(page.url()).pathname.startsWith(prefix + '/ui'))
@@ -80,6 +85,7 @@ try {
       assert.equal(await page.locator('#site-nav [aria-current=page]').count(), 1, path)
     }
     if (path === '/agents') {
+      await page.getByText(`npm install ${name}@${version}`, { exact: true }).waitFor()
       const link = page.getByRole('link', { name: 'Download skill' })
       const [download] = await Promise.all([page.waitForEvent('download'), link.click()])
       assert.equal(download.suggestedFilename(), 'emspace-skill.zip')
@@ -87,7 +93,18 @@ try {
       assert.ok(zip.equals(await readFile(join(root, 'dist/emspace-skill.zip'))))
       const skill = unzipSync(zip)
       assert.ok(skill['emspace/SKILL.md'])
-      assert.ok(skill['emspace/references/components/MultiSelect.md'])
+      const folder = 'emspace/references/'
+      const index = strFromU8(skill[folder + 'catalog.md'])
+      assert.equal(index.split('\n', 1)[0], `# Emspace · ${version}`)
+      const refs = Object.keys(skill).filter((key) => key.startsWith(folder + 'components/'))
+      assert.equal(refs.length, catalog.length)
+      for (const { name: component } of catalog) {
+        const file = `components/${component}.md`
+        assert.ok(index.includes(`[${component}](${file})`), file)
+        const entry = skill[folder + file]
+        assert.ok(entry, file)
+        assert.equal(strFromU8(entry).split('\n', 1)[0], `# ${component} · ${name}@${version}`)
+      }
     }
     if (path === '/projects') {
       await page.setViewportSize({ width: 390, height: 844 })

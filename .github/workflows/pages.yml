@@ -1,8 +1,9 @@
 name: GitHub Pages
 
 on:
-  push:
-    branches: [main]
+  workflow_run:
+    workflows: [npm alpha]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -15,17 +16,41 @@ concurrency:
 
 jobs:
   build:
-    if: github.repository == 'ieuforu/emspace' && github.ref == 'refs/heads/main'
+    if: >-
+      github.repository == 'ieuforu/emspace' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+        (github.event.workflow_run.event == 'push' &&
+         github.event.workflow_run.conclusion == 'success' &&
+         github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '26.15.1'
           package-manager-cache: false
+      # Manual redeploys also follow the published alpha, never the tip of main.
+      - name: Resolve the published version
+        id: alpha
+        run: |
+          version=$(npm view emspace@alpha version --registry=https://registry.npmjs.org/ --prefer-online)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-alpha\.[0-9]+$ ]]
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/v${{ steps.alpha.outputs.version }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Match the release commit and package
+        env:
+          VERSION: ${{ steps.alpha.outputs.version }}
+          RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          git merge-base --is-ancestor HEAD refs/remotes/origin/main
+          if [[ "$GITHUB_EVENT_NAME" == workflow_run ]]; then
+            test "$(git rev-parse HEAD)" = "$RELEASE_SHA"
+          fi
+          test "$(node -p "require('./packages/ui/package.json').version")" = "$VERSION"
       - id: pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - name: Install dependencies
@@ -33,14 +58,17 @@ jobs:
           npm install --global pnpm@12.31.0
           pnpm install --frozen-lockfile
           pnpm exec playwright install --with-deps --only-shell chromium
-      - name: Build and test the Pages site
+      - name: Check Pages and the Skill against the registry package
         env:
+          VERSION: ${{ steps.alpha.outputs.version }}
           SITE_BASE: ${{ steps.pages.outputs.base_path }}/
           SITE_ORIGIN: ${{ steps.pages.outputs.origin }}
         run: |
           pnpm build:site
           node scripts/test-static.mjs
-          unzip -q dist/*-site.zip -d _site
+          npm pack "emspace@$VERSION" --registry=https://registry.npmjs.org/ --prefer-online --ignore-scripts --pack-destination dist
+          node scripts/test-package.mjs --packed
+          unzip -q "dist/emspace-$VERSION-site.zip" -d _site
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: _site

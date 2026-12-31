@@ -28,6 +28,17 @@ export async function checkAgents(page) {
   const send = (sample) => sample.getByRole('button', { name: '发送邀请' })
   await send(b).click()
   assert.equal(await email(b).getAttribute('aria-invalid'), 'true')
+
+  // Both submissions must happen before Solid flushes the pending state.
+  const firstAddress = 'first@example.com'
+  await email(b).fill(firstAddress)
+  await email(b).evaluate((input) => {
+    input.form.requestSubmit()
+    input.form.requestSubmit()
+  })
+  const firstInvitation = b.getByText(firstAddress, { exact: true })
+  await firstInvitation.first().waitFor()
+
   const team = b.getByRole('combobox', { name: '加入团队' })
   await b.getByRole('button', { name: '切换团队列表' }).waitFor()
   await team.fill('设计')
@@ -66,6 +77,7 @@ export async function checkAgents(page) {
     assert.equal(await send(sample).evaluate((el) => el.matches(':focus')), sample === b)
   }
   await b.getByText('只读 · 设计、产品').waitFor()
+  assert.equal(await firstInvitation.count(), 1)
   await email(b).fill(address.toUpperCase())
   await email(b).press('Enter')
   await b.getByText('已向这个邮箱发送过邀请。').waitFor()

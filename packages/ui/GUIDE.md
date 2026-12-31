@@ -2,13 +2,17 @@
 
 Emspace 为 Solid 2 提供组件、设计变量与交互函数。发布包包含客户端和服务端 ESM、TypeScript 声明，以及预先提取的 CSS。
 
-## 安装本地包
+## 安装
 
-在仓库根目录执行 `pnpm install` 和 `pnpm pack:ui`。把生成的 `dist/emspace-0.1.0-alpha.1.tgz` 复制到另一个 Solid 2 项目的根目录，在该项目中执行以下命令。
+在 Solid 2 项目中安装本版组件。
 
 ```sh
-pnpm add ./emspace-0.1.0-alpha.1.tgz
+npm install emspace@0.1.0-alpha.2
 ```
+
+从[官网 Agents 页面](https://ieuforu.github.io/emspace/agents/)下载 Skill，核对压缩包中 `emspace/references/catalog.md` 的版本与安装版一致。将 ZIP 解压到项目的 `.agents/skills/`（Codex）或 `.claude/skills/`（Claude Code）。
+
+测试本地改动时，在仓库根目录执行 `pnpm install`、`pnpm pack:ui` 和 `pnpm build:skill`。将同一次检出的 `dist/emspace-0.1.0-alpha.2.tgz` 和 `dist/emspace-skill.zip` 配套使用。把安装包复制到目标项目根目录，执行 `pnpm add ./emspace-0.1.0-alpha.2.tgz`。
 
 宿主提供 `solid-js` 和 `@solidjs/web`（均为 `^2.0.0`）。在 Vite 应用中照常使用 `@solidjs/vite-plugin`，TypeScript 设置 `jsx: "preserve"`、`jsxImportSource: "@solidjs/web"`、`moduleResolution: "bundler"`。使用预构建组件无需配置 StyleX 插件或单独安装 UI SDK。
 
@@ -22,11 +26,11 @@ pnpm add ./emspace-0.1.0-alpha.1.tgz
 
 ```tsx
 import 'emspace/styles.css'
-import { Button, Text } from 'emspace'
+import { Button, cssTokens, Text } from 'emspace'
 
 export function ReadingView() {
   return (
-    <article data-font="serif" data-theme="light" style={{ background: 'var(--ui-bg)' }}>
+    <article data-font="serif" data-theme="light" style={{ background: cssTokens.color.page }}>
       <h1>
         <Text variant="title">City notebooks · 城市手记</Text>
       </h1>
@@ -257,14 +261,15 @@ export function Profile() {
 ## 选择和浮层
 
 - [SegmentedControl](src/SegmentedControl.tsx) 用于短选项中选一个值。传 `label`、`options={[{value: 'day', label: '日'}, {value: 'week', label: '周'}]}`、`value` 与 `onValueChange`。方向键跳过禁用项。用 `block` 平分容器宽度，切换整块内容面板用 Tabs。
-- 简单表单使用原生 `Select`。可搜索的单选用 `Combobox`，传 `label`、`options`、`value` 和 `onValueChange`。每项包括唯一的 value、label 和可选的 hint。方向键导航，Enter 确认，Esc 放弃搜索。传 `name` 时表单提交选中值。
-- [MultiSelect](src/MultiSelect.tsx) 使用与 `Combobox` 相同的选项结构。传入唯一值组成的 `value` 数组，在 `onValueChange` 里接收更新后的数组。输入可搜索，Enter 切换选择，输入为空时 Backspace 移除最后一项。达到 `maxSelected` 后仍可移除。传 `name` 后用 `FormData.getAll(name)` 读取多个同名字段。
+- 简单表单使用原生 `Select`。可搜索的单选用 [Combobox](src/Combobox.tsx)，传 `label`、`options`、`value` 和 `onValueChange`。每个 `ComboOption` 包括唯一的 `value`、显示名 `label` 和可选的 `hint`。方向键导航，Enter 确认，Esc 放弃搜索。传 `name` 时表单提交选中值。
+- `Combobox` 的 `disabled` 禁用整个控件，该字段不参与表单提交。仅禁用单项时设置 `ComboOption.disabled`，例如 `{ value: 'beta', label: 'Beta', disabled: true }`。禁用项仍可被搜索到，方向键会跳过它，点击不会触发 `onValueChange`。当搜索结果全部禁用时，Enter 不会选中任何项。禁用当前选项会保留已有的受控值。
+- [MultiSelect](src/MultiSelect.tsx) 使用同样的 `ComboOption` 结构，支持单项禁用。传入唯一值组成的 `value` 数组，在 `onValueChange` 里接收更新后的数组。输入可搜索，Enter 切换选择，输入为空时 Backspace 移除最后一项。达到 `maxSelected` 后仍可移除。传 `name` 后用 `FormData.getAll(name)` 读取多个同名字段。
 - 两种搜索框都支持 `clearable` 和 `clearLabel`。清除单选返回空字符串，清除多选返回空数组。可用 `placeholder` 和 `empty` 设置本地语言的占位提示与无结果提示。`MultiSelect` 还可传 `triggerLabel="切换团队列表"` 和 `removeLabel={team => '移除' + team + '团队'}`。回调收到的是选项的显示名称。
 - [DateRangePicker](src/DateRangePicker.tsx) 传入 `{start: '2024-02-26', end: '2024-03-03'}`。第一次选择只预览，第二次选择按日期顺序提交，Esc 放弃草稿，清除返回 `undefined`。`maxRangeDays` 包含首尾两日。`shortcuts` 每项提供 `label`、`start` 和 `end`。匹配快捷范围时，触发器显示对应名称。两个日期按顺序以相同的 `name` 提交。
 - [DatePicker](src/DatePicker.tsx) 首次打开时加载 [日历](src/DatePickerCalendar.tsx)，加载期间按 Esc 取消打开。触发器显示 MM/DD/YY，表单值使用 YYYY-MM-DD 字符串。可传 `min`、`max` 和 `name`。无效或超出范围的日期显示为空，最小值大于最大值时禁用。可用 `triggerShowIcon={false}` 隐藏图标。清除返回空串。单日和范围选择器都支持 `clearable`，可在触发器上直接清除，传 `clearLabel` 自定义按钮名称。方向键移动一天或一周，Home / End 移到周首或周末，PageUp / PageDown 切换月份，加 Shift 切换年份。当前日历以周日为首列，月份为英文。
 - `Popover` 的 `label` 命名按钮和面板。传入 `trigger` 自定义按钮内容，子元素也可用 `(close) => ...` 主动关闭。Esc 返回触发按钮，焦点移出或点击外部关闭。将触发按钮设为禁用也会关闭面板，重新启用时保持关闭。
 - `Drawer` 与 `Dialog` 的受控接口相同，复用原生模态框和退场逻辑。
-- [Command](src/Command.tsx) 保留原生 Dialog 和 StyleX 主题。首次打开时按需加载 [UI SDK 的命令列表](src/CommandContent.tsx)，加载期间可先输入。每项的 `value` 需要唯一，按 `label` 和 `hint` 的组合文本搜索。↑ / ↓ 循环高亮，Enter 执行，空结果时不会执行。Esc 先清空搜索词，搜索框为空时关闭。选择后先调用 `onClose()`，再调用 `onSelect(value)`。页面负责注册和清理快捷键，Projects 优先响应 ⌘K 或 Ctrl+K，笔记区使用 ⌘/ 或 Ctrl+/。
+- [Command](src/Command.tsx) 保留原生 Dialog 和 StyleX 主题。首次打开时按需加载 [UI SDK 的命令列表](src/CommandContent.tsx)，加载期间可先输入。每项的 `value` 需要唯一，按 `label` 和 `hint` 的组合文本搜索。设置 `disabled: true` 可展示暂不可执行的命令。↑ / ↓ 循环高亮，Enter 执行，空结果时不会执行。Esc 先清空搜索词，搜索框为空时关闭。选择后先调用 `onClose()`，再调用 `onSelect(value)`。页面负责注册和清理快捷键，Projects 优先响应 ⌘K 或 Ctrl+K，笔记区使用 ⌘/ 或 Ctrl+/。
 - [Resizable](src/Resizable.tsx) 接收 `first` 和 `second` 两块内容，`label` 为分隔条命名。默认左右排列，设 `orientation="vertical"` 改为上下排列。设置 `orientation="auto"` 后，组件可用宽度小于 14rem 时改为上下排列，放宽后恢复左右排列。两块各至少占 20%，第一块初始占 40%。用 `minSize` 和 `defaultSize` 调整百分比，`onSizeChange` 返回第一块的百分比。可拖动或聚焦后按方向键调整，按住 Shift 加大步长。开启 `collapsible` 后用 Enter 折叠或还原第一块。可选的 `snapToCenter` 默认关闭。开启后，拖到中线附近时会高亮分隔条，松手后两栏等宽。拖动期间按 Esc 取消，方向键仍可精细调整。
 
 ## UI SDK 依赖

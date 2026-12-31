@@ -13,7 +13,8 @@
 example=examples/vite-solid
 pnpm install --frozen-lockfile
 pnpm pack:ui
-cp dist/emspace-0.1.0-alpha.1.tgz "$example/emspace.tgz"
+version=$(node -p "require('./packages/ui/package.json').version")
+cp "dist/emspace-$version.tgz" "$example/emspace.tgz"
 cd "$example"
 pnpm --ignore-workspace install
 pnpm --ignore-workspace run dev

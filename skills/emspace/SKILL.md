@@ -18,7 +18,7 @@ description: Build or refine Solid 2 product interfaces with the emspace compone
 
 ## 查一个组件
 
-离线包中按需打开 `references/components/组件名.md`，例如 `references/components/MultiSelect.md`。不知道名称时查 `references/catalog.md`。每份参考含用法、关键属性和可运行示例。
+新项目按离线包 `references/catalog.md` 中的完整版本号安装 `emspace`。已有项目先核对安装版本。按需打开 `references/components/组件名.md`，例如 `references/components/MultiSelect.md`，查看用法、关键属性和可运行示例。
 
 源码版直接在 `apps/docs/src/catalog` 搜索组件名和 `组件名: demo(`，从 `packages/ui/src/index.ts` 跟到实现。独立应用以当前安装包的 `node_modules/emspace/dist/types/index.d.ts` 及其重导出为准。示例版本与安装版不一致时，保留设计意图，按本地类型调整调用。
 

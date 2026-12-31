@@ -37,7 +37,11 @@ const clearAction = [
   ['clearable', 'boolean', 'false'],
   ['clearLabel', 'string', "'Clear ' + label"],
 ] as const
-const options = ['options', 'readonly ComboOption[]', 'Required'] as const
+const options = [
+  'options',
+  'readonly { value: string, label: string, hint?: string, disabled?: boolean }[]',
+  'Required',
+] as const
 
 export const properties = {
   Button: [

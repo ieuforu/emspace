@@ -81,7 +81,6 @@ const styles = stylex.create({
     overscrollBehavior: 'contain',
     margin: 0,
   },
-  option: { ':is([data-disabled])': { opacity: 0.5, cursor: 'not-allowed' } },
 })
 export type MultiSelectProps = {
   label: string
@@ -180,12 +179,13 @@ export function MultiSelect(props: MultiSelectProps) {
               <ComboboxItem
                 value={item.value}
                 label={item.label}
+                disabled={item.disabled}
                 keywords={item.hint ? [item.hint] : undefined}
                 class={(state) =>
                   stylex.attrs(
                     search.option,
                     selectControl.option,
-                    styles.option,
+                    state.disabled && search.disabledOption,
                     state.highlighted && search.active,
                   ).class
                 }

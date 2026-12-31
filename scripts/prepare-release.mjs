@@ -28,6 +28,16 @@ assert.equal(packed.version, ui.version)
 assert.match(packed.version, /^\d+\.\d+\.\d+-alpha\.\d+$/)
 assert.equal(packed.publishConfig.tag, 'alpha')
 assert.equal(packed.license, 'MIT')
+const install = `npm install ${packed.name}@${packed.version}`
+const readme = tar('-xOf', archive, 'package/README.md')
+assert.ok(
+  readme.split(/\r?\n/).includes(install),
+  'Check the installation command in the npm README',
+)
+for (const file of ['README.md', 'README.en.md', 'packages/ui/GUIDE.md']) {
+  const text = await readFile(join(root, file), 'utf8')
+  assert.ok(text.split(/\r?\n/).includes(install), `Check the installation command in ${file}`)
+}
 assert.equal(tar('-xOf', archive, 'package/LICENSE'), license.toString())
 assert.match(tar('-xOf', archive, 'package/dist/LICENSE-ui-sdk'), /Apache License/)
 for (const conditions of Object.values(packed.exports)) {
@@ -36,16 +46,10 @@ for (const conditions of Object.values(packed.exports)) {
   }
 }
 
-const zip = await readFile(join(output, name + '-site.zip'))
-const digest = (data) => createHash('sha256').update(data).digest('hex')
-const sums =
-  digest(await readFile(archive)) +
-  '  ' +
-  name +
-  '.tgz\n' +
-  digest(zip) +
-  '  ' +
-  name +
-  '-site.zip\n'
+let sums = ''
+for (const file of [name + '.tgz', name + '-site.zip', 'emspace-skill.zip']) {
+  const data = await readFile(join(output, file))
+  sums += createHash('sha256').update(data).digest('hex') + '  ' + file + '\n'
+}
 await writeFile(join(output, 'SHA256SUMS'), sums)
 console.log(sums)

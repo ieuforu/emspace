@@ -48,7 +48,8 @@ function Invitation(props: { guided: boolean }) {
 
   function invite(event: SubmitEvent & { currentTarget: HTMLFormElement }) {
     event.preventDefault()
-    if (pending()) return
+    // Two requestSubmit() calls can run before Solid flushes pending().
+    if (timer !== undefined) return
     const input = event.currentTarget.elements.namedItem('email') as HTMLInputElement
     const email = input.value.trim()
     let message = ''
@@ -69,6 +70,7 @@ function Invitation(props: { guided: boolean }) {
       input.value = ''
       setRole(initial())
       setSelected([])
+      timer = undefined
       setPending(false)
     }, 1000)
   }

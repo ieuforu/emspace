@@ -1,11 +1,13 @@
 import { For } from 'solid-js'
 import { Icon, IconButton, Tabs } from 'emspace'
+import { version } from '../../../../packages/ui/package.json'
 import { catalog } from '../catalog/directory'
 import { paths } from '../router'
 import { createClipboard } from '../studio/theme'
 import { InvitationStudy } from './InvitationStudy'
 import './agents.css'
 
+const installCommand = 'npm install emspace@' + version
 const clients = [
   {
     label: 'Codex',
@@ -69,14 +71,28 @@ function Install() {
     <section class="ag-install" aria-labelledby="ag-install">
       <div class="ag-intro">
         <h2 id="ag-install">Install the skill</h2>
+        <div class="ag-setup">
+          <div class="ag-copy">
+            <div>
+              <span>Install in your Solid 2 project</span>
+              <code>{installCommand}</code>
+            </div>
+            <IconButton
+              icon="copy"
+              label="Copy install command"
+              size="sm"
+              onClick={() => copy(installCommand)}
+            />
+          </div>
+        </div>
         <p>
-          Start with a Solid 2 project that uses Emspace. Unzip the skill at the path shown,
-          relative to your project root. Keep the enclosed <code>emspace</code> folder intact.
+          Unzip the matching skill at the path shown, relative to your project root. Keep the
+          enclosed <code>emspace</code> folder intact.
         </p>
         <a
           class="ds-button ag-download"
           download="emspace-skill.zip"
-          href={import.meta.env.BASE_URL + 'emspace-skill.zip'}
+          href={import.meta.env.BASE_URL + 'emspace-skill.zip?v=' + version}
         >
           <svg
             width="17"

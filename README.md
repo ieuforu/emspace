@@ -4,7 +4,7 @@
 
 [![Emspace · 分寸，基于 Solid 2 的设计系统](docs/brand/social.png)](https://ieuforu.github.io/emspace/)
 
-[在线预览](https://ieuforu.github.io/emspace/) · [npm](https://www.npmjs.com/package/emspace) · [English quick start](README.en.md) · [参与贡献](CONTRIBUTING.md) · [版本说明](CHANGELOG.md) · [MIT](LICENSE)
+[在线预览](https://ieuforu.github.io/emspace/) · [npm](https://www.npmjs.com/package/emspace/v/0.1.0-alpha.2) · [English quick start](README.en.md) · [参与贡献](CONTRIBUTING.md) · [版本说明](CHANGELOG.md) · [MIT](LICENSE)
 
 [品牌素材与使用说明](docs/brand/README.md) · [页面截图](#实际页面截图)
 
@@ -12,7 +12,9 @@
 
 [Emspace Skill](skills/emspace/SKILL.md) 帮助 Agent 选择组件、组合表单、处理主题和验证交互。仓库内的项目入口位于 `.agents/skills/emspace`。例如可以输入「用 $emspace 做一个可搜索成员的权限设置页，支持键盘和窄屏」。
 
-在其他 Solid 2 项目中使用时，从 [Agents](http://127.0.0.1:3000/agents) 下载 ZIP，或安装本仓库依赖并运行 `pnpm build:skill` 生成 `dist/emspace-skill.zip`。将 ZIP 解压到目标项目的 `.agents/skills/`（Codex）或 `.claude/skills/`（Claude Code）。压缩包内的组件参考和 TSX 示例来自当前组件目录，可以离线查阅。目标项目仍需单独接入 `emspace`。
+在其他 Solid 2 项目中使用时，先按[官网 Agents 页](https://ieuforu.github.io/emspace/agents/)的命令安装组件库，再将 [Skill ZIP](https://ieuforu.github.io/emspace/emspace-skill.zip) 解压到目标项目的 `.agents/skills/`（Codex）或 `.claude/skills/`（Claude Code）。压缩包包含可离线查阅的组件参考和 TSX 示例，版本见 `emspace/references/catalog.md`。
+
+官网和 Skill 随 npm 的 alpha 版本发布同步更新。本地预览直接读取工作区源码，可能包含尚未发布的改动。要试用这些改动，安装本仓库依赖后运行 `pnpm build:skill`，将生成的 `dist/emspace-skill.zip` 与同一份源码生成的[本地组件包](#在项目中使用)配套使用。
 
 ## 本地运行
 
@@ -74,11 +76,13 @@ pnpm dev
 
 ## 在项目中使用
 
-在已有的 Solid 2 项目中安装预览版。也可以先[在线试用组件](https://ieuforu.github.io/emspace/ui/?component=Button)。
+在已有的 Solid 2 项目中执行以下命令。也可以先[在线试用组件](https://ieuforu.github.io/emspace/ui/?component=Button)。
 
 ```sh
-npm install emspace@alpha
+npm install emspace@0.1.0-alpha.2
 ```
+
+也可以用 `npm install emspace@alpha` 安装当前预览版。`alpha` 标签会随发布移动，升级时请查看[版本说明](CHANGELOG.md)并重新下载对应的 Skill。
 
 如需测试自己的改动，先在仓库根目录打包。
 
@@ -86,7 +90,7 @@ npm install emspace@alpha
 pnpm pack:ui
 ```
 
-把生成的 `dist/emspace-0.1.0-alpha.1.tgz` 复制到已有的 Solid 2 项目根目录，在该项目运行 `pnpm add ./emspace-0.1.0-alpha.1.tgz`。项目需要 `solid-js` 和 `@solidjs/web` 2.x。客户端和服务端入口由构建工具选择。样式已预编译，使用方无需配置 StyleX 或另装 UI SDK。主题依赖浏览器原生支持 CSS `light-dark()`。
+把生成的 `dist/emspace-0.1.0-alpha.2.tgz` 复制到已有的 Solid 2 项目根目录，在该项目运行 `pnpm add ./emspace-0.1.0-alpha.2.tgz`。项目需要 `solid-js` 和 `@solidjs/web` 2.x。客户端和服务端入口由构建工具选择。样式已预编译，使用方无需配置 StyleX 或另装 UI SDK。主题依赖浏览器原生支持 CSS `light-dark()`。
 
 在应用入口引入一次 `emspace/styles.css`，再按需导入组件。主题属性可以写在容器上，嵌套区域只覆盖需要变化的维度。
 

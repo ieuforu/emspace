@@ -40,7 +40,17 @@ export async function createSkill() {
     files['emspace/' + name] = await readFile(join(skill, name))
   }
   files['emspace/LICENSE'] = await readFile(join(root, 'LICENSE'))
-  const index = ['# Emspace · ' + version]
+  const index = [
+    '# Emspace · ' + version,
+    '',
+    'In a Solid 2 project, install the version used by these examples.',
+    '',
+    '```sh',
+    'npm install emspace@' + version,
+    '```',
+    '',
+    'For an existing project, run `npm ls emspace` to check the installed version first.',
+  ]
   let group
   for (const item of catalog) {
     if (group !== item.group) {

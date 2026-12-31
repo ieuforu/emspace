@@ -2,7 +2,7 @@
 
 A design system for Solid 2 with 43 components, typography tools and live themes. Try the same interface with different typefaces, spacing and colors. Compare a journal, an audio player, a dashboard, a shop and a project workspace.
 
-[Live studio](https://ieuforu.github.io/emspace/) · [npm](https://www.npmjs.com/package/emspace) · [中文文档](README.md) · [Release notes](CHANGELOG.md) · [MIT](LICENSE)
+[Live studio](https://ieuforu.github.io/emspace/) · [npm](https://www.npmjs.com/package/emspace/v/0.1.0-alpha.2) · [中文文档](README.md) · [Release notes](CHANGELOG.md) · [MIT](LICENSE)
 
 ![Emspace on desktop](docs/previews/overview.png)
 
@@ -10,7 +10,9 @@ A design system for Solid 2 with 43 components, typography tools and live themes
 
 The [Emspace skill](skills/emspace/SKILL.md) guides component choices, theming, composition and interaction checks. This repository exposes it at `.agents/skills/emspace`. Try “Use $emspace to build a searchable permissions editor for keyboard and mobile users.”
 
-To use the skill in another Solid 2 app, download the ZIP from [Agents](http://127.0.0.1:3000/agents) or run `pnpm build:skill` after installing workspace dependencies. Extract `emspace-skill.zip` into the app’s `.agents/skills/` for Codex or `.claude/skills/` for Claude Code. The archive includes offline references and TSX examples from the current catalog. Install the `emspace` library separately in the app.
+To use the skill in another Solid 2 app, download the ZIP from [Agents](https://ieuforu.github.io/emspace/agents/). Extract `emspace-skill.zip` into the app’s `.agents/skills/` for Codex or `.claude/skills/` for Claude Code. Install the version of `emspace` listed in the archive’s `emspace/references/catalog.md` so the offline TSX examples match your library.
+
+The live studio and skill come from the Git tag for the published npm alpha. For local development, install workspace dependencies and run `pnpm build:skill` to generate `dist/emspace-skill.zip` from the same checkout as your [local package](#use-the-alpha-in-a-solid-2-app).
 
 ## Run the studio
 
@@ -34,9 +36,15 @@ Try [press depth](http://127.0.0.1:3000/craft#cr-press), [loading buttons](http:
 
 ## Use the alpha in a Solid 2 app
 
-Install the published preview with `npm install emspace@alpha`.
+Install this release in a project that provides `solid-js` and `@solidjs/web` version 2.
 
-To test local changes, run `pnpm pack:ui` at the repository root. Copy `dist/emspace-0.1.0-alpha.1.tgz` into your app and run `pnpm add ./emspace-0.1.0-alpha.1.tgz` there. The app must provide `solid-js` and `@solidjs/web` version 2. The package ships TypeScript declarations, ESM browser and server entries, and prebuilt CSS. Keep your existing Solid Vite setup.
+```sh
+npm install emspace@0.1.0-alpha.2
+```
+
+The `emspace@alpha` tag follows the latest published preview. The package ships TypeScript declarations, ESM browser and server entries, and prebuilt CSS. Keep your existing Solid Vite setup.
+
+To test local changes, run `pnpm pack:ui` at the repository root. Copy `dist/emspace-0.1.0-alpha.2.tgz` into your app and run `pnpm add ./emspace-0.1.0-alpha.2.tgz` there.
 
 ```tsx
 import 'emspace/styles.css'

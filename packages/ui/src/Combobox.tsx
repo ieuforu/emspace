@@ -45,7 +45,7 @@ const styles = stylex.create({
     pointerEvents: 'none',
   },
 })
-export type ComboOption = { value: string; label: string; hint?: string }
+export type ComboOption = { value: string; label: string; hint?: string; disabled?: boolean }
 export type ComboboxProps = {
   label: string
   options: readonly ComboOption[]
@@ -78,9 +78,12 @@ export function Combobox(props: ComboboxProps) {
       ? props.options.filter((o) => (o.label + ' ' + (o.hint ?? '')).toLowerCase().includes(q))
       : props.options
   })
-  const active = createMemo(
-    () => results().find((o) => o.value === (cursor() ?? props.value)) ?? results()[0],
-  )
+  const activeIndex = createMemo(() => {
+    const items = results()
+    const value = cursor() ?? props.value
+    const index = items.findIndex((item) => item.value === value && !item.disabled)
+    return index < 0 ? items.findIndex((item) => !item.disabled) : index
+  })
   function reset() {
     setQuery(undefined)
     setCursor(undefined)
@@ -94,11 +97,12 @@ export function Combobox(props: ComboboxProps) {
   )
   const overlay = createAnchored(expanded, () => input, reset)
   const itemId = (index: number) => id + '-option-' + index
-  const activeId = () => (expanded() && active() ? itemId(results().indexOf(active())) : undefined)
+  const activeId = () => (expanded() && activeIndex() >= 0 ? itemId(activeIndex()) : undefined)
   createEffect(activeId, (key) => {
     if (key) input.ownerDocument.getElementById(key)?.scrollIntoView?.({ block: 'nearest' })
   })
-  function choose(option: ComboOption) {
+  function choose(option: ComboOption | undefined) {
+    if (!option || option.disabled || props.disabled) return
     reset()
     props.onValueChange(option.value)
   }
@@ -116,19 +120,22 @@ export function Combobox(props: ComboboxProps) {
     }
     if (event.key === 'Enter' && expanded()) {
       event.preventDefault()
-      if (active()) choose(active())
+      choose(results()[activeIndex()])
       return
     }
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
     event.preventDefault()
     const items = results()
-    if (!expanded()) {
+    const wasOpen = expanded()
+    if (!wasOpen) {
       setOpen(true)
-      setCursor(selected()?.value ?? items.at(event.key === 'ArrowDown' ? 0 : -1)?.value)
-    } else if (items.length) {
-      const next = nextListIndex(event.key, items.indexOf(active()), items.length)
-      if (next !== undefined) setCursor(items[next].value)
+      const initial = selected()
+      if (initial && !initial.disabled) return
     }
+    const next = nextListIndex(event.key, wasOpen ? activeIndex() : -1, items.length, {
+      disabled: (i) => !!items[i].disabled,
+    })
+    if (next !== undefined) setCursor(items[next].value)
   }
   const options = () => (
     <div
@@ -162,15 +169,17 @@ export function Combobox(props: ComboboxProps) {
           <div
             id={itemId(index())}
             role="option"
+            aria-disabled={item.disabled ? 'true' : undefined}
             aria-selected={item.value === props.value ? 'true' : 'false'}
             {...stylex.attrs(
               search.option,
               selectControl.option,
-              active() === item ? search.active : null,
+              item.disabled && search.disabledOption,
+              activeIndex() === index() && search.active,
             )}
             onMouseDown={(e) => e.preventDefault()}
             onPointerMove={(e) => {
-              if (e.pointerType === 'mouse') setCursor(item.value)
+              if (e.pointerType === 'mouse' && !item.disabled) setCursor(item.value)
             }}
             onClick={() => choose(item)}
           >

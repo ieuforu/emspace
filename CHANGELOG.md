@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.0-alpha.2 · Preview
+
+- Seven new components bring the catalog to 43. They are `ButtonLink`, `CodeBlock`, `DateRangePicker`, `EmptyMessage`, `SegmentedControl`, `TagInput` and `TextLink`.
+- Themes follow the system by default. Set `data-theme="light"` or `data-theme="dark"` on a container to override it. Existing `data-scheme` values still work.
+- `Combobox`, `MultiSelect` and `Command` keep disabled options visible and skip them during keyboard navigation. Clicking a disabled option leaves the selection unchanged.
+- The invitation example sends only one invitation when the form is submitted twice in the same call stack.
+- The [studio](https://ieuforu.github.io/emspace/) and [downloadable Skill](https://ieuforu.github.io/emspace/agents/) now follow the published npm alpha so their examples match the package.
+
 ## 0.1.0-alpha.1 · Preview
 
 - 36 Solid 2 components with keyboard and focus handling, TypeScript declarations, prebuilt CSS and separate browser and server entries.

@@ -26,6 +26,7 @@ export const search = stylex.create({
     userSelect: 'none',
     overflowWrap: 'anywhere',
   },
+  disabledOption: { opacity: 0.5, cursor: 'not-allowed' },
   active: {
     backgroundColor: color.tint,
     color: color.accent,

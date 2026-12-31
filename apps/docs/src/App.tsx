@@ -1,5 +1,6 @@
 import { For, createEffect, createSignal, Loading, onSettled, type ParentProps } from 'solid-js'
 import { useLocation, useNavigate } from '@solidjs/router'
+import { version } from '../../../packages/ui/package.json'
 import { paths, Router } from './router'
 import { Command, Icon } from 'emspace'
 import { options, sections } from './studio/links'
@@ -127,7 +128,7 @@ function Header() {
               GitHub <span aria-hidden="true">↗</span>
             </a>
             <a
-              href="https://www.npmjs.com/package/emspace"
+              href={'https://www.npmjs.com/package/emspace/v/' + version}
               target="_blank"
               rel="noopener noreferrer"
             >

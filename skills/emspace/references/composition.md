@@ -16,6 +16,8 @@
 | 日期或起止范围                   | DatePicker 选一天，DateRangePicker 选起止日期。用 YYYY-MM-DD 保留当地日历日。   |
 | 切换同一上下文的内容面板         | Tabs。改变表单值时优先用表单控件。                                            |
 
+Combobox、MultiSelect 和 Command 的选项设 `disabled: true` 可保留可见但不可选的条目。方向键跳过这些条目，点击或按 Enter 都不能选中。要禁用整个控件，把 `disabled` 传给 Combobox。
+
 ## 让字段在窄屏仍然完整
 
 Field 负责标签、说明、错误和状态绑定。把回调给出的属性整体传给控件，保持节点稳定。Combobox、MultiSelect 等另需自己的 label，与可见名称一致。计数或单位可以放到 Field.detail。必填的复合选择器需要按选中值校验，别只判断搜索框里有没有文字。

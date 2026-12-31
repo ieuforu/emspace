@@ -10,6 +10,7 @@ import { preview } from 'vite'
 import { readCatalog } from './read-catalog.mjs'
 
 const root = resolve(import.meta.dirname, '..')
+const ui = JSON.parse(await readFile(join(root, 'packages/ui/package.json'), 'utf8'))
 const temp = await mkdtemp(join(tmpdir(), 'emspace-consumer-'))
 const archive = join(temp, 'emspace.tgz')
 
@@ -28,6 +29,11 @@ async function install(name) {
   }
   await cp(archive, join(dir, 'emspace.tgz'))
   pnpm(dir, 'install', '--prefer-offline', '--ignore-scripts')
+  const installed = JSON.parse(
+    await readFile(join(dir, 'node_modules/emspace/package.json'), 'utf8'),
+  )
+  assert.equal(installed.name, ui.name)
+  assert.equal(installed.version, ui.version)
   pnpm(dir, 'run', 'typecheck')
   pnpm(dir, 'run', 'build')
   return dir
@@ -114,6 +120,9 @@ async function checkSnippets(browser, dir) {
   try {
     const { unzipSync, strFromU8 } = createRequire(join(root, 'apps/docs/package.json'))('fflate')
     const skill = unzipSync(await readFile(join(root, 'apps/docs/dist/client/emspace-skill.zip')))
+    const index = strFromU8(skill['emspace/references/catalog.md'])
+    const command = index.split('\n').find((line) => line.startsWith('npm install '))
+    assert.equal(command, `npm install ${ui.name}@${ui.version}`)
     let count = 0
     for await (const { name, source, usage, keyboard } of readCatalog(
       page,
@@ -143,7 +152,13 @@ async function checkButton(page, url) {
   const light = await color()
   await button.click()
   await page.getByRole('button', { name: 'Use light mode' }).waitFor()
-  assert.notEqual(await color(), light, 'Theme colors should follow data-theme')
+  const dark = await color()
+  assert.notEqual(dark, light, 'Theme colors should follow data-theme')
+  await canvas.evaluate((el) => {
+    el.dataset.scheme = 'dark'
+    delete el.dataset.theme
+  })
+  assert.equal(await color(), dark, 'Legacy data-scheme should still apply the same dark theme')
 }
 
 async function checkCommand(page, url, dev) {
@@ -212,10 +227,7 @@ async function verify(browser, dir, ssr, dev = false) {
 
 try {
   if (process.argv.includes('--packed')) {
-    const { name, version } = JSON.parse(
-      await readFile(join(root, 'packages/ui/package.json'), 'utf8'),
-    )
-    await cp(join(root, 'dist', name + '-' + version + '.tgz'), archive)
+    await cp(join(root, 'dist', ui.name + '-' + ui.version + '.tgz'), archive)
   } else {
     pnpm(join(root, 'packages/ui'), 'pack', '--silent', '--out', archive)
   }
