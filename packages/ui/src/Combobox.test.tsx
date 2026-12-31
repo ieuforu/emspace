@@ -1,6 +1,6 @@
-import { cleanup, fireEvent, render } from '@solidjs/testing-library'
+import { fireEvent, render } from '@solidjs/testing-library'
 import { createSignal, flush } from 'solid-js'
-import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { beforeEach, expect, test, vi } from 'vitest'
 import { Combobox, type ComboOption } from './Combobox'
 
 // jsdom does not implement the popover top layer.
@@ -16,7 +16,6 @@ beforeEach(() => {
     Reflect.deleteProperty(HTMLDivElement.prototype, 'showPopover')
   }
 })
-afterEach(cleanup)
 
 const branches = [
   { value: 'main', label: 'Main' },

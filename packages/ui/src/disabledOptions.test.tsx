@@ -1,10 +1,8 @@
-import { cleanup, fireEvent, render, screen } from '@solidjs/testing-library'
+import { fireEvent, render, screen } from '@solidjs/testing-library'
 import { flush } from 'solid-js'
-import { afterEach, expect, test, vi } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import CommandContent from './CommandContent'
 import { MultiSelect } from './MultiSelect'
-
-afterEach(cleanup)
 
 const options = [
   { value: 'locked', label: 'Locked', disabled: true },
