@@ -997,14 +997,25 @@ async function verify(browser) {
     await page.getByText('test-drop.wav').waitFor()
   }
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  const rotor = page.locator('.deck-rotor').first()
-  const rotorState = () => rotor.evaluate((el) => getComputedStyle(el).animationPlayState)
+  // The button can update before the media clock advances or the rotor style settles.
+  const waitForRotor = (state) =>
+    page.waitForFunction((expected) => {
+      const audio = document.querySelector('.deck audio')
+      if (audio.error) throw new Error('Audio playback failed: ' + audio.error.message)
+      const rotor = getComputedStyle(document.querySelector('.deck-rotor'))
+      const playing = !audio.paused && audio.currentTime > 0
+      return (
+        (expected === 'running' ? playing : audio.paused) &&
+        rotor.animationName !== 'none' &&
+        rotor.animationPlayState === expected
+      )
+    }, state)
   await button('Play').click()
   await button('Pause').waitFor()
-  assert.equal(await rotorState(), 'running')
+  await waitForRotor('running')
   await button('Pause').click()
   await button('Play').waitFor()
-  assert.equal(await rotorState(), 'paused')
+  await waitForRotor('paused')
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.waitForFunction(
     () => getComputedStyle(document.querySelector('.deck-rotor')).animationName === 'none',
