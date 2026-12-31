@@ -295,6 +295,25 @@ export async function checkCatalog(page, name, visiblePanel) {
   }
   if (name === 'Slider') {
     const range = role('slider', 'Volume')
+    const custom = await range.evaluate((el) => getComputedStyle(el).appearance === 'none')
+    assert.equal(
+      custom,
+      !(await page.evaluate(() => matchMedia('(forced-colors: active)').matches)),
+    )
+    await toggle('Marks')
+    assert.deepEqual(
+      await range.evaluate((el) => Array.from(el.list.options, (option) => option.value)),
+      ['0', '25', '50', '75', '100'],
+    )
+    await range.scrollIntoViewIfNeeded()
+    const box = await range.boundingBox()
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+    // Fractional layout pixels can round to an adjacent step on a narrow rail.
+    const midpoint = await range.inputValue()
+    assert.ok(Math.abs(Number(midpoint) - 50) <= 1)
+    assert.equal(await range.getAttribute('aria-valuetext'), midpoint + '%')
+    await toggle('Marks')
+    assert.equal(await range.inputValue(), midpoint)
     await range.press('End')
     assert.equal(await range.getAttribute('aria-valuetext'), '100%')
     await key('Home')
